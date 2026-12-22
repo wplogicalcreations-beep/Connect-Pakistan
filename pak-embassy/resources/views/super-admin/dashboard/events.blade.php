@@ -19,7 +19,7 @@
                         class="img-fluid w-100 d-block mx-auto"
                         style="object-fit: contain; height: 200px; background:#f8f9fa;">
                     @else
-                    <img src="{{ asset('images/fintech-1.png') }}"
+                    <img src="{{ asset('user-dash-img/event-date.svg') }}"
                         alt="Default Event Image"
                         class="img-fluid w-100 d-block mx-auto"
                         style="object-fit: contain; height: 200px; background:#f8f9fa;">
