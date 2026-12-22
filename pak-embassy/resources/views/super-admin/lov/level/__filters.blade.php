@@ -14,9 +14,7 @@
     </div>
 </div>
 <div class="col-12 col-md-5  my-3 mt-md-0  btn-resp gap-2 d-flex flex-wrap">
-    <button type="button" class="btn btn-outline-secondary border-2 button-style flex-fill btn-excel">Excel</button>
-    <button type="button" class="btn btn-outline-secondary border-2 button-style flex-fill btn-pdf">PDF</button>
-    <button type="button" class="btn btn-outline-secondary border-2 button-style flex-fill btn-print">Print</button>
+    <x-export-buttons :title="Str::of($type)->replace('-', ' ')->title()" :filename="$type" class="flex-fill" />
     <button type="button" class="btn btn-common-bg flex-fill me-2" data-bs-toggle="modal"
             data-bs-target="#lovModal" data-type="{{$type}}">+ Add New {{ Str::of($type)->replace('-', ' ')->title() }}
     </button>

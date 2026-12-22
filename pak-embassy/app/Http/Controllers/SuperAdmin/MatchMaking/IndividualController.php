@@ -155,18 +155,10 @@ class IndividualController extends Controller
         if ($selectedEmails->isNotEmpty()) {
             $users = User::whereIn('email', $selectedEmails)->get();
             foreach ($users as $user) {
-                if ($user->hasRole('customer')) {
-                    $image = $user->images->first()->path ?? 'images/default.png';
-                } elseif ($user->hasRole('organization-admin')) {
-                    $organization = Organization::where('ceo_email', $user->email)->first();
-                    $image = $organization->images->first()->path ?? 'images/default.png';
-                } else {
-                    $image = 'images/default.png';
-                }
                 $usersWithImages->push([
                     'name' => $user->name,
                     'email' => $user->email,
-                    'image' => $image,
+                    'image' => $user->images->first()?->path,
                 ]);
             }
         }

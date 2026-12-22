@@ -21,6 +21,7 @@
     </div>
 @endsection
 @section('js-file')
+@include('layouts.export-scripts')
 <script> let listing_url ="{{route('company.recieved.applications')}}"</script>
 <script src="{{ asset('js/table-utils.js') }}"></script>
 @endsection

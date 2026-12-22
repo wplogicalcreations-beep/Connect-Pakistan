@@ -150,43 +150,6 @@ $('.sort-column').on('click', function() {
     });
 });
 
-$('.btn-excel').on('click', function() {
-    var table = document.getElementById('departmentsTable');
-    var wb = XLSX.utils.book_new();
-    var clone = table.cloneNode(true);
-    clone.querySelectorAll('tr').forEach(row => row.removeChild(row.lastElementChild));
-    var ws = XLSX.utils.table_to_sheet(clone);
-    XLSX.utils.book_append_sheet(wb, ws, "Departments");
-    XLSX.writeFile(wb, "departments.xlsx");
-});
-
-$('.btn-pdf').on('click', function() {
-    const { jsPDF } = window.jspdf;
-    var doc = new jsPDF();
-    var table = document.getElementById('departmentsTable');
-    var clone = table.cloneNode(true);
-    clone.querySelectorAll('tr').forEach(row => row.removeChild(row.lastElementChild));
-    doc.autoTable({ 
-        html: clone,
-        startY: 10,
-    });
-    doc.save('departments.pdf');
-});
-
-$('.btn-print').on('click', function() {
-    var table = document.getElementById('departmentsTable');
-    var clone = table.cloneNode(true);
-    clone.querySelectorAll('tr').forEach(row => row.removeChild(row.lastElementChild));
-    var newWin = window.open('', '_blank');
-    newWin.document.write('<html><head><title>Departments</title>');
-    newWin.document.write('<link rel="stylesheet" href="your-css-path.css">');
-    newWin.document.write('</head><body>');
-    newWin.document.write(clone.outerHTML);
-    newWin.document.write('</body></html>');
-    newWin.document.close();
-    newWin.print();
-});
-
 $(document).on('change', '.form-select', function() {
     let perPage = $(this).val();
     let url = window.location.origin + window.location.pathname + '?per_page=' + perPage;

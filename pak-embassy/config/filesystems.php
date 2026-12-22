@@ -41,6 +41,9 @@ return [
             'root' => storage_path('app/public'),
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
+            // The web root is the repository root, not public/, so the storage:link
+            // symlink is never reached; Laravel serves the uploaded files instead.
+            'serve' => true,
             'throw' => false,
         ],
 

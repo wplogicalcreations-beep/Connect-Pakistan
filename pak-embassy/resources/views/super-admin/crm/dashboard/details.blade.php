@@ -136,14 +136,17 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    @if(!Request::is('crm/leads'))
-                                        <button type="button" id="exportExcel" class="btn btn-common-bg">Export CSV</button>
-                                    @else
+                                    @if(Request::is('crm/leads'))
                                         <button type="button" class="btn btn-common-bg"><a href="#">Add Lead</a></button>
                                     @endif
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="col-12 text-end btn-resp">
+                        <x-export-buttons title="Action Items" filename="action-items" csv
+                            :url="route('dashboard.index')" :params="['action_items' => 1]" :inputs="['from', 'to']" />
                     </div>
 
                     <div class="col-md-12">

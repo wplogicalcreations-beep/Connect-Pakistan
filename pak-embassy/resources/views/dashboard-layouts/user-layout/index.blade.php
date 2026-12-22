@@ -44,7 +44,7 @@
 <script src="{{asset('js/user-dashboard.js/tel-script.js')}}"></script>
 <script src="{{asset('js/user-dashboard.js/country-script.js')}}"></script>
 <script>
-    $(window).load(function () {
+    $(window).on('load', function () {
 
         $(".loading-spinner").delay(700).fadeOut("slow");
     })

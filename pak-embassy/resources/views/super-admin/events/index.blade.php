@@ -16,7 +16,7 @@
     <script src="{{asset('js/jquery/ckeditor.js')}}"></script>
     <script src="{{ asset('js/SuperAdmin/events-management.js') }}"></script>
     <script>
-        document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]').addEventListener('click', function () {
+        document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]')?.addEventListener('click', function () {
             const modalElement = document.getElementById('exampleModalToggle2');
 
             // Wait for the modal to be fully shown

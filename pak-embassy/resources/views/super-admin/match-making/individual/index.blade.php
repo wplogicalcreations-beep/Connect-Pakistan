@@ -14,7 +14,7 @@
 @endsection
 @section("js-file")
     <script>
-        document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]').addEventListener('click', function () {
+        document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]')?.addEventListener('click', function () {
             const modalElement = document.getElementById('exampleModalToggle2');
 
             // Wait for the modal to be fully shown

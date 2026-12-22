@@ -10,6 +10,7 @@
         <div class="row">
             <div class="col-md-12 mb-3">
                 <div class="text-end">
+                    <x-export-buttons title="Action Items" :filename="'action-items-' . Str::slug($event->name)" on-page />
                     <a href="#" class="btn btn-success" 
                        data-bs-toggle="modal" 
                        data-bs-target="#addActionItemModal"

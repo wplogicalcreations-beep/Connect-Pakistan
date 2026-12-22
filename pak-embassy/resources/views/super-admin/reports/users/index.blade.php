@@ -11,12 +11,7 @@
                 <x-filter-search-box tableId="usersTable" paginationContainer="pagination-container" />
             </div>
             <div class="col-12 col-md-3 text-end my-3 mt-md-0 d-flex gap-2 flex-wrap">
-                <button type="button"
-                    class="btn btn-outline-secondary border-2 button-style flex-fill">Excel</button>
-                <button type="button"
-                    class="btn btn-outline-secondary border-2 button-style flex-fill">PDF</button>
-                <button type="button"
-                    class="btn btn-outline-secondary border-2 button-style flex-fill">Print</button>
+                <x-export-buttons title="User Registration Report" filename="user-registration-report" class="flex-fill" />
             </div>
 
             <div class="col-md-12">

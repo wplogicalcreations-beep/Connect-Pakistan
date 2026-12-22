@@ -15,9 +15,7 @@
     </div>
 </div>
 <div class="col-lg-5 col-md-12  my-3 mt-md-0  btn-resp gap-2 d-flex flex-wrap">
-    <button type="button" class="btn btn-outline-secondary border-2 button-style flex-fill btn-excel">Excel</button>
-    <button type="button" class="btn btn-outline-secondary border-2 button-style flex-fill btn-pdf">PDF</button>
-    <button type="button" class="btn btn-outline-secondary border-2 button-style flex-fill btn-print">Print</button>
+    <x-export-buttons :title="Str::of($type)->replace('-', ' ')->title()" :filename="$type" class="flex-fill" />
     @if(isset($isSkills) && $isSkills)
         <button type="button" class="btn btn-common-bg flex-fill me-2" data-bs-toggle="modal"
                 data-bs-target="#staticBackdropAdd" data-category="{{$category}}">+ Add New Skill

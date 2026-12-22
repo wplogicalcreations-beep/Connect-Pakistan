@@ -11,6 +11,7 @@ use App\Models\KnowledgeBase;
 use App\Models\TemplatePageSetting;
 use App\Services\SuperAdmin\KnowledgeBaseService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class WebPagesController extends Controller
 {
@@ -87,10 +88,12 @@ class WebPagesController extends Controller
         $localizedPageData = $pageData[$lang] ?? [];
         $data = array_merge($localizedPageData, $commonData[$lang] ?? []);
 
-        if ($page === 'home_page') {
-            $data = array_replace_recursive(HomePageTemplateDefaults::english(), $data ?? []);
+        $defaults = HomePageTemplateDefaults::english();
+        if ($page !== 'home_page') {
+            // Other pages only share the site header, call to action and footer
+            $defaults = Arr::only($defaults, ['Logo', 'NavbarSection', 'CallToAction', 'FooterSection']);
         }
 
-        return $data ?? null;
+        return array_replace_recursive($defaults, $data);
     }
 }

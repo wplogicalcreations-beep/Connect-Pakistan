@@ -39,7 +39,7 @@
                 <th class="sortable" data-sort="event-end-time">End Time <img class="sort-arrow" src="images/sort-arrow.svg"
                                   alt="Sort Arrow">
                 </th>
-                <th class="sortable" data-sort="event-mom">M.O.M <img class="sort-arrow" src="images/sort-arrow.svg"
+                <th class="sortable" data-sort="event-mom" data-no-export>M.O.M <img class="sort-arrow" src="images/sort-arrow.svg"
                                   alt="Sort Arrow">
                 </th>
                 <th class="sortable" data-sort="event-status">Status <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">

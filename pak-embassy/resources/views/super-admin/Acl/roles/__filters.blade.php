@@ -5,3 +5,6 @@
     <button type="button" class="btn btn-common-bg flex-fill me-2" data-bs-toggle="modal"
             data-bs-target="#staticBackdropAdd">+ Add New Role</button>
 </div>
+<div class="col-12 text-end mb-3 pe-4 btn-resp">
+    <x-export-buttons title="Roles" filename="roles" />
+</div>

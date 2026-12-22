@@ -10,7 +10,7 @@
         <div class="row g-3 align-items-center account-card">
             <div class="col-md-2 text-center">
                 <img
-                    src="{{ $organization->user->images->first() ? asset('storage/' . $organization->user->images->first()->path) : asset('img/default.png') }}"
+                    src="{{ $organization->user->images->first() ? asset('storage/' . $organization->user->images->first()->path) : asset('images/Users.svg') }}"
                     alt="Profile Image"
                     class="img-fluid w-100  d-block mx-auto rounded">
             </div>
@@ -159,6 +159,9 @@
         <!-- Attended Events Tab -->
         <div class="tab-pane fade" id="attended-events" role="tabpanel" aria-labelledby="attended-events-tab">
             <div class="card border-0 my-3 p-3">
+                <div class="text-end mb-3">
+                    <x-export-buttons title="Attended Events" filename="attended-events" :params="['tab' => 'attended-events']" />
+                </div>
                 <div class="table-responsive view-table">
                     <table class="table table-striped table-hover">
                         <thead class="table-light">

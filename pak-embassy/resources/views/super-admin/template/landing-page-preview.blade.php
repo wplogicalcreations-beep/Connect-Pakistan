@@ -451,7 +451,7 @@
                 @foreach($events as $event)
                     <div class="col-lg-4" data-aos="fade-right" data-aos-duration="1000">
                         <div class="single-card">
-                            <img src="{{ asset('storage/' . $event->images->first()?->path) }}" alt="" class="img-fluid w-100">
+                            <img src="{{ uploaded_image_url($event->images->first()?->path, 'user-dash-img/event-date.svg') }}" alt="" class="img-fluid w-100">
                             <div class="card-txt">
                                 <div>
                                     <h4>{{ $event->name }}</h4>

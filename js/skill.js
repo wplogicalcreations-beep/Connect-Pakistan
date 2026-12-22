@@ -191,44 +191,6 @@ $(document).on('keyup', '.search-input', function() {
     });
 });
 
-$('.btn-excel').on('click', function() {
-    var table = document.getElementById('skillsTable');
-    var wb = XLSX.utils.book_new();
-    var clone = table.cloneNode(true);
-    clone.querySelectorAll('tr').forEach(row => row.removeChild(row.lastElementChild));
-    var ws = XLSX.utils.table_to_sheet(clone);
-    XLSX.utils.book_append_sheet(wb, ws, "skills");
-    XLSX.writeFile(wb, "skills.xlsx");
-});
-
-$('.btn-pdf').on('click', function() {
-    const { jsPDF } = window.jspdf;
-    var doc = new jsPDF();
-    var table = document.getElementById('skillsTable');
-    var clone = table.cloneNode(true);
-    clone.querySelectorAll('tr').forEach(row => row.removeChild(row.lastElementChild));
-    doc.autoTable({
-        html: clone,
-        startY: 10,
-    });
-    doc.save('skills.pdf');
-});
-
-$('.btn-print').on('click', function() {
-    var table = document.getElementById('skillsTable');
-    var clone = table.cloneNode(true);
-    clone.querySelectorAll('tr').forEach(row => row.removeChild(row.lastElementChild));
-    var newWin = window.open('', '_blank');
-    newWin.document.write('<html><head><title>Skills</title>');
-    newWin.document.write('<link rel="stylesheet" href="your-css-path.css">'); // optional
-    newWin.document.write('</head><body>');
-    newWin.document.write(clone.outerHTML);
-    newWin.document.write('</body></html>');
-    newWin.document.close();
-    newWin.print();
-});
-
-
 $(document).ready(function () {
     $('#staticBackdrop').on('show.bs.modal', function (event) {
         var button = $(event.relatedTarget);

@@ -16,7 +16,7 @@
 @section("js-file")
     <script src="{{ asset('js/lov.js') }}"></script>
     <script>
-        document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]').addEventListener('click', function () {
+        document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]')?.addEventListener('click', function () {
             const modalElement = document.getElementById('exampleModalToggle2');
 
             // Wait for the modal to be fully shown
