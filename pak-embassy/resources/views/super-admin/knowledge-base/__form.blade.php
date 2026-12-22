@@ -70,7 +70,7 @@
 <script src="{{ asset('js/jquery/ckeditor.js') }}"></script>
 <script src="{{ asset('js/SuperAdmin/form-ckeditor.js') }}"></script>
 <script>
-document.getElementById('picture__input').addEventListener('change', function(event) {
+document.getElementById('picture__input')?.addEventListener('change', function(event) {
     const preview = document.getElementById('picturePreview');
     preview.innerHTML = '';
     const file = event.target.files[0];

@@ -124,8 +124,8 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <span>Company Logo</span>
 
-                    <img src="{{ optional($organization->images()->first())->path
-                ? asset('storage/' . optional($organization->images()->first())->path)
+                    <img src="{{ optional($organization?->user?->images()->first())->path
+                ? asset('storage/' . optional($organization?->user?->images()->first())->path)
                 : asset('images/Users.svg') }}"
                         alt="Logo" style="height: 30px;">
                 </div>

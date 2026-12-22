@@ -414,7 +414,7 @@
                 <div class="col-lg-4" data-aos="fade-right" data-aos-duration="1000">
                     <div class="single-card">
                         <div class="event-image-container">
-                            <img src="{{ asset('storage/' . $event->images->first()?->path) }}" alt="Upcoming Event" class="event-image">
+                            <img src="{{ uploaded_image_url($event->images->first()?->path, 'user-dash-img/event-date.svg') }}" alt="Upcoming Event" class="event-image">
                         </div>
                         <div class="card-txt">
                             <div>

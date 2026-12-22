@@ -325,7 +325,7 @@
                                                     @foreach($chunk as $user)
                                                         <div class="col-md-4">
                                                             <div class="slide-common select-match">
-                                                                <img src="{{ asset('storage/' . $user['image']) }}" class="d-block w-100" alt="{{ $user['name'] }}">
+                                                                <img src="{{ uploaded_image_url($user['image']) }}" class="d-block w-100" alt="{{ $user['name'] }}">
                                                                 <p>{{ $user['name'] }}</p>
                                                                 <span class="badge bg-success"><i class="fa-solid fa-check text-light"></i></span>
                                                                 <input type="hidden" name="selected_emails[]" value="{{ $user['email'] }}">
@@ -343,7 +343,7 @@
                                     </button>
                                     <button class="carousel-control-next custom-arrow" type="button" data-bs-target="#myCarousel" data-bs-slide="next">
                                         <span class="custom-next-icon">
-                                            <img src="images/right-arrow.svg" alt="Next" class="arrow-img">
+                                            <img src="images/right-Arrow.svg" alt="Next" class="arrow-img">
                                         </span>
                                     </button>
                                 </div>

@@ -116,7 +116,7 @@
 
         function filterLovs(search, type) {
             $.ajax({
-                url: baseUrl + '?type=' + type + '&search=' + search,
+                url: baseUrl + '?type=' + type + '&name=' + encodeURIComponent(search),
                 type: 'GET',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest'

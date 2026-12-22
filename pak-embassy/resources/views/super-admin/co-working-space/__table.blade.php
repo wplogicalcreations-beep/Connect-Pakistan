@@ -20,7 +20,7 @@
                 <th class="sortable" data-sort="space-people">No. of Seats <img class="sort-arrow" src="images/sort-arrow.svg"
                                 alt="Sort Arrow">
                 </th>
-                <th class="sortable" data-sort="new-requests">New Requests <img class="sort-arrow" src="images/sort-arrow.svg"
+                <th class="sortable" data-sort="new-requests" data-no-export>New Requests <img class="sort-arrow" src="images/sort-arrow.svg"
                                 alt="Sort Arrow">
                 </th>
                 <th class="sortable" data-sort="space-action">Action <img class="sort-arrow" src="images/sort-arrow.svg"

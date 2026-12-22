@@ -13,6 +13,7 @@
 
 @endsection
 @section("js-file")
+@include('layouts.export-scripts')
 <script> let listing_url ="{{route('applications.list')}}"</script>
 <script src="{{ asset('js/job/job-application-listing.js') }}"></script>
 @endsection

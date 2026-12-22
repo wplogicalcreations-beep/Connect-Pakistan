@@ -19,10 +19,7 @@
                     <x-filter-search-box tableId="spacesRequestTable" paginationContainer="pagination-container" />
                 </div>
                 <div class="col-12 col-md-4 text-end my-3 mt-md-0 pe-4 btn-resp">
-                    <button type="button" id="exportExcel" class="btn btn-outline-secondary border-2 button-style">Excel</button>
-                    <button type="button" id="exportPDF" class="btn btn-outline-secondary border-2 button-style">PDF</button>
-                    <button type="button" id="exportPrint" class="btn btn-outline-secondary border-2 button-style">Print</button>
-                    <button type="button" id="exportCSV" class="btn btn-common-bg">Export CSV</button>
+                    <x-export-buttons title="Co-Working Space Requests" :filename="'requests-' . Str::slug($space->name)" csv />
                 </div>
 
                 <div class="col-md-12">

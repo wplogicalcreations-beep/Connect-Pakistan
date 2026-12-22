@@ -153,6 +153,9 @@
         <!-- Attended Events Tab -->
         <div class="tab-pane fade" id="attended-events" role="tabpanel" aria-labelledby="attended-events-tab">
             <div class="card border-0 my-3 p-3">
+                <div class="text-end mb-3">
+                    <x-export-buttons title="Attended Events" filename="attended-events" :params="['tab' => 'attended-events']" />
+                </div>
                 <div class="table-responsive view-table">
                     <table class="table table-striped table-hover">
                         <thead class="table-light">

@@ -70,12 +70,12 @@
                                     <div class="row">
                                         @foreach($matchChunk as $match)
                                         @php
-                                        $image = $match->images->first()->path ?? 'images/default.png';
+                                        $image = $match->images->first()?->path;
                                         $name = $match->name;
                                         @endphp
                                         <div class="col-md-3">
                                             <div class="slide-common text-center p-2 select-match" data-email="{{ $match->email }}">
-                                                <img src="{{ asset('storage/' . $image) }}"
+                                                <img src="{{ uploaded_image_url($image) }}"
                                                     class="d-block w-100 rounded"
                                                     alt="{{ $name }}">
                                                 <p class="mt-2 fw-semibold">{{ $name }}</p>

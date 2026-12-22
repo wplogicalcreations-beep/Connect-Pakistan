@@ -1003,7 +1003,7 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
         e.preventDefault();
         const currentStepElement = document.getElementById(`step${currentStep}`);
-        const submitButton = currentStepElement.querySelector('.btn-primary');
+        const submitButton = currentStepElement?.querySelector('.btn-primary');
         if (submitButton) {
             submitButton.click();
         }
@@ -1053,6 +1053,9 @@ function collectFormData() {
 document.addEventListener("DOMContentLoaded", function () {
     const addBtn = document.querySelector(".add-p-btn");
     const container = document.querySelector(".products-container");
+
+    // This script is loaded on every page; the products form only exists on some
+    if (!addBtn || !container) return;
 
     addBtn.addEventListener("click", function () {
         const firstRow = container.querySelector(".product-row");
@@ -1387,8 +1390,11 @@ document.addEventListener("input", function(e) {
             }
         });
 
-        document.getElementById("passcode").value = passcode;
-        document.getElementById("passcode_confirmation").value = confirmPasscode;
+        // Hidden fields only exist on the signup form, not on login
+        const passcodeField = document.getElementById("passcode");
+        const confirmationField = document.getElementById("passcode_confirmation");
+        if (passcodeField) passcodeField.value = passcode;
+        if (confirmationField) confirmationField.value = confirmPasscode;
     }
 });
 

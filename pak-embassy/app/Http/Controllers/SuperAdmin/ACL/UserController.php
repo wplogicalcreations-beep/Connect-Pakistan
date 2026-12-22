@@ -17,7 +17,7 @@ class UserController extends Controller
         $this->userService = $userService;
     }
 
-    private function renderUserRows($users, $view = 'super-admin.acl.users.user-individual-row')
+    private function renderUserRows($users, $view = 'super-admin.Acl.users.user-individual-row')
     {
         $rows = '';
         $serialNumber = $users instanceof \Illuminate\Pagination\LengthAwarePaginator ? $users->firstItem() : 1;

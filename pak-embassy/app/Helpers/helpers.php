@@ -36,6 +36,16 @@ if (! function_exists('safe_upload_name')) {
     }
 }
 
+if (! function_exists('uploaded_image_url')) {
+    /**
+     * URL of an uploaded image, or of a static placeholder when there is none.
+     */
+    function uploaded_image_url(?string $path, string $placeholder = 'images/Users.svg'): string
+    {
+        return asset($path ? 'storage/' . $path : $placeholder);
+    }
+}
+
 if (! function_exists('upload_image')) {
     function upload_image(object $model, object $file, string $path, string $type = null, bool $rename = true, bool $unlink = false, string $oldPath = null)
     {

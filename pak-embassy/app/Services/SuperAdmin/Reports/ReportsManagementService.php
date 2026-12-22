@@ -105,7 +105,8 @@ class ReportsManagementService
         $sortBy = $request->sort_by ?? 'id';
         $sortOrder = strtolower((string) $request->sort_order) === 'asc' ? 'asc' : 'desc';
 
-        $events = Event::applyFilter($request)
+        $events = Event::withCount('users as registrations_count')
+            ->applyFilter($request)
             ->orderBy($sortBy, $sortOrder)
             ->paginate($records);
 

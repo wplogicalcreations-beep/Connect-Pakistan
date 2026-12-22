@@ -7,7 +7,7 @@
         <div class="row g-3">
             <div class="col-md-12">
                 <div class="company-info-main d-flex flex-wrap align-items-start">
-                    @foreach($organization->images as $image)
+                    @foreach($organization->user?->images ?? [] as $image)
                     <img src="{{ asset('storage/' . $image->path) }}" alt="{{ $organization->name }}" class="user-image" style="height: 60px; width: auto; border-radius: 5px;">
                     @endforeach
                     <div class="company-right-content w-100 w-md-auto">
@@ -77,7 +77,7 @@
                                                     class="d-block w-100"
                                                     alt="{{ $rec->name }}">
                                                 @else
-                                                <img src="{{ asset('images/default.png') }}" class="d-block w-100" alt="Default">
+                                                <img src="{{ asset('images/Users.svg') }}" class="d-block w-100" alt="Default">
                                                 @endif
                                                 <p>{{ $rec->name }}</p>
                                                 <span class="badge bg-success"><i class="fa-solid fa-check text-light"></i></span>
@@ -87,7 +87,7 @@
                                                     class="d-block w-100"
                                                     alt="{{ $rec->name }}">
                                                 @else
-                                                <img src="{{ asset('images/default.png') }}" class="d-block w-100" alt="Default">
+                                                <img src="{{ asset('images/Users.svg') }}" class="d-block w-100" alt="Default">
                                                 @endif
                                                 <p>{{ $rec->name }}</p>
                                                 <span class="badge bg-success d-none"><i class="fa-solid fa-check text-light"></i></span>

@@ -437,50 +437,6 @@ function getClassForColumn(column) {
     }
 }
 
-function exportTable(format) {
-    let tableRows = [];
-    $('#usersTable tr:visible').each(function() {
-        let row = [];
-        $(this).find('td').not(':last').each(function() {
-            row.push($(this).text().trim());
-        });
-        if(row.length) tableRows.push(row);
-    });
-
-    if(format === 'excel') {
-        let wb = XLSX.utils.book_new();
-        let ws = XLSX.utils.aoa_to_sheet(tableRows);
-        XLSX.utils.book_append_sheet(wb, ws, "Users");
-        XLSX.writeFile(wb, "users.xlsx");
-    }
-
-    if(format === 'pdf') {
-        const { jsPDF } = window.jspdf;
-        let doc = new jsPDF();
-        doc.autoTable({
-            head: [['Sr', 'Name', 'Email', 'Phone', 'NID', 'Department', 'Role', 'Created At', 'Status']],
-            body: tableRows
-        });
-        doc.save('users.pdf');
-    }
-
-    if(format === 'print') {
-        let printWindow = window.open('', '', 'height=600,width=800');
-        printWindow.document.write('<html><head><title>Users</title></head><body><table border="1">');
-        tableRows.forEach(row => {
-            printWindow.document.write('<tr>');
-            row.forEach(cell => printWindow.document.write('<td>' + cell + '</td>'));
-            printWindow.document.write('</tr>');
-        });
-        printWindow.document.write('</table></body></html>');
-        printWindow.document.close();
-        printWindow.print();
-    }
-}
-$('#exportExcel').on('click', () => exportTable('excel'));
-$('#exportPDF').on('click', () => exportTable('pdf'));
-$('#exportPrint').on('click', () => exportTable('print'));
-
 $(document).on('change', '.form-select', function() {
     let perPage = $(this).val();
     let url = window.location.origin + window.location.pathname + '?per_page=' + perPage;
