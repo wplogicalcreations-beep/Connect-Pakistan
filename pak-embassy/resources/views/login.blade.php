@@ -55,6 +55,10 @@
                                     <h4>Hey Again!</h4>
                                 </div>
 
+                                @if (session('registration_closed'))
+                                    <div class="alert alert-info" role="alert">{{ session('registration_closed') }}</div>
+                                @endif
+
                                 <!-- Form -->
                                 {{-- <form id="passcodeFormSingle" class="passcodeForm">
                                     @csrf
@@ -168,7 +172,7 @@
 
                                 <div class="text-center mt-3">
                                     <a href="#" class="login-link" data-bs-toggle="modal"
-                                       data-bs-target="#joinAs">Do not have account? <span>Sign Up Now</span></a>
+                                       data-bs-target="#joinAs">Do not have account? <span>How to join</span></a>
                                 </div>
                             </div>
                         </div>
