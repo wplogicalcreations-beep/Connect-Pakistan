@@ -141,6 +141,12 @@ function validatePasscode() {
         isValid = false;
     }
 
+    const disclaimer = document.getElementById('disclaimer');
+    if (!disclaimer?.checked) {
+        showFieldError('disclaimer_error', 'Please accept the disclaimer to complete your registration.');
+        isValid = false;
+    }
+
     return isValid;
 }
 
@@ -153,7 +159,7 @@ function showFieldError(errorId, message) {
 }
 
 function clearPasscodeErrors() {
-    const errorIds = ['passcode_error', 'passcode_confirmation_error', 'termsCheck_error'];
+    const errorIds = ['passcode_error', 'passcode_confirmation_error', 'termsCheck_error', 'disclaimer_error'];
     errorIds.forEach(id => {
         const errorElement = document.getElementById(id);
         if (errorElement) {

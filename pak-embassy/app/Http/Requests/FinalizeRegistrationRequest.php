@@ -27,6 +27,14 @@ class FinalizeRegistrationRequest extends FormRequest
             'passcode'              => 'required|string|size:6|confirmed',
             'passcode_confirmation' => 'required|string|size:6',
             'termsCheck'            => 'accepted', // ✅ checkbox must be checked
+            'disclaimer'            => 'accepted',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'disclaimer.accepted' => 'Please accept the disclaimer to complete your registration.',
         ];
     }
 
