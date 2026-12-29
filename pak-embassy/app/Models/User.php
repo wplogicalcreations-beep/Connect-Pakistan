@@ -55,6 +55,7 @@ class User extends Authenticatable
         'password',
         'passcode',
         'nid',
+        'staff_id',
         'department_id',
         'step',
         'is_active',

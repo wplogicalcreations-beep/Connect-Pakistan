@@ -386,7 +386,7 @@ Route::middleware(['embassy_auth'])->group(function () {
     Route::middleware(['can:manage_crm_dashboard', 'can:view_crm_dashboard'])->prefix('crm')->controller(JobBoardController::class)->group(function () {
         Route::prefix('dashboard')->controller(CrmDashboardController::class)->group(function () {
             Route::get('/', 'index')->name('dashboard.index');
-            Route::get('/leads/{id}/view', 'view')->name('dashboard.leads.view');
+            Route::get('/leads/{id}/view', [CrmDashboardController::class, 'view'])->name('dashboard.leads.view');
         });
 
         Route::prefix('leads')->controller(LeadsController::class)->group(function () {

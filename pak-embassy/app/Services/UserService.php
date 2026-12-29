@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Contracts\IRole;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Department;
 use Spatie\Permission\Models\Role;
@@ -36,11 +37,11 @@ class UserService
     {
         $user = User::create([
             'name' => $data['name'],
-            'phone' => $data['phone'],
+            'phone' => $data['phone'] ?? null,
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'nid' => $data['nid'],
-            'department_id' => $data['department_id'],
+            'staff_id' => $data['staff_id'],
+            'department_id' => $data['department_id'] ?? null,
             'is_active' => 1,
         ]);
 
@@ -57,11 +58,8 @@ class UserService
 
         $user->update([
             'name' => $data['name'],
-            'phone' => $data['phone'],
-            'nid' => $data['nid'],
-            'department_id' => $data['department_id'],
             'is_active' => $data['is_active'] ?? $user->is_active,
-        ]);
+        ] + Arr::only($data, ['phone', 'staff_id', 'department_id']));
 
         if (isset($data['role'])) {
             $user->syncRoles([$data['role']]);

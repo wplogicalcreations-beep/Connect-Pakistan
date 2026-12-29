@@ -274,7 +274,7 @@ class RolePermissionsTest extends TestCase
     {
         return [
             'name' => 'New Person', 'email' => uniqid().'@example.test', 'phone' => '9665'.random_int(10000000, 99999999),
-            'password' => 'secret12', 'password_confirmation' => 'secret12', 'nid' => '1234567890',
+            'password' => 'secret12', 'password_confirmation' => 'secret12', 'staff_id' => uniqid('CR8-'),
             'department_id' => Department::firstOrCreate(['name' => 'CR-008 Test'])->id, 'role' => $role,
         ];
     }

@@ -95,33 +95,16 @@ function validateUserForm(formId) {
         }
     }
     
-    // Validate phone
+    // Validate phone (optional)
     const phone = $(formId + ' [name="phone"]').val().trim();
-    if (!phone) {
-        showFieldError(formId, 'phone', 'Phone number is required', errorPrefix);
-        isValid = false;
-    } else if (!/^9665\d{8}$/.test(phone)) {
+    if (phone && !/^9665\d{8}$/.test(phone)) {
         showFieldError(formId, 'phone', 'Phone must start with 9665 and be 12 digits (e.g., 966512345678)', errorPrefix);
         isValid = false;
     }
     
-    // Validate NID
-    const nid = $(formId + ' [name="nid"]').val().trim();
-    if (!nid) {
-        showFieldError(formId, 'nid', 'NID is required', errorPrefix);
-        isValid = false;
-    } else if (!/^\d{10}$/.test(nid)) {
-        showFieldError(formId, 'nid', 'NID must be exactly 10 digits', errorPrefix);
-        isValid = false;
-    } else if (!/^[1-3]/.test(nid)) {
-        showFieldError(formId, 'nid', 'NID must start with 1, 2, or 3', errorPrefix);
-        isValid = false;
-    }
-    
-    // Validate department
-    const departmentId = $(formId + ' [name="department_id"]').val();
-    if (!departmentId) {
-        showFieldError(formId, 'department_id', 'Please select a department', errorPrefix);
+    // Validate Staff ID (older staff may not have one yet, so the server decides on edit)
+    if (!isEditForm && !$(formId + ' [name="staff_id"]').val().trim()) {
+        showFieldError(formId, 'staff_id', 'Staff ID is required', errorPrefix);
         isValid = false;
     }
     
@@ -157,15 +140,6 @@ function showFieldError(formId, fieldName, message, errorPrefix) {
             fieldInput.closest('.col-md-6, .col-md-12').append(errorDivHtml);
         }
     }
-}
-
-// Function to mask NID (show asterisks for all but last 4 digits)
-function maskNid(nid) {
-    if (!nid || nid.length < 4) return nid;
-    const nidStr = String(nid);
-    const last4 = nidStr.slice(-4);
-    const masked = '*'.repeat(Math.max(0, nidStr.length - 4));
-    return masked + last4;
 }
 
 $("#addUserForm").on("submit", function (e) {
@@ -258,14 +232,14 @@ $('#usersTable').on('click', 'a[data-bs-target="#exampleModalToggle4"]', functio
     const name = $(this).data('name');
     const email = $(this).data('email');
     const phone = $(this).data('phone');
-    const nid = $(this).data('nid');
+    const staffId = $(this).data('staff-id');
     const department = $(this).data('department');
     const role = $(this).data('role');
     $('#editUserForm').attr('action', '/users/' + id);
     $('#editUserForm #edit-pageName').val(name);
     $('#editUserForm #edit-email').val(email).prop('readonly', true);
     $('#editUserForm #edit-phone-no').val(phone);
-    $('#editUserForm #edit-nid').val(nid);
+    $('#editUserForm #edit-staff-id').val(staffId);
     $('#editUserForm #edit-assign-department').val(department);
     $('#editUserForm #edit-assign-role').val(role);
     clearFormErrors('#editUserForm');
@@ -309,18 +283,15 @@ $('#editUserForm').on('submit', function (e) {
                 row.find('.user-name').text(response.data.name);
                 row.find('.user-email').text(response.data.email);
                 row.find('.user-phone').text(response.data.phone);
-                // Mask NID - show asterisks for all but last 4 digits
-                const maskedNid = maskNid(response.data.nid);
-                row.find('.user-nid').text(maskedNid);
+                row.find('.user-staff-id').text(response.data.staff_id ?? '-');
                 row.find('.user-department').text(response.data.department_name);
                 row.find('.user-role').text(response.data.role);
                 const editBtn = row.find('.dropdown-item[data-bs-target="#exampleModalToggle4"]');
                 editBtn.data('name', response.data.name);
                 editBtn.data('email', response.data.email);
-                editBtn.data('phone', response.data.phone);
-                // Store full NID in data attribute for edit form (needed for form population)
-                editBtn.data('nid', response.data.nid);
-                editBtn.data('department', response.data.department_id);
+                editBtn.data('phone', response.data.phone ?? '');
+                editBtn.data('staff-id', response.data.staff_id ?? '');
+                editBtn.data('department', response.data.department_id ?? '');
                 editBtn.data('role', response.data.role);
                 $('#exampleModalToggle4').modal('hide');
                 clearFormErrors('#editUserForm');
@@ -429,7 +400,7 @@ function getClassForColumn(column) {
         case 'name': return 'user-name';
         case 'email': return 'user-email';
         case 'phone': return 'user-phone';
-        case 'nid': return 'user-nid';
+        case 'staff-id': return 'user-staff-id';
         case 'status': return 'user-status';
         case 'department': return 'user-department';
         case 'role': return 'user-role';

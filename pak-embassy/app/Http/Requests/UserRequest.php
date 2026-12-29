@@ -23,7 +23,7 @@ class UserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'phone' => [
-                'required', 
+                'nullable',
                 'string', 
                 'max:20', 
                 'regex:/^9665\d{8}$/',
@@ -36,11 +36,27 @@ class UserRequest extends FormRequest
                 $this->isMethod('post') ? 'unique:users,email' : 'unique:users,email,' . $userId
             ],
             'password' => [$this->isMethod('post') ? 'required' : 'nullable', 'string', 'min:6', 'confirmed'],
-            'nid' => ['required', 'digits:10', 'regex:/^[1-3][0-9]{9}$/'],
-            'department_id' => ['required', 'exists:departments,id'],
+            'staff_id' => [
+                $this->staffIdRequired() ? 'required' : 'nullable',
+                'string',
+                'max:50',
+                $this->isMethod('post') ? 'unique:users,staff_id' : 'unique:users,staff_id,' . $userId
+            ],
+            'department_id' => ['nullable', 'exists:departments,id'],
             'role' => ['required', 'string', 'exists:roles,name', $this->assignableRole(...)],
             'is_active' => ['boolean'],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return ['name' => 'full name', 'email' => 'email address', 'staff_id' => 'Staff ID'];
+    }
+
+    /** Staff created before Staff IDs existed can still be edited without one; a saved one cannot be blanked. */
+    private function staffIdRequired(): bool
+    {
+        return $this->isMethod('post') || filled(User::find($this->route('id'))?->staff_id);
     }
 
     /** Staff cannot give anyone (or themselves) a built-in role, or one with more permissions than their own. */
