@@ -67,8 +67,8 @@ Route::middleware(['embassy_auth'])->group(function () {
     Route::get('create-co-working-space', [ViewController::class, 'createCoWorkingSpace']);
 });
 Route::get('login', [ViewController::class, 'login'])->name('login');
-Route::get('organization-signup', [ViewController::class, 'organizationSignUp']);
-Route::get('diaspora-signup', action: [ViewController::class, 'diasporaSignup']);
+Route::get('organization-signup', [ViewController::class, 'organizationSignUp'])->middleware('block.public.registration');
+Route::get('diaspora-signup', action: [ViewController::class, 'diasporaSignup'])->middleware('block.public.registration');
 
 
 Route::get('/user/knowledge-area', action: [ViewController::class, 'knknowledgeArea']);
@@ -101,30 +101,35 @@ Route::get('/user/profile', action: [ViewController::class, 'profile']);
 
 // --------------- Organization Auth ---------------
 Route::prefix('organization')->group(function () {
-    Route::post('company-identity', [OrganizationAuthController::class, 'storeCompanyIdentity'])
-        ->name('organization.company-identity');
-    Route::post('company-info', [OrganizationAuthController::class, 'storeCompanyInfo'])
-        ->name('organization.company-info');
-    Route::post('products-info', [OrganizationAuthController::class, 'storeProductsInfo'])
-        ->name('organization.products-info');
-    Route::post('service-info', [OrganizationAuthController::class, 'storeServiceInfo'])
-        ->name('organization.service-info');
-    Route::post('store-passcode', [OrganizationAuthController::class, 'storePasscode'])
-        ->name('organization.store-passcode');
-    Route::post('account-verification', [OrganizationAuthController::class, 'accountVerification'])
-        ->name('organization.account-verification');
+    // Sign-up steps (CR-001: closed to the public)
+    Route::middleware('block.public.registration')->group(function () {
+        Route::post('company-identity', [OrganizationAuthController::class, 'storeCompanyIdentity'])
+            ->name('organization.company-identity');
+        Route::post('company-info', [OrganizationAuthController::class, 'storeCompanyInfo'])
+            ->name('organization.company-info');
+        Route::post('products-info', [OrganizationAuthController::class, 'storeProductsInfo'])
+            ->name('organization.products-info');
+        Route::post('service-info', [OrganizationAuthController::class, 'storeServiceInfo'])
+            ->name('organization.service-info');
+        Route::post('store-passcode', [OrganizationAuthController::class, 'storePasscode'])
+            ->name('organization.store-passcode');
+        Route::post('account-verification', [OrganizationAuthController::class, 'accountVerification'])
+            ->name('organization.account-verification');
+        Route::post('get-organization-data', [OrganizationAuthController::class, 'getOrganizationData'])
+            ->name('organization.get-data');
+    });
+
+    // Sign-in for existing accounts
     Route::post('organization-check-email', [OrganizationAuthController::class, 'checkEmail'])
         ->name('organization.checkEmail');
     Route::post('organization-signin', [OrganizationAuthController::class, 'signIn'])
         ->name('organization.signIn');
-    Route::post('get-organization-data', [OrganizationAuthController::class, 'getOrganizationData'])
-        ->name('organization.get-data');
 });
 // --------------- Organization Auth ---------------
 
 // Individual Signup
 Route::controller(RegistrationController::class)->prefix('')->group(function () {
-    Route::controller(RegistrationController::class)->prefix('individual-signup')->group(function () {
+    Route::controller(RegistrationController::class)->prefix('individual-signup')->middleware('block.public.registration')->group(function () {
         Route::get('', 'diasporaRegistration')
             ->name('register.individual.signup');
 
@@ -251,12 +256,12 @@ Route::middleware(['embassy_auth'])->group(function () {
     // --------------- User Management ---------------
     Route::controller(SkilledIndividualController::class)->group(function () {
         Route::get('skilled-individuals', 'index')->name('skilled_individuals.index');
-        Route::get('skilled-individuals/create', 'create')->name('skilled_individuals.create');
-        Route::post('skilled-individuals', 'store')->name('skilled_individuals.store');
+        Route::get('skilled-individuals/create', 'create')->name('skilled_individuals.create')->middleware('can:manage_individual_users');
+        Route::post('skilled-individuals', 'store')->name('skilled_individuals.store')->middleware('can:manage_individual_users');
         Route::get('skilled-individuals/{id}/edit', 'edit')->name('skilled_individuals.edit');
         Route::put('skilled-individuals/{id}', 'update')->name('skilled_individuals.update');
         Route::patch('skilled-individuals/{id}', 'update');
-        Route::post('skilled_individuals/invite', 'invite')->name('skilled_individuals.invite');
+        Route::post('skilled_individuals/invite', 'invite')->name('skilled_individuals.invite')->middleware('can:manage_individual_users');
         Route::get('skilled-individual/details/{id}', 'show')->name('skilled_individuals.show');
         Route::post('skilled-individual/update-status', 'updateStatus');
         Route::post('skilled-individual/{id}', 'destroy')->name('skilled-individuals.destroy');
@@ -264,13 +269,13 @@ Route::middleware(['embassy_auth'])->group(function () {
 
     Route::controller(OrganizationController::class)->group(function () {
         Route::get('organizations', 'index')->name('organizations.index');
-        Route::get('organizations/create', 'create')->name('organizations.create');
-        Route::post('organizations', 'store')->name('organizations.store');
+        Route::get('organizations/create', 'create')->name('organizations.create')->middleware('can:manage_organization_users');
+        Route::post('organizations', 'store')->name('organizations.store')->middleware('can:manage_organization_users');
         Route::get('organizations/details/{id}', 'show')->name('organizations.show');
         Route::get('organizations/{id}/edit', 'edit')->name('organizations.edit');
         Route::put('organizations/{id}', 'update')->name('organizations.update');
         Route::patch('organizations/{id}', 'update');
-        Route::post('organizations/invite', 'invite')->name('organizations.invite');
+        Route::post('organizations/invite', 'invite')->name('organizations.invite')->middleware('can:manage_organization_users');
         Route::post('organizations/update-status', 'updateStatus');
         Route::post('organizations/{id}/approve', 'approve')->name('organizations.approve');
         Route::post('organizations/{id}/decline', 'decline')->name('organizations.decline');
