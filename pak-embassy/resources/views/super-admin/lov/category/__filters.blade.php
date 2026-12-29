@@ -17,13 +17,17 @@
 <div class="col-lg-5 col-md-12  my-3 mt-md-0  btn-resp gap-2 d-flex flex-wrap">
     <x-export-buttons :title="Str::of($type)->replace('-', ' ')->title()" :filename="$type" class="flex-fill" />
     @if(isset($isSkills) && $isSkills)
+        @if(\App\Http\Middleware\LovPermission::allows(auth()->user(), 'create', $type))
         <button type="button" class="btn btn-common-bg flex-fill me-2" data-bs-toggle="modal"
                 data-bs-target="#staticBackdropAdd" data-category="{{$category}}">+ Add New Skill
         </button>
+        @endif
     @else
+        @if(\App\Http\Middleware\LovPermission::allows(auth()->user(), 'create', $type))
         <button type="button" class="btn btn-common-bg flex-fill me-2" data-bs-toggle="modal"
                 data-bs-target="#lovModal" data-type="{{$type}}">+ Add New {{ Str::of($type)->replace('-', ' ')->title() }}
         </button>
+        @endif
     @endif
 </div>
 </div>

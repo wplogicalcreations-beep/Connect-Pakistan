@@ -15,6 +15,8 @@
 </div>
 <div class="col-12 col-md-5  my-3 mt-md-0  btn-resp gap-2 d-flex flex-wrap">
     <x-export-buttons title="Skills" filename="skills" class="flex-fill" />
+    @can('create_skills')
     <button type="button" class="btn btn-common-bg flex-fill me-2" data-bs-toggle="modal"
             data-bs-target="#staticBackdropAdd">+ Add New Skill</button>
+    @endcan
 </div>

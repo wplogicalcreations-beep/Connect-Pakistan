@@ -143,7 +143,10 @@ class EventManagementController extends Controller
             $this->eventService->store($validatedData, $request->selected_emails);
             DB::commit();
 
-            return redirect()->route('events.index')
+            // Matchmaking staff may create events without having the Events section.
+            $page = $request->user()->can(['manage_events', 'view_events']) ? 'events.index' : 'superadmin.dashboard';
+
+            return redirect()->route($page)
                 ->with('success', 'Event created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();

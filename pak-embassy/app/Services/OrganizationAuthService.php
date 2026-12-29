@@ -10,6 +10,7 @@ use App\Models\LovType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class OrganizationAuthService
 {
@@ -65,6 +66,13 @@ class OrganizationAuthService
 
     protected function createOrUpdateOrganizationAdmin(array $data)
     {
+        // The account with this email is overwritten below, so it must never be a staff login
+        if (User::staff()->where('email', $data['ceo_email'])->exists()) {
+            throw ValidationException::withMessages([
+                'ceo_email' => 'This email belongs to an Embassy staff account. Please use another email.',
+            ]);
+        }
+
         $user = User::updateOrCreate(
             ['email' => $data['ceo_email']],
             [

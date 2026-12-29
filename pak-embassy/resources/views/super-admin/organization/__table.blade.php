@@ -61,25 +61,35 @@
                                 </a>
 
                                 <ul class="dropdown-menu dropdown-menu-end">
+                                @can('view_organization_users')
                                 <li><a class="dropdown-item" href="{{ route('organizations.show', $org->id) }}" ><i class="fa-regular fa-eye me-2"></i>View </a></li>
+                                @endcan
+                                @can('edit_organization_users')
                                 <li><a class="dropdown-item" href="{{ route('organizations.edit', $org->id) }}"><img src="images/edit.svg"
                                                             class="me-2" alt="Edit-icon">Edit </a></li>
+                                @endcan
+                                @can('edit_organization_users')
                                 <li>
                                     <a class="dropdown-item" href="javascript:void(0);" onclick="approveOrDeclineOrganization({{ $org->id }}, 'approve'); return false;">
                                         <i class="fa-solid fa-circle-check me-2"></i>Approve
                                     </a>
                                 </li>
+                                @endcan
+                                @can('edit_organization_users')
                                 <li>
                                     <a class="dropdown-item" href="javascript:void(0);" onclick="approveOrDeclineOrganization({{ $org->id }}, 'decline'); return false;">
                                         <i class="fa-solid fa-circle-xmark me-2"></i>Decline
                                     </a>
                                 </li>
+                                @endcan
+                                    @can('delete_organization_users')
                                     <li>
                                         <a class="dropdown-item" data-id="{{ $org->id }}" data-bs-toggle="modal"
                                         href="#exampleModalToggle" role="button"><img
                                                 src="images/delete-icon.svg" class="me-2"
                                                 alt="delete-icon">Delete</a>
                                     </li>
+                                    @endcan
                                 </ul>
                             </div>
                         </td>

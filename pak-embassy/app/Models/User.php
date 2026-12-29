@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
+use App\Contracts\IRole;
 use App\Models\Department;
 use App\Models\Role;
 use App\Models\Certificate;
@@ -31,6 +32,15 @@ class User extends Authenticatable
         //         $model->{$model->getKeyName()} = \Str::uuid()->toString();
         //     }
         // });
+    }
+
+    /** Embassy staff: anyone with a role other than individual or organization, Super Admin included. */
+    public function scopeStaff($query, bool $staff = true)
+    {
+        return $query->{$staff ? 'whereHas' : 'whereDoesntHave'}(
+            'roles',
+            fn ($roles) => $roles->whereNotIn('name', [IRole::CUSTOMER, IRole::ORGANIZATION_ADMIN])
+        );
     }
 
     /**

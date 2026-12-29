@@ -39,22 +39,31 @@
 
             <ul class="dropdown-menu dropdown-menu-end">
 
+                @can('view_individual_users')
                 <li><a class="dropdown-item" href="{{ route('skilled_individuals.show', $user->id) }}" ><i class="fa-regular fa-eye me-2"></i>view </a></li>
+                @endcan
+                @can('edit_individual_users')
                 <li>
                     <a class="dropdown-item" href="{{ route('skilled_individuals.edit', $user->id) }}">
                         <img src="{{ asset('images/edit.svg') }}" class="me-2" alt="edit-icon">Edit
                     </a>
                 </li>
+                @endcan
+                @can('edit_individual_users')
                 <li>
                     <a class="dropdown-item" href="javascript:void(0);" onclick="approveOrDeclineIndividual({{ $user->id }}, 'approve'); return false;">
                         <i class="fa-solid fa-circle-check me-2"></i>Approve
                     </a>
                 </li>
+                @endcan
+                @can('edit_individual_users')
                 <li>
                     <a class="dropdown-item" href="javascript:void(0);" onclick="approveOrDeclineIndividual({{ $user->id }}, 'decline'); return false;">
                         <i class="fa-solid fa-circle-xmark me-2"></i>Decline
                     </a>
                 </li>
+                @endcan
+                @can('delete_individual_users')
                 <li>
                     <a class="dropdown-item" href="#"
                         data-bs-toggle="modal"
@@ -63,6 +72,7 @@
                         <img src="{{ asset('images/delete-icon.svg') }}" class="me-2" alt="delete-icon">Delete
                     </a>
                 </li>
+                @endcan
             </ul>
         </div>
     </td>

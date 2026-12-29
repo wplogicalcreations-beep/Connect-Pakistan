@@ -31,11 +31,13 @@
             </a>
 
             <ul class="dropdown-menu dropdown-menu-end">
+                @can('view_co_workspace_request')
                 <li>
                     <a class="dropdown-item" href="#" onclick="event.preventDefault(); openEnquiryModal('{{ route('co-working-space.enquiry', ['id' => $space->id]) }}')">
                         <img src="{{ asset('images/Bookings.svg') }}" class="me-2" alt="View-icon"> View
                     </a>
                 </li>
+                @endcan
             </ul>
         </div>
     </td>

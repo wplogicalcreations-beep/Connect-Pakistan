@@ -98,6 +98,8 @@ class UserController extends Controller
 
     public function update(UserRequest $request, $id)
     {
+        $this->userService->findStaffUser($id);
+
         // Validation is automatically handled by UserRequest
         // If validation fails, Laravel will return 422 with errors
         DB::beginTransaction();
@@ -145,6 +147,8 @@ class UserController extends Controller
 
     public function destroy($id)
     {
+        $this->userService->findStaffUser($id);
+
         DB::beginTransaction();
         try {
             $this->userService->deleteUser($id);

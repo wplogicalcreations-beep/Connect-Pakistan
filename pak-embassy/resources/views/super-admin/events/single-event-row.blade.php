@@ -67,6 +67,7 @@
 
                 <ul class="dropdown-menu dropdown-menu-end">
                     @if($event->end_date && $eventEnd->isPast())
+                        @can('edit_events')
                         <li>
                             <a
                                 href="#" 
@@ -78,16 +79,20 @@
                                 <img src="images/edit.svg" class="me-2" alt="Edit-icon">Add MOM
                             </a>
                         </li>
+                        @endcan
 
                     @else
+                        @can('edit_events')
                         <li>
                             <a class="dropdown-item" 
                                 href="{{ route('events.edit-event', ['id' => $event->id, 'type' => $event->event_type]) }}">
                                 <img src="images/edit.svg" class="me-2" alt="Edit-icon">Edit 
                             </a>
                         </li>
+                        @endcan
                     @endif
 
+                    @can('delete_events')
                     <li>
                         <a class="dropdown-item" href="#"
                             data-bs-toggle="modal"
@@ -96,6 +101,7 @@
                             <img src="{{ asset('images/delete-icon.svg') }}" class="me-2" alt="delete-icon">Delete
                         </a>
                     </li>
+                    @endcan
                 </ul>
             </div>
         </td>

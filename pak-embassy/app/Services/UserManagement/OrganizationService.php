@@ -63,7 +63,7 @@ class OrganizationService
     public function update($request)
     {
         $organization = Organization::findOrFail($request->org_id);
-        $user = User::where('email', $organization->ceo_email)->first();
+        $user = User::staff(false)->where('email', $organization->ceo_email)->first();
         if ($user) {
             $user->update(['is_active' => $request->is_verified]);
         }
@@ -75,7 +75,7 @@ class OrganizationService
         $organization = Organization::findOrFail($data['org_id']);
         $is_verified = $data['action'] === 'approve' ? 1 : 0;
         
-        $user = User::where('email', $organization->ceo_email)->first();
+        $user = User::staff(false)->where('email', $organization->ceo_email)->first();
         if ($user) {
             $user->update(['is_active' => $is_verified]);
         }
@@ -87,7 +87,7 @@ class OrganizationService
     public function deleteOrganization($id)
     {
         $organization = Organization::findOrFail($id);
-        $user = User::where('email', $organization->ceo_email);
+        $user = User::staff(false)->where('email', $organization->ceo_email);
         $user->delete();
         $organization->delete();
     }

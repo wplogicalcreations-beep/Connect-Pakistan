@@ -26,11 +26,13 @@
 
                                     <div class="middle">
                                         <div class="flex-100">
+                                            @can('edit_home_page_template')
                                             <form action="{{ route('template-setting', ['id' => $setting->template_id, 'page' => $setting->name]) }}" method="GET">
                                                 <button type="submit" class="btn btn-theme bg-success text-white">
                                                     {{ optional($setting)->template_id === $template->id ? 'Edit Template' : 'Use This Template' }}
                                                 </button>
                                             </form>
+                                            @endcan
                                         </div>
                                     </div>
                                 </div>

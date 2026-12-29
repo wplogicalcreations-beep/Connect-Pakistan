@@ -1,3 +1,20 @@
+{{-- CR-008: a menu item shows only when the server lets this person open the page (see routes/web.php) --}}
+@php
+  $can = fn (string ...$permissions) => auth()->user()->can($permissions);
+  $canLov = fn (string ...$types) => collect($types)->contains(
+    fn ($type) => \App\Http\Middleware\LovPermission::allows(auth()->user(), 'view', $type)
+  );
+
+  $showIndividuals = $can('manage_individual_users', 'view_individual_users');
+  $showOrganizations = $can('manage_organization_users', 'view_organization_users');
+  $showIndividualMatches = $can('manage_individual_matchmaking', 'view_individual_matchmaking');
+  $showOrganizationMatches = $can('manage_organization_matchmaking', 'view_organization_matchmaking');
+  $showUsers = $can('manage_users', 'view_user');
+  $showRoles = $can('manage_roles', 'view_role');
+  $showPermissions = $can('manage_permissions', 'view_permissions');
+  $showDepartments = $can('access_departments');
+  $showLovs = $canLov('skills', 'level', 'influence-ability', 'industry-area', 'work-domain');
+@endphp
 <div class="iq-sidebar">
   <div id="sidebar-scrollbar" class="overflow-auto" tabindex="-1">
     <div class="scroll-content">
@@ -21,7 +38,7 @@
           @endcan
 
           {{-- User Management --}}
-          @canany(['manage_individual_users', 'manage_organization_users'])
+          @if($showIndividuals || $showOrganizations)
           @php
             $umActive = Request::is('skilled-individuals') || Request::is('organizations') || Request::routeIs('skilled_individuals.show') || Request::routeIs('organizations.show');
           @endphp
@@ -32,42 +49,42 @@
               <i class="fa-solid fa-angle-down text-light"></i>
             </a>
             <ul id="Complaints" class="iq-submenu collapse child {{ $umActive ? 'show' : '' }}">
-              @can('manage_individual_users')
+              @if($showIndividuals)
               <li class="sidebar-child">
                 <a href="{{ url('skilled-individuals') }}" class="{{ Request::is('skilled-individuals') || Request::routeIs('skilled_individuals.show') ? 'childActive' : '' }}"><span>Skilled Individuals</span></a>
               </li>
-              @endcan
-              @can('manage_organization_users')
+              @endif
+              @if($showOrganizations)
               <li class="sidebar-child">
                 <a href="{{ url('organizations') }}" class="{{ Request::is('organizations') || Request::routeIs('organizations.show') ? 'childActive' : '' }}"><span>Organizations</span></a>
               </li>
-              @endcan
+              @endif
             </ul>
           </li>
-          @endcanany
+          @endif
 
           {{-- Event Management --}}
-          @can('manage_events')
+          @if($can('manage_events', 'view_events'))
           <li class="{{ Request::is('events') ? 'active' : '' }}">
             <a href="{{ url('events') }}" class="text-decoration-none">
               <img class="mr-2 radius-image sub-side" src="{{ asset('images/event-mgt.svg') }}" alt="Events logo">
               Event Management
             </a>
           </li>
-          @endcan
+          @endif
 
           {{-- Jobs Board --}}
-          @can('manage_jobs_boards')
+          @if($can('manage_jobs_boards', 'view_jobs_boards'))
           <li class="{{ Request::is('jobs-board') ? 'active' : '' }}">
             <a href="{{ route('jobs-board.index') }}" class="text-decoration-none">
               <img class="mr-2 radius-image sub-side" src="{{ asset('images/jobs-boards.svg') }}" alt="Jobs Board">
               Jobs Board
             </a>
           </li>
-          @endcan
+          @endif
 
           {{-- Matchmaking --}}
-          @canany(['manage_individual_matchmaking', 'manage_organization_matchmaking'])
+          @if($showIndividualMatches || $showOrganizationMatches)
           @php
             $mmActive = Request::is('match-making/individual') || Request::is('match-making/organization') || Request::routeIs('individual.view-match-making-individual') || Request::routeIs('organization.view-match-making-organization');
           @endphp
@@ -80,23 +97,23 @@
                   <i class="fa-solid fa-angle-down text-light"></i>
               </a>
               <ul id="match-making" class="iq-submenu collapse child {{ $mmActive ? 'show' : '' }}">
-                  @can('manage_individual_matchmaking')
+                  @if($showIndividualMatches)
                   <li class="sidebar-child">
                       <a href="{{ route('individual.index') }}" class="{{ Request::is('match-making/individual') || Request::routeIs('individual.view-match-making-individual') ? 'childActive' : '' }}">
                           <span>Individuals</span>
                       </a>
                   </li>
-                  @endcan
-                  @can('manage_organization_matchmaking')
+                  @endif
+                  @if($showOrganizationMatches)
                   <li class="sidebar-child">
                       <a href="{{ route('organization.index') }}" class="{{ Request::is('match-making/organization') || Request::routeIs('organization.view-match-making-organization') ? 'childActive' : '' }}">
                           <span>Organizations</span>
                       </a>
                   </li>
-                  @endcan
+                  @endif
               </ul>
           </li>
-          @endcanany
+          @endif
 
           {{-- Co-WorkSpace --}}
           @can('manage_co_workspace')
@@ -150,7 +167,7 @@
           @endcan
 
           {{-- ACL --}}
-          @canany(['manage_users', 'manage_roles', 'manage_permissions'])
+          @if($showUsers || $showRoles || $showPermissions || $showDepartments)
           @php
             $aclActive = Request::is('users') || Request::is('acl') || Request::is('acl/assign-permissions') || Request::is('departments');
           @endphp
@@ -161,30 +178,32 @@
               <i class="fa-solid fa-angle-down text-light"></i>
             </a>
             <ul id="game-center" class="iq-submenu collapse child {{ $aclActive ? 'show' : '' }}">
-              @can('manage_users')
+              @if($showUsers)
               <li class="sidebar-child">
                 <a href="{{ url('users') }}" class="{{ Request::is('users') ? 'childActive' : '' }}"><span>User</span></a>
               </li>
-              @endcan
-              @can('manage_roles')
+              @endif
+              @if($showRoles)
               <li class="sidebar-child">
                 <a href="{{ url('acl') }}" class="{{ Request::is('acl') ? 'childActive' : '' }}"><span>Roles</span></a>
               </li>
-              @endcan
-              @can('manage_permissions')
+              @endif
+              @if($showPermissions)
               <li class="sidebar-child">
                 <a href="{{ route('acl.assignPermissionsForm') }}" class="{{ Route::is('acl.assignPermissionsForm') ? 'childActive' : '' }}"><span>Manage Permissions</span></a>
               </li>
-              @endcan
+              @endif
+              @if($showDepartments)
               <li class="sidebar-child">
                 <a href="{{ url('departments') }}" class="{{ Request::is('departments') ? 'childActive' : '' }}"><span>Department</span></a>
               </li>
+              @endif
             </ul>
           </li>
-          @endcanany
+          @endif
 
           {{-- Lovs --}}
-          @canany(['manage_skills', 'manage_levels', 'manage_influence_ability', 'manage_industry_area', 'manage_work_domain'])
+          @if($showLovs)
           @php
             $lovActive = Request::is('skill.index') || Request::is('lov/*') || Request::routeIs('lov.category.index');
           @endphp
@@ -200,14 +219,12 @@
                 <a href="{{ route('skill.index') }}" class="{{ Route::is('skill.index') ? 'childActive' : '' }}"><span>Skills</span></a>
               </li>
               @endcan -->
-              @canany(['manage_levels', 'manage_influence_ability', 'manage_industry_area', 'manage_work_domain'])
               <li class="sidebar-child">
                 <a href="{{ route('lov.category.index', 'individual') }}" 
                    class="{{ Request::routeIs('lov.category.index') && request()->route('category') == 'individual' ? 'childActive' : '' }}">
                   <span>Individual</span>
                 </a>
               </li>
-              @endcanany
               <li class="sidebar-child">
                 <a href="{{ route('lov.category.index', 'business') }}" 
                    class="{{ Request::routeIs('lov.category.index') && request()->route('category') == 'business' ? 'childActive' : '' }}">
@@ -222,7 +239,7 @@
               </li>
             </ul>
           </li>
-          @endcanany
+          @endif
 
           {{-- Knowledge Base --}}
           <li class="{{ request()->is('knowledge.*') ? 'active' : '' }}">
@@ -230,11 +247,11 @@
           </li>
 
           {{-- Home Page Template --}}
-          @can('manage_home_page_template')
+          @if($can('manage_home_page_template', 'view_home_page_template'))
           <li class="{{ request()->is('home-page-template') || request()->is('template/setting') || request()->is('preview-template') ? 'active' : '' }}">
             <a href="{{ url('home-page-template') }}" class="text-decoration-none"><img class="mr-2 radius-image sub-side" style="background: #dfdfdf" src="{{ asset('images/LandingPageManagement.svg') }}" alt="Home Page Template">Home Page Template</a>
           </li>
-          @endcan
+          @endif
 
           {{-- Reports --}}
           @can('manage_reports')

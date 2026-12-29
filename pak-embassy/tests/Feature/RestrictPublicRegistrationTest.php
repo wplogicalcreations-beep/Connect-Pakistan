@@ -113,9 +113,9 @@ class RestrictPublicRegistrationTest extends TestCase
         $this->{$method}($uri)->assertForbidden();
         $listing = str_starts_with($uri, 'org') ? 'organizations' : 'skilled-individuals';
         $button = 'data-bs-target="#exampleModalToggle3"';
-        $this->get($listing)->assertOk()->assertDontSee("{$listing}/create")->assertDontSee($button, false);
+        $this->get($listing)->assertForbidden(); // the list itself needs permissions too (CR-008)
 
-        $role->givePermissionTo($permission);
+        $role->givePermissionTo([$permission, str_replace('manage_', 'view_', $permission)]);
         $this->actingAs($staff->fresh());
         $status = $this->{$method}($uri, $method === 'post' ? ['email' => 'cr1-invite@example.test'] : [])->getStatusCode();
         // Reaches the controller: page renders, invite is sent, or incomplete data fails validation.

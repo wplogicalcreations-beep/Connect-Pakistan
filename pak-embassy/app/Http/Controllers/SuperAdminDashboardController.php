@@ -22,6 +22,11 @@ class SuperAdminDashboardController extends Controller
 
     public function index(Request $request)
     {
+        // Everyone lands here after signing in, so explain instead of showing an error page.
+        if ($request->user()->cannot('view_pak_embassy_dashboard')) {
+            return view('super-admin.dashboard.no-access');
+        }
+
         $data = $this->dashboardService->getDashboardData($request);
         return view('super-admin.dashboard.index',compact('data'));
     }

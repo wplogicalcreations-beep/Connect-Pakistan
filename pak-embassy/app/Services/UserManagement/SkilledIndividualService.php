@@ -49,9 +49,15 @@ class SkilledIndividualService
             ->first();
     }
 
+    /** Only individuals: staff and company accounts must not be changed through these screens. */
+    private function findIndividual($id): User
+    {
+        return User::staff(false)->whereHas('roles', fn ($query) => $query->where('name', 'customer'))->findOrFail($id);
+    }
+
     public function updateStatus($data)
     {
-        $user = User::findOrFail($data['user_id']);
+        $user = $this->findIndividual($data['user_id']);
         $user->is_active = $data['action'] === 'approve' ? 1 : 0;
         $user->save();
         return $user;
@@ -59,7 +65,7 @@ class SkilledIndividualService
 
     public function deleteSkilledIndividual($id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->findIndividual($id);
         $user->delete();
     }
 
@@ -148,7 +154,7 @@ class SkilledIndividualService
     public function update($request, $userId)
     {
         return DB::transaction(function () use ($request, $userId) {
-            $user = User::findOrFail($userId);
+            $user = $this->findIndividual($userId);
             
             // Update base user
             $userData = $request->only(['name', 'phone', 'email']);

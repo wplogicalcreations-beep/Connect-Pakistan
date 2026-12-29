@@ -59,7 +59,9 @@
                     <div class="info-recommend-matches">
                         <div class="recommend-top">
                             <h3 class="my-4 fw-bold">Recommended Matches</h3>
+                            @can('create_events')
                             <button type="submit" class="btn btn-common-bg">+ Create Event</button>
+                            @endcan
                         </div>
 
                         <div id="myCarousel" class="carousel slide" data-bs-ride="carousel">

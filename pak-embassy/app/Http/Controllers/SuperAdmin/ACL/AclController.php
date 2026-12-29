@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin\ACL;
 use App\Services\AclService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Contracts\IRole;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 
@@ -87,6 +88,8 @@ class AclController extends Controller
 
     public function updateRole(Request $request, $id)
     {
+        $this->refuseReservedRole(Role::findOrFail($id)->name);
+
         DB::beginTransaction();
         try {
             $request->validate([
@@ -112,6 +115,8 @@ class AclController extends Controller
 
     public function deleteRole($id)
     {
+        $this->refuseReservedRole(Role::findOrFail($id)->name);
+
         DB::beginTransaction();
         try {
             $this->aclService->deleteRole($id);
@@ -129,6 +134,12 @@ class AclController extends Controller
         }
     }
 
+    /** Built-in roles are hidden from these screens, so refuse direct requests for them too. */
+    private function refuseReservedRole(?string $name): void
+    {
+        abort_if(in_array($name, IRole::RESERVED, true), 403, 'This built-in role cannot be changed.');
+    }
+
     public function assignPermissionsForm(Role $role)
     {
         try {
@@ -142,14 +153,18 @@ class AclController extends Controller
 
     public function assignPermissions(Request $request)
     {
+        $this->refuseReservedRole(Role::where('name', $request->input('role'))->value('name'));
+
         DB::beginTransaction();
         try {
             $request->validate([
-                'role' => 'required|exists:roles,name',
-                'permissions' => 'required|array',
+                'role' => 'required|string|exists:roles,name',
+                // Left out when every permission is unticked, which removes them all.
+                'permissions' => 'nullable|array',
+                'permissions.*' => 'string|exists:permissions,name',
             ]);
 
-            $role = $this->aclService->assignPermissionsToRole($request->role, $request->permissions);
+            $role = $this->aclService->assignPermissionsToRole($request->role, $request->input('permissions') ?? []);
 
             DB::commit();
             return response()->json([

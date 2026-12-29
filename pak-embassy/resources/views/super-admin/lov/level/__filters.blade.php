@@ -15,7 +15,9 @@
 </div>
 <div class="col-12 col-md-5  my-3 mt-md-0  btn-resp gap-2 d-flex flex-wrap">
     <x-export-buttons :title="Str::of($type)->replace('-', ' ')->title()" :filename="$type" class="flex-fill" />
+    @if(\App\Http\Middleware\LovPermission::allows(auth()->user(), 'create', $type))
     <button type="button" class="btn btn-common-bg flex-fill me-2" data-bs-toggle="modal"
             data-bs-target="#lovModal" data-type="{{$type}}">+ Add New {{ Str::of($type)->replace('-', ' ')->title() }}
     </button>
+    @endif
 </div>

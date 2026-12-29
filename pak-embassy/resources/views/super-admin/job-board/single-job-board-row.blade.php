@@ -27,9 +27,11 @@
                 Select
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
+                @can('edit_jobs_boards')
                 <li><a class="dropdown-item" href="#" data-bs-toggle="modal"
                     data-bs-target="#changeStatusModal" onclick="openStatusModal({{ $job->id }}, {{ $job->status_id }})"><img src="images/edit.svg"
                                                             class="me-2" alt="Edit-icon">Edit </a></li>
+                @endcan
             </ul>
         </div>
     </td>

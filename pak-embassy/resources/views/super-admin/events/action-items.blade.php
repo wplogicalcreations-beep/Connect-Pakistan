@@ -11,12 +11,14 @@
             <div class="col-md-12 mb-3">
                 <div class="text-end">
                     <x-export-buttons title="Action Items" :filename="'action-items-' . Str::slug($event->name)" on-page />
+                    @can('edit_events')
                     <a href="#" class="btn btn-success" 
                        data-bs-toggle="modal" 
                        data-bs-target="#addActionItemModal"
                        onclick="openAddActionItemModal({{ $event->id }})">
                         + Add New Action
                     </a>
+                    @endcan
                 </div>
             </div>
             <div class="col-md-12">
@@ -53,16 +55,20 @@
                                     <td><span class="badge {{ $statusClass }}">{{ $statusLabel }}</span></td>
                                     <td>{{ $item->comment ?? '---' }}</td>
                                     <td>
+                                        @can('edit_events')
                                         <button class="btn btn-sm btn-primary" 
                                                 onclick="openEditActionItemModal({{ $item->id }})"
                                                 data-bs-toggle="modal" 
                                                 data-bs-target="#editActionItemModal">
                                             Edit
                                         </button>
+                                        @endcan
+                                        @can('edit_events')
                                         <button class="btn btn-sm btn-danger" 
                                                 onclick="deleteActionItem({{ $item->id }}, {{ $event->id }})">
                                             Delete
                                         </button>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

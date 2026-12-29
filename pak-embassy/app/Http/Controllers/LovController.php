@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\LovPermission;
 use App\Http\Requests\LovRequest;
 use App\Models\Lov;
 use App\Models\LovType;
@@ -28,6 +29,9 @@ class LovController extends Controller
      */
     public function categoryIndex(Request $request, $category)
     {
+        // Without a chosen list, any lookup permission is enough to open the page
+        abort_unless(LovPermission::allows($request->user(), 'view', $request->input('type')), 403);
+
         try {
             // Validate category
             $validCategories = ['individual', 'business', 'embassy'];
@@ -47,6 +51,11 @@ class LovController extends Controller
                 ]);
             }
             
+            // Offer only the lists this person may view
+            $lovTypes = $lovTypes->filter(
+                fn ($lovType) => LovPermission::allows($request->user(), 'view', $lovType->slug)
+            )->values();
+
             $lovs = null;
             $skills = null;
             $isSkillsView = false;

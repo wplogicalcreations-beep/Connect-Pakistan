@@ -1,7 +1,8 @@
 @props([
     'state' => false, 
     'id' => null,
-    'url' => null // route to update status
+    'url' => null, // route to update status
+    'disabled' => false
 ])
 
 @php
@@ -17,5 +18,6 @@
         data-url="{{ $url }}" 
         data-status="{{ $state == 1 ? 1 : 0 }}"
         {{ $state == 1 ? 'checked' : '' }}
+        @disabled($disabled)
     >
 </div>

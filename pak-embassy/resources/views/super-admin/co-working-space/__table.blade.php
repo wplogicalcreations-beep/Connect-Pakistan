@@ -61,12 +61,14 @@
                                             <img src="images/Bookings.svg" class="me-2" alt="View-icon">View 
                                         </a>
                                     </li>
+                                    @can('view_co_workspace_request')
                                     <li>
                                         <a class="dropdown-item" 
                                             href="{{ route('co-working-space.requests', $space) }}">
                                             <img src="images/Bookings.svg" class="me-2" alt="Requests-icon">Requests 
                                         </a>
                                     </li>
+                                    @endcan
                                 </ul>
                             </div>
                         </td>

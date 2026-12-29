@@ -25,7 +25,9 @@
                             </label>
                         </div>
                         <div class="chose-btn mt-2 d-flex justify-content-end align-items-center">
+                            @can('edit_general_settings')
                             <button type="submit" class="btn btn-common-bg">Update</button>
+                            @endcan
                         </div>
                     </form>
                 </div>
@@ -51,7 +53,9 @@
                         </div>
 
                         <div class="chose-btn mt-2 d-flex justify-content-end align-items-center">
+                            @can('edit_general_settings')
                             <button type="submit" class="btn btn-common-bg">Update</button>
+                            @endcan
                         </div>
                     </form>
                 </div>
@@ -105,7 +109,9 @@
                             </div>
 
                             <div class="upload-btns">
+                                @can('edit_general_settings')
                                 <button type="submit" class="btn btn-common-bg">Update</button>
+                                @endcan
                             </div>
                         </div>
                     </form>
