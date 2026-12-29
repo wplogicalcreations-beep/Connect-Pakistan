@@ -21,18 +21,6 @@
             </div>
 
             <div class="col-md-6 mb-3">
-              <label for="ds-modal-passport_no" class="form-label">Passport No. <span class="text-danger">*</span></label>
-              <input id="ds-modal-passport_no" type="text" name="passport_no" class="form-control" placeholder="Enter passport number" required>
-              <div id="passport_no_error" class="text-danger small"></div>
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label for="ds-modal-iqama_id" class="form-label">Iqama ID <span class="text-danger">*</span></label>
-              <input id="ds-modal-iqama_id" type="text" name="iqama_id" class="form-control" placeholder="Enter Iqama ID" required>
-              <div id="iqama_id_error" class="text-danger small"></div>
-            </div>
-
-            <div class="col-md-6 mb-3">
               <label for="ds-modal-phone" class="form-label">Mobile No. <span class="text-danger">*</span></label>
               <input id="ds-modal-phone" type="tel" name="phone" class="form-control" placeholder="Enter mobile number" required>
               <div id="phone_error" class="text-danger small"></div>

@@ -28,22 +28,6 @@
                     <div id="name_error" class="text-danger small"></div>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('passport_no') is-invalid @enderror" id="passport_no" name="passport_no" placeholder="Passport No" value="{{ old('passport_no', $user->individualProfile->passport_no ?? '') }}" required>
-                    <label for="passport_no">Passport no. <span class="text-danger">*</span></label>
-                    @error('passport_no')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                    <div id="passport_no_error" class="text-danger small"></div>
-                </div>
-                <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('iqama_id') is-invalid @enderror" id="iqama_id" name="iqama_id" placeholder="Iqama ID" value="{{ old('iqama_id', $user->individualProfile->iqama_id ?? '') }}" required>
-                    <label for="iqama_id">Iqama ID <span class="text-danger">*</span></label>
-                    @error('iqama_id')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                    <div id="iqama_id_error" class="text-danger small"></div>
-                </div>
-                <div class="col-md-6 form-floating">
                     <input type="tel" class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone" placeholder="Mobile No" value="{{ old('phone', $user->phone) }}" required>
                     <label for="phone">Mobile No. <span class="text-danger">*</span></label>
                     @error('phone')

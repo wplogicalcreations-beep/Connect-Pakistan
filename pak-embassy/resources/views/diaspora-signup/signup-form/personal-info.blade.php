@@ -23,20 +23,6 @@
                             <div id="name_error" class="text-danger small"></div>
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="ds-passport_no" class="form-label">Passport no. <span class="text-danger">*</span></label>
-                            <input id="ds-passport_no" type="text" name="passport_no" class="form-control" placeholder="AB1234567" pattern="[A-Z]{2}\d{7}" maxlength="9" style="text-transform: uppercase;" required>
-                            <div id="passport_no_error" class="text-danger small"></div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-4 position-relative">
-                            <label for="ds-iqama_id" class="form-label">Iqama ID <span class="text-danger">*</span></label>
-                            <input id="ds-iqama_id" type="text" name="iqama_id" class="form-control" placeholder="Iqama Id" required>
-                            <div id="iqama_id_error" class="text-danger small"></div>
-
-                        </div>
-                        <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-phone" class="form-label">Mobile No. <span class="text-danger">*</span></label>
                             <input id="ds-phone" type="tel" name="phone" class="form-control" placeholder="Mobile No" required>
                             <div id="phone_error" class="text-danger small"></div>

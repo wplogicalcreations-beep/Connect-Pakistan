@@ -33,7 +33,7 @@ class RegistrationService
             }
 
             // Individual profile attributes
-            $profileData = $request->only(['passport_no', 'iqama_id', 'linkedin_url']);
+            $profileData = $request->only(['linkedin_url']);
             $user->individualProfile()->updateOrCreate(
                 ['user_id' => $user->id],
                 $profileData

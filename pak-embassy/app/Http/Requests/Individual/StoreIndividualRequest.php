@@ -26,11 +26,6 @@ class StoreIndividualRequest extends FormRequest
         return [
             // Personal Information
             'name' => 'required|string|max:255',
-            'passport_no' => 'required|string|max:50',
-            'iqama_id' => [
-                'required',
-                'regex:/^[2]\d{9}$/'
-            ],
             'phone' => [
                 'required',
                 'regex:/^9665\d{8}$/'
@@ -69,13 +64,6 @@ class StoreIndividualRequest extends FormRequest
             'name.required' => 'Full name is required.',
             'name.string' => 'Full name must be a valid string.',
             'name.max' => 'Full name cannot exceed 255 characters.',
-            
-            'passport_no.required' => 'Passport number is required.',
-            'passport_no.string' => 'Passport number must be a valid string.',
-            'passport_no.max' => 'Passport number cannot exceed 50 characters.',
-            
-            'iqama_id.required' => 'Iqama ID is required.',
-            'iqama_id.regex' => 'Iqama ID must start with 2 and be 10 digits total.',
             
             'phone.required' => 'Mobile number is required.',
             'phone.regex' => 'Mobile number must start with 9665 and be 12 digits total (9665XXXXXXXX).',

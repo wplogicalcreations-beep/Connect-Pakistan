@@ -181,7 +181,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tagsinput/0.8.0/bootstrap-tagsinput.min.js" integrity="sha384-YGSsSTsF0VmunrtJYbdL+koQ2env/AlIT7jQxsE4mFJPX6gs9AlwUNED/QOsm8xs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js" integrity="sha384-nLoOnA/BDh8A/jxqtckg4DumuCGOBYUnNJLZdQz/zfYNp3wcjGSoWTAzgko06G/2" crossorigin="anonymous"></script>
 <script src="{{asset('js/script.js')}}"></script>
-<script src="{{ asset('js/signup/diaspora-signup.js') }}"></script>
+<script src="{{ asset('js/signup/diaspora-signup.js') }}?v=2"></script>
 </body>
 
 </html>

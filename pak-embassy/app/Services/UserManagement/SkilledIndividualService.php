@@ -93,7 +93,7 @@ class SkilledIndividualService
             }
             
             // Create individual profile
-            $profileData = $request->only(['passport_no', 'iqama_id', 'linkedin_url']);
+            $profileData = $request->only(['linkedin_url']);
             
             // Handle additional skills
             if ($request->has('additional_skills') && is_array($request->additional_skills) && !empty($request->additional_skills)) {
@@ -165,7 +165,7 @@ class SkilledIndividualService
             }
             
             // Update individual profile
-            $profileData = $request->only(['passport_no', 'iqama_id', 'linkedin_url']);
+            $profileData = $request->only(['linkedin_url']);
             
             // Handle additional skills - check if it's a JSON string or array
             if ($request->has('additional_skills')) {

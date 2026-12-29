@@ -26,11 +26,6 @@ class PersonalInfoRequest extends FormRequest
         $userId = $this->input('user_id');
         return [
             'name'     => 'required|string|max:255',
-            'passport_no'   => 'required|string|max:50',
-            'iqama_id' => [
-                'required',
-                'regex:/^[2]\d{9}$/'
-            ],
             'phone' => [
                 'required',
                 'regex:/^9665\d{8}$/'

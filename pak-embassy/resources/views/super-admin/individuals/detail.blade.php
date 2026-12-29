@@ -20,10 +20,12 @@
                             <p>Name:</p>
                             <span>{{ $skilledIndividual->name }}</span>
                         </div>
+                        @if ($skilledIndividual->individualProfile?->passport_no)
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Passport Number</p>
-                            <span>{{ $skilledIndividual->individualProfile?->passport_no }}</span>
+                            <span>{{ $skilledIndividual->individualProfile->passport_no }}</span>
                         </div>
+                        @endif
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Contact Number</p>
                             <span>{{ $skilledIndividual->phone }}</span>
@@ -34,10 +36,12 @@
                         </div>
                     </div>
                     <div class="col-6">
+                        @if ($skilledIndividual->individualProfile?->iqama_id)
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Iqama ID</p>
-                            <span>{{ $skilledIndividual->individualProfile?->passport_no }}</span>
+                            <span>{{ $skilledIndividual->individualProfile->iqama_id }}</span>
                         </div>
+                        @endif
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Email ID</p>
                             <span>{{ $skilledIndividual->email }}</span>

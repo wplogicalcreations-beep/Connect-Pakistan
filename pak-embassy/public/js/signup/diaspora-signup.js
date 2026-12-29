@@ -14,14 +14,6 @@ function validateField(name, formId = null) {
             if (!value) errorEl.textContent = "Full Name is required";
             else if (value.length > 255) errorEl.textContent = "Full Name cannot exceed 255 characters";
             break;
-        case "passport_no":
-            if (!value) errorEl.textContent = "Passport No is required";
-            else if (!/^[A-Z]{2}\d{7}$/.test(value)) errorEl.textContent = "Passport No must be 2 uppercase letters followed by 7 digits (e.g., AB1234567)";
-            break;
-        case "iqama_id":
-            if (!value) errorEl.textContent = "Iqama ID is required";
-            else if (!/^[2]\d{9}$/.test(value)) errorEl.textContent = "Iqama ID must start with 2 and be 10 digits";
-            break;
         case "phone":
             if (!value) errorEl.textContent = "Mobile No is required";
             else if (!/^9665\d{8}$/.test(value)) errorEl.textContent = "Phone must start with 9665 and be 12 digits";
@@ -90,7 +82,7 @@ function validateField(name, formId = null) {
 
 // validate full step1 form
 function validateStep1(formId) {
-    let fields = ["name", "passport_no", "iqama_id", "phone", "email", "linkedin_url", "image"];
+    let fields = ["name", "phone", "email", "linkedin_url", "image"];
     let ok = true;
     fields.forEach(f => { if (!validateField(f, formId)) ok = false; });
     return ok;
@@ -179,14 +171,6 @@ document.addEventListener("DOMContentLoaded", function () {
             input.addEventListener("blur", () => validateField(input.name, formId));
             input.addEventListener("change", () => validateField(input.name, formId));
         });
-
-        // Auto-uppercase passport number input
-        const passportInput = form.querySelector("[name='passport_no']");
-        if (passportInput) {
-            passportInput.addEventListener("input", function(e) {
-                e.target.value = e.target.value.toUpperCase();
-            });
-        }
     });
 
     // =================== STEP 1 NEXT BUTTON (Disable until required filled + green hover only if no errors) ===================
@@ -194,7 +178,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const step1NextBtn = document.getElementById("step1NextBtn");
 
     // Step-1 required fields
-    const step1Required = ["name", "passport_no", "iqama_id", "phone", "email", "linkedin_url"];
+    const step1Required = ["name", "phone", "email", "linkedin_url"];
 
     function isFilled(value) {
         return (value ?? "").toString().trim().length > 0;
@@ -204,7 +188,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!step1Form) return false;
 
         // any "error" div has text?
-        const errorIds = ["name_error", "passport_no_error", "iqama_id_error", "phone_error", "email_error", "linkedin_url_error", "image_error"];
+        const errorIds = ["name_error", "phone_error", "email_error", "linkedin_url_error", "image_error"];
         const hasErrorText = errorIds.some((id) => {
             const el = step1Form.querySelector("#" + id);
             return el && el.textContent && el.textContent.trim().length > 0;
@@ -586,10 +570,8 @@ document.addEventListener('DOMContentLoaded', function() {
 function fillPreview(user) {
     // Personal Info
     $("[data-field='name']").text(user.name || '');
-    $("[data-field='iqama_id']").text(user.individual_profile?.iqama_id || '');
     $("[data-field='email']").text(user.email || '');
     $("[data-field='phone']").text(user.phone || '');
-    $("[data-field='passport_no']").text(user.individual_profile?.passport_no || '');
     $("[data-field='mobile_no']").text(user.phone || '');
     $("[data-field='linkedin_url']").text(user.individual_profile?.linkedin_url || '');
 
@@ -664,8 +646,6 @@ function fillPreview(user) {
 function fillStep1Form(user) {
     // Fill text inputs
     $("#modal-form-step1 input[name='name']").val(user.name || '');
-    $("#modal-form-step1 input[name='passport_no']").val(user.individual_profile?.passport_no || '');
-    $("#modal-form-step1 input[name='iqama_id']").val(user.individual_profile?.iqama_id || '');
     $("#modal-form-step1 input[name='phone']").val(user.phone || '');
     $("#modal-form-step1 input[name='email']").val(user.email || '');
     $("#modal-form-step1 input[name='linkedin_url']").val(user.individual_profile?.linkedin_url || '');
