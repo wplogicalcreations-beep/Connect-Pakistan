@@ -1,6 +1,6 @@
 <tr id="space-request-{{ $request->id }}">
     <td class="request-request-id">{{ $request->coworkingSpace?->space_id }}</td>
-    <td class="request-space-name">{{ $request->coworkingSpace?->name }}</td>
+    <td class="request-space-name">{{ $request->coworkingSpace?->full_name }}</td>
     <td class="request-space-email">{{ $request->coworkingSpace?->email }}</td>
     <td class="request-space-phone">{{ $request->coworkingSpace?->phone }}</td>
     <td class="request-space-people-count">{{ $request->people_count }}</td>

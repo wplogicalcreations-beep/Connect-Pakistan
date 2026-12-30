@@ -7,15 +7,16 @@
                 </th>
                 <th class="sortable" data-sort="space-name">Title <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
                 </th>
+                <th class="sortable" data-sort="space-facility">Facility <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
+                </th>
+                <th class="sortable" data-sort="space-type">Type <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
+                </th>
                 <th class="sortable" data-sort="space-email">Email <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
                 </th>
                 <th class="sortable" data-sort="space-phone">Phone Number <img class="sort-arrow" src="images/sort-arrow.svg"
                                       alt="Sort Arrow">
                 </th>
-                <th class="sortable" data-sort="space-price">Starting Price <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
-                </th>
-                <th class="sortable" data-sort="space-rental">Month Rentals<img class="sort-arrow" src="images/sort-arrow.svg"
-                                      alt="Sort Arrow">
+                <th class="sortable" data-sort="space-price">Rental Price <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
                 </th>
                 <th class="sortable" data-sort="space-people">No. of Seats <img class="sort-arrow" src="images/sort-arrow.svg"
                                 alt="Sort Arrow">
@@ -38,7 +39,7 @@
                     @include('super-admin.co-working-space.single-space-row')
                 @empty
                     <tr>
-                        <td colspan="10" class="text-center">No record found</td>
+                        <td colspan="11" class="text-center">No record found</td>
                     </tr>
                 @endforelse
             </tbody>

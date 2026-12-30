@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SuperAdmin\CoworkingSpaceService;
 use App\Models\Lov;
 use App\Models\LovType;
 use App\Models\Organization;
@@ -36,7 +37,7 @@ class ViewController extends Controller
 
     public function createCoWorkingSpace(Request $request)
     {
-        return view('super-admin.co-working-space.create');
+        return view('super-admin.co-working-space.create', ['facilities' => app(CoworkingSpaceService::class)->facilities()]);
     }
 
     public function login(Request $request)

@@ -99,6 +99,25 @@ class CoworkingSpaceController extends Controller
         }
     }
 
+    public function edit(CoworkingSpace $space)
+    {
+        return view('super-admin.co-working-space.edit', ['space' => $space, 'facilities' => $this->coworkingSpaceService->facilities()]);
+    }
+
+    public function update(StoreCoworkingSpaceRequest $request, CoworkingSpace $space)
+    {
+        DB::transaction(fn () => $this->coworkingSpaceService->update($space, $request->validated()));
+
+        return redirect()->route('co-working-space.index')->with('success', "{$space->name} has been updated.");
+    }
+
+    public function destroy(CoworkingSpace $space)
+    {
+        $space->delete();
+
+        return redirect()->back()->with('success', "{$space->name} has been deleted.");
+    }
+
     /** CR-016: whether the space can be booked; does not touch the Active / Pending status. */
     public function updateAvailability(Request $request, CoworkingSpace $space)
     {

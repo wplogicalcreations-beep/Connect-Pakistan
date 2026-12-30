@@ -13,6 +13,9 @@
             </div>
 
             <div class="bg-light px-3 py-3 text-start rounded">
+                <!-- Room or space -->
+                <p><strong>{{ $enquiry->coworkingSpace?->full_name }}</strong></p>
+
                 <!-- Date -->
                 <p>
                     <img class="pe-1" src="{{ asset('user-dash-img/uil_calender.svg') }}" alt="Calendar"> 

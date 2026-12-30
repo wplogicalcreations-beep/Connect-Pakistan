@@ -4,18 +4,24 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class CoworkingSpace extends Model
 {
     use SoftDeletes;
 
+    public const TYPES = ['Meeting Room', 'Coworking Space', 'Hot Desk', 'Dedicated Desk', 'Private Office', 'Shared Office'];
+
     protected $fillable = [
         'space_id',
         'name',
+        'facility_name',
         'phone',
         'email',
         'starting_price',
         'month_rentals',
+        'hourly_price',
+        'daily_price',
         'people',
         'space_type',
         'location',
@@ -31,8 +37,56 @@ class CoworkingSpace extends Model
 
     protected $casts = ['is_available' => 'boolean'];
 
+    /** What individuals and companies may see and book. */
+    public function scopePublished($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /** Published spaces to suggest next to this one, those of the same facility first. */
+    public function otherSpaces()
+    {
+        return self::published()->with('images')->whereKeyNot($this->id)
+            ->orderByRaw('facility_name = ? desc', [$this->facility_name])->latest()->limit(3)->get();
+    }
+
+    /** Rooms of different facilities can have the same name. */
+    public function getFullNameAttribute(): string
+    {
+        return $this->name . ($this->facility_name ? " ({$this->facility_name})" : '');
+    }
+
+    public function getPriceLabelAttribute(): string
+    {
+        $prices = [];
+        foreach (['hour' => $this->hourly_price, 'day' => $this->daily_price] as $unit => $price) {
+            if ($price !== null) {
+                $prices[] = 'SAR ' . preg_replace('/\.00$/', '', number_format($price, 2)) . " / {$unit}";
+            }
+        }
+        if (!$prices && $this->starting_price) { // saved before hourly and daily prices existed
+            $prices[] = "SAR {$this->starting_price} / {$this->month_rentals} months";
+        }
+
+        return implode(' or ', $prices) ?: '-';
+    }
+
+    /** First words of a formatted text, for lists. */
+    public function excerpt(string $field): string
+    {
+        $html = preg_replace('~\s*</li>\s*(?=<li)~i', ', ', (string) $this->{$field}); // List items read "WiFi, Screen"
+        $text = html_entity_decode(strip_tags(str_replace('<', ' <', $html)), ENT_QUOTES);
+
+        return Str::limit(Str::squish($text), 120);
+    }
+
     public function scopeApplyFilter($query, $request)
     {
+        foreach (['space_id', 'facility_name', 'space_type'] as $column) {
+            if ($request->filled($column)) {
+                $query->where($column, 'like', '%' . $request->$column . '%');
+            }
+        }
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->name . '%');
         }

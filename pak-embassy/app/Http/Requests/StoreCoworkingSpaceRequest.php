@@ -2,32 +2,77 @@
 
 namespace App\Http\Requests;
 
+use App\Models\CoworkingSpace;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
+/** Used for adding a space and, when the route has one, for editing it. */
 class StoreCoworkingSpaceRequest extends FormRequest
 {
+    private const MAX_PICTURES = 10;
+
     public function authorize(): bool
     {
-        return true; // Update if you add policies/permissions
+        return true; // The routes check the permissions
     }
 
     public function rules(): array
     {
+        $space = $this->route('space');
+
         return [
-            'name'            => 'required|string|max:255',
+            'facility_name'   => 'required|string|max:255',
+            'name'            => ['required', 'string', 'max:255', Rule::unique('coworking_spaces', 'name')
+                ->where('facility_name', $this->input('facility_name'))->withoutTrashed()->ignore($space)],
             'phone'           => ['required', 'regex:/^(05\d{8}|9665\d{8}|\+9665\d{8})$/'],
-            'email'           => 'required|email|unique:coworking_spaces,email',
-            'starting_price'  => 'required|string|max:255',
-            'month_rentals'   => 'required|integer|min:1',
-            'people'          => 'required|integer|min:1',
-            'space_type'      => 'required|string|in:Hot Desk,Dedicated Desk,Private Office,Shared Office,Meeting Room',
+            'email'           => 'required|email|max:255',
+            'hourly_price'    => 'nullable|required_without:daily_price|numeric|min:0.01|max:9999999',
+            'daily_price'     => 'nullable|required_without:hourly_price|numeric|min:0.01|max:9999999',
+            'people'          => 'required|integer|min:1|max:100000',
+            'space_type'      => ['required', Rule::in(CoworkingSpace::TYPES)],
             'location'        => 'required|string|max:255',
             'is_active'       => 'required|boolean',
             'is_available'    => 'required|boolean',
             'space_overview'  => 'required|string',
             'space_description' => 'required|string',
             'space_amenities' => 'required|string',
-            'image'         => 'required|image|mimes:jpeg,jpg,png,gif|max:2048',
+            'images'          => [$space ? 'nullable' : 'required', 'array'],
+            'images.*'        => 'image|mimes:jpeg,jpg,png,gif|max:2048',
+            'remove_images'   => 'nullable|array',
+            'remove_images.*' => 'integer',
+        ];
+    }
+
+    public function after(): array
+    {
+        return [function ($validator) {
+            $kept = $this->route('space')?->images()->whereNotIn('id', (array) $this->input('remove_images', []))->count() ?? 0;
+            $total = $kept + count((array) $this->file('images', []));
+
+            if ($total < 1 && !$validator->errors()->has('images')) {
+                $validator->errors()->add('images', 'Please keep or add at least one picture.');
+            } elseif ($total > self::MAX_PICTURES) {
+                $validator->errors()->add('images', 'A space can have at most ' . self::MAX_PICTURES . ' pictures.');
+            }
+        }];
+    }
+
+    public function attributes(): array
+    {
+        return ['name' => 'room or space name', 'people' => 'number of seats', 'space_description' => 'description', 'space_amenities' => 'amenities'];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.unique' => 'This facility already has a room or space with this name.',
+            'hourly_price.required_without' => 'Please enter an hourly price, a daily price, or both.',
+            'daily_price.required_without' => 'Please enter an hourly price, a daily price, or both.',
+            'images.required' => 'Please add at least one picture.',
+            'images.*.image' => 'Pictures must be in JPEG, JPG, PNG or GIF format.',
+            'images.*.mimes' => 'Pictures must be in JPEG, JPG, PNG or GIF format.',
+            'images.*.max' => 'Each picture can be at most 2,048 KB.',
+            'images.*.uploaded' => 'Each picture can be at most 2,048 KB.',
         ];
     }
 }

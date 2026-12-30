@@ -13,7 +13,7 @@
 
 @endsection
 @section("js-file")
-    <script src="{{ asset('js/SuperAdmin/co-working-space.js') }}?v=2"></script>
+    <script src="{{ asset('js/SuperAdmin/co-working-space.js') }}?v=3"></script>
     <script>
         @if(session('success'))
         showToast(@json(e(session('success')))); // showToast inserts HTML

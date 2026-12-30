@@ -10,7 +10,11 @@
         <div class="col-md-6">
                         <!-- Title -->
             <h4 class="fw-bold">{{$space->name}}</h4>
-            <p class="text-muted">{{$space->location}}</p>
+            <p class="text-muted">{{ collect([$space->facility_name, $space->location])->filter()->join(' - ') }}</p>
+            <p>
+                {{ $space->space_type }}{{ $space->people ? " for {$space->people} people" : '' }}<br>
+                <strong>{{ $space->price_label }}</strong>
+            </p>
     <p><x-availability-badge :space="$space"/></p>
 
             <!-- Image -->
@@ -18,7 +22,7 @@
 
             <!-- Overview -->
             <h6 class="fw-bold mb-2">Co-WorkSpace Overview</h6>
-            <p>{{$space->space_overview}}</p>
+            <div>{!! clean_html($space->space_overview) !!}</div>
 
             <!-- Options -->
             <h6 class="fw-bold mt-4 mb-2">Co-WorkSpace Options</h6>
@@ -28,15 +32,7 @@
             {!!clean_html($space->space_amenities)!!}
         </div>
         <div class="col-md-6">
-            @if($space->images && $space->images->first())
-            <img src="{{ asset('storage/' . $space->images->first()->path) }}"
-                class="card-img-top"
-                alt="{{$space->name}}">
-            @else
-            <img src="{{ asset('user-dash-img/workSpace-two.png') }}"
-                class="card-img-top"
-                alt="Olaya District">
-            @endif
+            <x-space-pictures :space="$space"/>
         </div>
     </div>
 
@@ -55,7 +51,7 @@
     <p>Get in touch with us to learn more or schedule a tour:</p>
     <p><strong>Phone:</strong> <a href="tel:{{$space->phone}}" class="text-decoration-none">{{$space->phone}}</a>
     </p>
-    <p><strong>Email:</strong> <a href="mailto:coworkspace@email.com"
+    <p><strong>Email:</strong> <a href="mailto:{{$space->email}}"
             class="text-decoration-none">{{$space->email}}</a></p>
 
     <!-- Book Button -->

@@ -1,10 +1,11 @@
 <tr id="space-{{ $space->id }}">
     <td class="space-id">{{ $space->space_id ?? '-' }}</td>
     <td class="space-name">{{ $space->name }}</td>
+    <td class="space-facility">{{ $space->facility_name ?? '-' }}</td>
+    <td class="space-type">{{ $space->space_type ?? '-' }}</td>
     <td class="space-email">{{ $space->email }}</td>
     <td class="space-phone">{{ $space->phone }}</td>
-    <td class="space-price">SAR {{ $space->starting_price }}</td>
-    <td class="space-rental">{{ $space->month_rentals }} Months</td>
+    <td class="space-price">{{ $space->price_label }}</td>
     <td class="space-people text-center">{{ $space->people }}</td>
     <td class="space-availability"><x-availability-badge :space="$space" class="p-2"/></td>
     <td class="new-requests text-center">
@@ -30,6 +31,11 @@
                 </li>
                 @can('edit_co_workspace')
                 <li>
+                    <a class="dropdown-item" href="{{ route('co-working-space.edit', $space) }}">
+                        <img src="{{ asset('images/edit.svg') }}" class="me-2" alt="Edit-icon">Edit
+                    </a>
+                </li>
+                <li>
                     <form method="POST" action="{{ route('co-working-space.availability', $space) }}">
                         @csrf
                         @method('PATCH')
@@ -44,6 +50,17 @@
                         href="{{ route('co-working-space.requests', $space) }}">
                         <img src="{{ asset('images/Bookings.svg') }}" class="me-2" alt="Requests-icon">Requests
                     </a>
+                </li>
+                @endcan
+                @can('delete_co_workspace')
+                <li>
+                    <form method="POST" action="{{ route('co-working-space.destroy', $space) }}">
+                        @csrf
+                        @method('DELETE')
+                        <a class="dropdown-item" href="#" role="button" onclick="event.preventDefault(); if (confirm('Delete this space? Its booking requests are kept.')) this.closest('form').submit();">
+                            <img src="{{ asset('images/delete-icon.svg') }}" class="me-2" alt="Delete-icon">Delete
+                        </a>
+                    </form>
                 </li>
                 @endcan
             </ul>

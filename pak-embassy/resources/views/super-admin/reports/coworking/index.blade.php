@@ -33,7 +33,7 @@
                                 <th>Space Name<img class="sort-arrow" src="images/sort-arrow.svg"
                                         alt="Sort Arrow">
                                 </th>
-                                <th>Monthly Rental<img class="sort-arrow" src="images/sort-arrow.svg"
+                                <th>Rental Price<img class="sort-arrow" src="images/sort-arrow.svg"
                                         alt="Sort Arrow">
                                 </th>
                                 <th>Location<img class="sort-arrow" src="images/sort-arrow.svg"

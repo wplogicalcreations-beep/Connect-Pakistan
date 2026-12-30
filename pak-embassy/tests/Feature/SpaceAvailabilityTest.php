@@ -89,9 +89,9 @@ class SpaceAvailabilityTest extends TestCase
         $this->actingAs($this->staff([...self::STAFF, 'create_co_workspace']));
         $this->get('create-co-working-space')->assertOk()->assertSee('name="is_available"', false);
 
-        $input = ['name' => 'CR16 New', 'phone' => '966512345678', 'email' => 'cr16-new@example.test', 'starting_price' => '100', 'month_rentals' => 1,
+        $input = ['name' => 'CR16 New', 'phone' => '966512345678', 'email' => 'cr16-new@example.test', 'facility_name' => 'CR16 House', 'hourly_price' => 100,
             'people' => 8, 'space_type' => 'Meeting Room', 'location' => 'Riyadh', 'is_active' => 1, 'space_overview' => 'a', 'space_description' => 'b',
-            'space_amenities' => 'c', 'image' => UploadedFile::fake()->image('room.png')];
+            'space_amenities' => 'c', 'images' => [UploadedFile::fake()->image('room.png')]];
         $this->post('co-working-space', $input)->assertSessionHasErrors('is_available');
         $this->post('co-working-space', ['is_available' => 0] + $input)->assertSessionHasNoErrors()->assertRedirect(route('co-working-space.index'));
 

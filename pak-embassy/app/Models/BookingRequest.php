@@ -32,7 +32,7 @@ class BookingRequest extends Model
 
     public function coworkingSpace()
     {
-        return $this->belongsTo(CoworkingSpace::class);
+        return $this->belongsTo(CoworkingSpace::class)->withTrashed(); // bookings outlive a deleted space
     }
 
     public function user()
@@ -62,7 +62,7 @@ class BookingRequest extends Model
         if ($request->filled('coworking_name') || $request->filled('coworking_email') || $request->filled('coworking_phone')) {
             $query->whereHas('coworkingSpace', function ($q) use ($request) {
                 if ($request->filled('coworking_name')) {
-                    $q->where('name', 'like', '%' . $request->coworking_name . '%');
+                    $q->whereAny(['name', 'facility_name'], 'like', '%' . $request->coworking_name . '%');
                 }
                 if ($request->filled('coworking_email')) {
                     $q->where('email', 'like', '%' . $request->coworking_email . '%');

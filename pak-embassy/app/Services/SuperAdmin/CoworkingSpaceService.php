@@ -26,18 +26,32 @@ class CoworkingSpaceService
         } while (CoworkingSpace::where('space_id', $spaceId)->exists());
         $data['space_id'] = $spaceId;
         $space = CoworkingSpace::create($data);
-        if (isset($data['image'])) {
-            upload_image(
-                $space,
-                $data['image'],
-                'coworking-spaces',
-                'thumbnail',
-                true,
-                false
-            );
-        }
+        $this->savePictures($space, $data['images'] ?? []);
 
         return $space;
+    }
+
+    public function update(CoworkingSpace $space, array $data): void
+    {
+        $space->update($data);
+        $space->images()->whereIn('id', $data['remove_images'] ?? [])->delete();
+        $this->savePictures($space, $data['images'] ?? []);
+    }
+
+    // upload_image() keeps one picture per type, so several are saved here
+    private function savePictures(CoworkingSpace $space, array $files): void
+    {
+        foreach ($files as $file) {
+            $path = $file->storeAs('coworking-spaces', safe_upload_name($file), 'public');
+            $space->images()->create(['type' => 'picture', 'path' => $path]);
+        }
+    }
+
+    /** Contact details of each facility, taken from its newest space, to suggest in the form. */
+    public function facilities()
+    {
+        return CoworkingSpace::whereNotNull('facility_name')->latest('id')->get(['facility_name', 'phone', 'email', 'location'])
+            ->unique('facility_name')->sortBy('facility_name')->values();
     }
 
     public function getSpacesRequest($request)

@@ -436,6 +436,9 @@ Route::middleware(['embassy_auth'])->group(function () {
         Route::get('/{space}/show', 'show')->name('co-working-space.show')->middleware('can:view_co_workspace');
         Route::get('/{space}/requests', 'spaceRequests')->name('co-working-space.requests')->middleware('can:view_co_workspace_request');
         Route::post('/', 'store')->name('co-working-space.store')->middleware('can:create_co_workspace');
+        Route::get('/{space}/edit', 'edit')->name('co-working-space.edit')->middleware('can:edit_co_workspace');
+        Route::put('/{space}', 'update')->name('co-working-space.update')->middleware('can:edit_co_workspace');
+        Route::delete('/{space}', 'destroy')->name('co-working-space.destroy')->middleware('can:delete_co_workspace');
         Route::patch('/{space}/availability', 'updateAvailability')->name('co-working-space.availability')->middleware('can:edit_co_workspace');
         Route::get('requests', 'spacesRequestIndex')->middleware('can:view_co_workspace_request');
         Route::get('/workspace-enquiry/{id}', 'showEnquiry')->name('co-working-space.enquiry')->middleware('can:view_co_workspace_request');

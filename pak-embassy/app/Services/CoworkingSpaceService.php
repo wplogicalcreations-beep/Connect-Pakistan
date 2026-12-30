@@ -12,7 +12,7 @@ class CoworkingSpaceService
         $sortBy = $request->sort_by ?? 'id';
         $sortOrder = strtolower((string) $request->sort_order) === 'asc' ? 'asc' : 'desc';
 
-        return CoworkingSpace::applyFilter($request)
+        return CoworkingSpace::published()->with('images')->applyFilter($request)
             ->orderBy($sortBy, $sortOrder)
             ->paginate($records)
             ->withQueryString();
