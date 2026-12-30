@@ -1,24 +1,21 @@
 <script>
     $(function () {
-        const $form = $('#editProductsForm');
-        const $error = $('#editProductsError');
-        const $save = $form.find('[type="submit"]');
-
         $('#addProductRow').on('click', function () {
             $('#productRows').append($('#productRowTemplate').html());
         });
 
-        $form.on('click', '.remove-product-row', function () {
+        $('#editProductsForm').on('click', '.remove-product-row', function () {
             $(this).closest('.product-row').remove();
         });
 
-        $form.on('submit', function (e) {
+        $('.profile-edit-form').on('submit', function (e) {
             e.preventDefault();
-            $error.text('');
-            $save.prop('disabled', true);
+            const $form = $(this);
+            const $error = $form.find('.profile-edit-error').text('');
+            const $save = $form.find('[type="submit"]').prop('disabled', true);
 
             $.ajax({
-                url: @json(route('company.products.update')),
+                url: $form.attr('action'),
                 type: 'POST',
                 data: $form.serialize(),
                 headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'), 'Accept': 'application/json' },
@@ -28,7 +25,7 @@
                 error: function (xhr) {
                     $save.prop('disabled', false);
                     const errors = xhr.responseJSON?.errors;
-                    $error.text(errors ? Object.values(errors)[0][0] : 'Your products could not be saved. Please try again.');
+                    $error.text(errors ? Object.values(errors)[0][0] : 'Your changes could not be saved. Please try again.');
                 }
             });
         });

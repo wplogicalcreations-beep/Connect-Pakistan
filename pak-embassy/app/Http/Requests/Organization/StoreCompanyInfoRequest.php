@@ -29,7 +29,7 @@ class StoreCompanyInfoRequest extends FormRequest
             'has_company_certificate' => ['required', 'boolean'],
             'industry_area' => ['required'],
             'reference' => ['nullable', 'string', 'max:255'],
-            'no_of_projects' => ['required', 'integer', 'min:0'],
+            'no_of_projects' => ['nullable', 'integer', 'min:0', 'max:1000000'], // optional (CR-014)
             'reference_project' => ['nullable', 'string', 'max:255'],
         ];
     }

@@ -223,7 +223,7 @@
                         <div class="row">
                             <div class="col-md-6 mb-4 position-relative">
                                 <label for="no_of_projects-modal" class="form-label">No. of Projects</label>
-                                <input type="number" class="form-control" id="no_of_projects-modal" name="no_of_projects" placeholder="Enter number of projects" min="0" required>
+                                <input type="number" class="form-control" id="no_of_projects-modal" name="no_of_projects" placeholder="Enter number of projects" min="0">
                             </div>
                             <div class="col-md-6 mb-4 position-relative">
                                 <label for="reference_project-modal" class="form-label">Reference Projects</label>

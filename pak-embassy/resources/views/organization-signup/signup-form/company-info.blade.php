@@ -70,8 +70,8 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="no_of_projects" class="form-label">No. of Projects <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="no_of_projects" name="no_of_projects" placeholder="Enter number of projects" min="0" required>
+                            <label for="no_of_projects" class="form-label">No. of Projects</label>
+                            <input type="number" class="form-control" id="no_of_projects" name="no_of_projects" placeholder="Enter number of projects" min="0">
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="reference_project" class="form-label">Reference Projects</label>

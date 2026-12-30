@@ -134,7 +134,10 @@
     </div>
 
     <!-- 2. Company Information -->
-    <h5 class="section-title mt-5">2. Company Information</h5>
+    <div class="d-flex justify-content-between align-items-center mt-5">
+        <h5 class="section-title mb-0">2. Company Information</h5>
+        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#editProjectsModal">Edit Projects</button>
+    </div>
     <div class="card border-0 my-3 p-3 profilr-span">
         <div class="row">
             <!-- Left Side -->
@@ -393,8 +396,9 @@
             </div>
         </div>
     </div>
+    @include('company-dashboard.edit-projects-modal')
     @include('company-dashboard.edit-products-modal')
     @endsection
     @section('js-file')
-    @include('company-dashboard.edit-products-script')
+    @include('company-dashboard.edit-profile-script')
     @endsection

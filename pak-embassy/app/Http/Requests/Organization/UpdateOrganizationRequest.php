@@ -56,7 +56,7 @@ class UpdateOrganizationRequest extends FormRequest
             'has_company_certificate' => ['required', 'boolean'],
             'industry_area' => ['required', 'integer', 'exists:lovs,id'],
             'reference' => ['nullable', 'string', 'max:255'],
-            'no_of_projects' => ['required', 'integer', 'min:0'],
+            'no_of_projects' => ['nullable', 'integer', 'min:0', 'max:1000000'], // optional (CR-014)
             'reference_project' => ['nullable', 'string', 'max:255'],
             
             // Products (optional, CR-013); a name is only needed when capabilities are given
@@ -153,9 +153,9 @@ class UpdateOrganizationRequest extends FormRequest
             'industry_area.integer' => 'Industry area must be a valid selection.',
             'industry_area.exists' => 'Selected industry area does not exist.',
             
-            'no_of_projects.required' => 'Number of projects is required.',
             'no_of_projects.integer' => 'Number of projects must be a number.',
             'no_of_projects.min' => 'Number of projects cannot be negative.',
+            'no_of_projects.max' => 'Number of projects is too large.',
             
             // Products
             'product_name.array' => 'Product names must be provided as an array.',

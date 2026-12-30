@@ -99,7 +99,7 @@ class OrganizationAuthService
                 'no_of_staff' => $data['no_of_staff'],
                 'has_company_certificate' => $data['has_company_certificate'],
                 'reference' => $data['reference'] ?? null,
-                'no_of_projects' => $data['no_of_projects'],
+                'no_of_projects' => $data['no_of_projects'] ?? null,
                 'reference_project' => $data['reference_project'] ?? null,
                 'step' => '2',
             ]

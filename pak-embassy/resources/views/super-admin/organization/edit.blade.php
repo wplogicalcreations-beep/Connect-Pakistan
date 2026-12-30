@@ -199,8 +199,8 @@
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="number" class="form-control @error('no_of_projects') is-invalid @enderror" id="no_of_projects" name="no_of_projects" placeholder="No. of Projects" min="0" value="{{ old('no_of_projects', $organization->no_of_projects) }}" required>
-                    <label for="no_of_projects">No. of Projects <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control @error('no_of_projects') is-invalid @enderror" id="no_of_projects" name="no_of_projects" placeholder="No. of Projects" min="0" value="{{ old('no_of_projects', $organization->no_of_projects) }}">
+                    <label for="no_of_projects">No. of Projects (Optional)</label>
                     @error('no_of_projects')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -474,8 +474,7 @@
                 'years_of_experience': 'Years of experience is required.',
                 'no_of_staff': 'Number of staff is required.',
                 'has_company_certificate': 'Please specify if the company has a certificate.',
-                'industry_area': 'Industry area is required.',
-                'no_of_projects': 'Number of projects is required.'
+                'industry_area': 'Industry area is required.'
             };
 
             const isKsa = $('#organization_type').val() === 'KSA';
@@ -654,7 +653,13 @@
 
         $('#editOrganizationForm').on('submit', function(e) {
             e.preventDefault();
-            
+            // A mistyped number (e.g. "12-") reads as empty; stop instead of losing it
+            const projects = document.getElementById('no_of_projects');
+            if (projects.validity.badInput) {
+                projects.reportValidity();
+                return;
+            }
+
             // Run frontend validation
             if (!validateForm()) {
                 // Scroll to first error

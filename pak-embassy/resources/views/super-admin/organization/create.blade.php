@@ -134,8 +134,8 @@
                     <label for="reference">Reference/Existing Clients (Optional)</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="number" class="form-control" id="no_of_projects" name="no_of_projects" placeholder="No. of Projects" min="0" required>
-                    <label for="no_of_projects">No. of Projects <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="no_of_projects" name="no_of_projects" placeholder="No. of Projects (Optional)" min="0">
+                    <label for="no_of_projects">No. of Projects (Optional)</label>
                 </div>
                 <div class="col-md-6 form-floating">
                     <input type="text" class="form-control" id="reference_project" name="reference_project" placeholder="Reference Projects (Optional)">
@@ -339,6 +339,12 @@
 
         $('#addOrganizationForm').on('submit', function(e) {
             e.preventDefault();
+            // A mistyped number (e.g. "12-") reads as empty; stop instead of losing it
+            const projects = document.getElementById('no_of_projects');
+            if (projects.validity.badInput) {
+                projects.reportValidity();
+                return;
+            }
             const formData = new FormData(this);
 
             $.ajax({

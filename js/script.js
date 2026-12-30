@@ -674,6 +674,14 @@ function checkStep1ButtonState() {
     }
 }
 
+// A mistyped number (e.g. "12-") reads as empty, so optional number fields must be
+// checked here or the entry would be lost without a word
+function hasMistypedNumber(container) {
+    const field = [...container.querySelectorAll('input[type="number"]')].find(input => input.validity.badInput);
+    if (field) field.reportValidity();
+    return Boolean(field);
+}
+
 function validateCurrentStep() {
 
     const currentStepElement = document.getElementById(`step${currentStep}`);
@@ -685,6 +693,10 @@ function validateCurrentStep() {
             isValid = false;
         }
     });
+
+    if (isValid && hasMistypedNumber(currentStepElement)) {
+        isValid = false;
+    }
 
     // Special validation for passcode step
     if (currentStep === 5) {
@@ -1436,7 +1448,7 @@ function populatePreview(data) {
     if (industryArea && industryArea.length > 0) {
         document.querySelector('.industry-area').textContent = industryArea.map(d => d.name).join(', ');
     }
-    document.querySelector('.project-count').textContent = org.no_of_projects || '';
+    document.querySelector('.project-count').textContent = org.no_of_projects ?? '';
     document.querySelector('.experience-years').textContent = org.years_of_experience ? org.years_of_experience + ' Years' : '';
     document.querySelector('.has-certificate').textContent = org.has_certificate ? 'YES' : 'NO';
     document.querySelector('.reference-clients').textContent = org.reference || '';
@@ -1605,12 +1617,13 @@ function previewCompanyInformationModal(data) {
     $('#has_company_certificate-modal').val(org.has_certificate ? 1 : 0);
     $('#industry_area-modal').val(industryArea[0].id);
     $('#reference-modal').val(org.reference || '');
-    $('#no_of_projects-modal').val(org.no_of_projects || '');
+    $('#no_of_projects-modal').val(org.no_of_projects ?? '');
     $('#reference_project-modal').val(org.reference_project || '');
 }
 
 function submitCompanyInformationModal() {
     let form = $("#companyInformationForm-modal")[0];
+    if (hasMistypedNumber(form)) return;
     let formData = new FormData(form);
     formData.append("organization_id", organizationId);
     let updateBtn = document.getElementById("updateButtonStep2");

@@ -14,6 +14,7 @@ use App\Http\Requests\Organization\StoreProductsInfoRequest;
 use App\Http\Requests\Organization\StoreCompanyIdentityRequest;
 use App\Http\Requests\Organization\SignInRequest;
 use App\Http\Requests\Organization\UpdateCompanyProductsRequest;
+use App\Http\Requests\Organization\UpdateCompanyProjectsRequest;
 use Illuminate\Support\Facades\Auth;
 
 class OrganizationAuthController extends Controller
@@ -82,12 +83,23 @@ class OrganizationAuthController extends Controller
     /** A signed-in company adds, changes or removes its own products after sign-up. */
     public function updateProducts(UpdateCompanyProductsRequest $request)
     {
-        $user = $request->user();
-        $organization = $user->organization ?? Organization::where('ceo_email', $user->email)->firstOrFail();
-
+        $organization = $this->ownOrganization($request);
         DB::transaction(fn () => $this->organizationAuthService->saveProducts($organization, $request->validated()));
 
         return response()->json(['message' => 'Product information updated successfully.']);
+    }
+
+    /** A signed-in company fills in or changes its own project details after sign-up. */
+    public function updateProjects(UpdateCompanyProjectsRequest $request)
+    {
+        $this->ownOrganization($request)->update($request->validated());
+
+        return response()->json(['message' => 'Project information updated successfully.']);
+    }
+
+    private function ownOrganization(Request $request): Organization
+    {
+        return $request->user()->organization ?? Organization::where('ceo_email', $request->user()->email)->firstOrFail();
     }
 
     public function storeServiceInfo(StoreServiceInfoRequest $request)
