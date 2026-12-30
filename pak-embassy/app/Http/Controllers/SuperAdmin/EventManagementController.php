@@ -269,7 +269,9 @@ class EventManagementController extends Controller
                     'assigned_to' => $item->assigned_to,
                     'due_date' => $item->due_date ? \Carbon\Carbon::parse($item->due_date)->format('Y-m-d') : '',
                     'status' => $item->status,
-                    'comment' => $item->comment
+                    'comment' => $item->comment,
+                    'is_lead' => $item->is_lead,
+                    'lead_description' => $item->lead_description,
                 ]];
             });
             
@@ -295,6 +297,8 @@ class EventManagementController extends Controller
                 'due_date' => 'nullable|date',
                 'status' => 'nullable|in:pending,in_progress,completed,cancelled',
                 'comment' => 'nullable|string',
+                'is_lead' => 'sometimes|boolean',
+                'lead_description' => 'nullable|string',
             ]);
 
             $validated['event_id'] = $event->id;
@@ -328,6 +332,8 @@ class EventManagementController extends Controller
                 'due_date' => 'nullable|date',
                 'status' => 'sometimes|in:pending,in_progress,completed,cancelled',
                 'comment' => 'nullable|string',
+                'is_lead' => 'sometimes|boolean',
+                'lead_description' => 'nullable|string',
             ]);
 
             $actionItem = $this->actionItemService->update($actionItem, $validated);

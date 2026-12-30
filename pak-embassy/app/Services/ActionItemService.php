@@ -22,6 +22,10 @@ class ActionItemService
             $query->where('status', $request->status);
         }
 
+        if ($request && $request->filled('is_lead')) {
+            $query->where('is_lead', $request->boolean('is_lead'));
+        }
+
         return $query->get();
     }
 
@@ -39,7 +43,7 @@ class ActionItemService
                 'due_date' => $data['due_date'] ?? null,
                 'status' => $data['status'] ?? 'pending',
                 'comment' => $data['comment'] ?? null,
-            ]);
+            ] + $this->leadFields($data));
 
             return $actionItem->load('assignedUser');
         } catch (\Exception $e) {
@@ -61,13 +65,28 @@ class ActionItemService
                 'due_date' => $data['due_date'] ?? $actionItem->due_date,
                 'status' => $data['status'] ?? $actionItem->status,
                 'comment' => $data['comment'] ?? $actionItem->comment,
-            ]);
+            ] + $this->leadFields($data));
 
             return $actionItem->fresh()->load('assignedUser');
         } catch (\Exception $e) {
             Log::error('Failed to update action item: ' . $e->getMessage());
             throw $e;
         }
+    }
+
+    /**
+     * Lead fields to save. Only a lead has a description, so unmarking an item clears it.
+     */
+    private function leadFields(array $data): array
+    {
+        if (!array_key_exists('is_lead', $data)) {
+            return [];
+        }
+
+        return [
+            'is_lead' => (bool) $data['is_lead'],
+            'lead_description' => $data['is_lead'] ? ($data['lead_description'] ?? null) : null,
+        ];
     }
 
     /**

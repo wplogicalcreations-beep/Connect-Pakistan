@@ -8,7 +8,16 @@
     </div>
     <div class="card border-0 py-3 px-2">
         <div class="row">
-            <div class="col-md-12 mb-3">
+            <div class="col-md-4 mb-3">
+                {{-- replace() keeps the filter out of the history, so Go Back still returns to the events list --}}
+                <select class="form-select ms-2" style="max-width: 220px;" autocomplete="off" aria-label="Filter by lead"
+                        onchange="window.location.replace(window.location.pathname + '?is_lead=' + this.value)">
+                    <option value="">All Action Items</option>
+                    <option value="1" @selected(request('is_lead') === '1')>Leads</option>
+                    <option value="0" @selected(request('is_lead') === '0')>Regular Action Items</option>
+                </select>
+            </div>
+            <div class="col-md-8 mb-3">
                 <div class="text-end">
                     <x-export-buttons title="Action Items" :filename="'action-items-' . Str::slug($event->name)" on-page />
                     @can('edit_events')
@@ -33,6 +42,8 @@
                                 <th>Due Date</th>
                                 <th>Status</th>
                                 <th>Comment</th>
+                                <th>Is Lead</th>
+                                <th>Lead Description</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -54,6 +65,8 @@
                                     <td>{{ $item->due_date ? \Carbon\Carbon::parse($item->due_date)->format('d/m/Y') : '-' }}</td>
                                     <td><span class="badge {{ $statusClass }}">{{ $statusLabel }}</span></td>
                                     <td>{{ $item->comment ?? '---' }}</td>
+                                    <td><span class="badge {{ $item->is_lead ? 'bg-success' : 'bg-secondary' }}">{{ $item->is_lead ? 'Yes' : 'No' }}</span></td>
+                                    <td>{{ $item->lead_description ?? '-' }}</td>
                                     <td>
                                         @can('edit_events')
                                         <button class="btn btn-sm btn-primary" 
@@ -73,7 +86,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center">No action items found.</td>
+                                    <td colspan="10" class="text-center">No action items found.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -149,6 +162,7 @@
                                     <label for="edit-comment">Comment</label>
                                 </div>
                             </div>
+                            @include('super-admin.events.action-item-lead-fields', ['prefix' => 'edit-'])
                         </div>
                     </div>
                     <div class="modal-footer border-0">
@@ -224,6 +238,7 @@
                                     <label for="comment">Comment</label>
                                 </div>
                             </div>
+                            @include('super-admin.events.action-item-lead-fields', ['prefix' => ''])
                         </div>
                     </div>
                     <div class="modal-footer border-0">
@@ -287,6 +302,12 @@
             });
         }
 
+        // The description only applies to action items marked as a lead
+        function toggleLeadDescription(prefix) {
+            const isLead = document.getElementById(prefix + 'is_lead').checked;
+            document.getElementById(prefix + 'lead_description_wrapper').style.display = isLead ? '' : 'none';
+        }
+
         // Store action items data for edit
         const actionItemsData = @json($actionItemsData);
 
@@ -302,6 +323,9 @@
             document.getElementById('edit-due_date').value = itemData.due_date || '';
             document.getElementById('edit-status').value = itemData.status || 'pending';
             document.getElementById('edit-comment').value = itemData.comment || '';
+            document.getElementById('edit-is_lead').checked = Boolean(itemData.is_lead);
+            document.getElementById('edit-lead_description').value = itemData.lead_description || '';
+            toggleLeadDescription('edit-');
         }
 
         // Handle edit form submission

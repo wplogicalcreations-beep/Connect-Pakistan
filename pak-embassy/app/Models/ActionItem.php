@@ -18,10 +18,13 @@ class ActionItem extends Model
         'due_date',
         'status',
         'comment',
+        'is_lead',
+        'lead_description',
     ];
 
     protected $casts = [
         'due_date' => 'date',
+        'is_lead' => 'boolean',
     ];
 
     /**
