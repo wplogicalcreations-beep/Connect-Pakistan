@@ -1311,6 +1311,9 @@ function submitProductInfo() {
                 resolve(true);
             },
             error: function (xhr) {
+                // Product rows share one field name, so their message is shown under the form
+                const errors = xhr.status === 422 ? xhr.responseJSON?.errors : null;
+                if (errors) $("#step3Errors").empty().append($('<div class="text-danger"></div>').text(Object.values(errors)[0][0]));
                 handleAjaxError(xhr, nextBtn, resolve);
             }
         });
@@ -1440,16 +1443,17 @@ function populatePreview(data) {
     document.querySelector('.reference-projects').textContent = org.reference_project || '';
 
     // 3. Product Information (multiple)
-    if (org.products && org.products.length > 0) {
+    // (each response only carries some sections; an empty list means the section was cleared)
+    if (org.products) {
         document.querySelector('.product-names').textContent = org.products.map(p => p.name).join(', ');
-        document.querySelector('.product-capabilities').textContent = org.products.map(p => p.capabilities).join(', ');
+        document.querySelector('.product-capabilities').textContent = org.products.map(p => p.capabilities || '-').join(', ');
     }
 
     // 4. Service Information
-    if (serviceDomains && serviceDomains.length > 0) {
+    if (serviceDomains) {
         document.querySelector('.service-domains').textContent = serviceDomains.map(d => d.name).join(', ');
     }
-    if (skills && skills.length > 0) {
+    if (skills) {
         document.querySelector('.skills').textContent = skills.map(s => s.name).join(', ');
     }
     document.querySelector('.ip-implement').textContent = org.ip || '';
@@ -1659,12 +1663,12 @@ function previewProductInformationModal(data) {
             <div class="row mb-3 product-row">
                 <input type="hidden" name="product_id[]" value="${product.id || ''}">
                 <div class="col-md-6 mb-4 position-relative">
-                    <label class="form-label">Product Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="name[]" placeholder="Enter Product Name" value="${product.name || ''}" required>
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-control" name="name[]" placeholder="Enter Product Name" value="${product.name || ''}">
                 </div>
                 <div class="col-md-6 mb-4 position-relative">
-                    <label class="form-label">Product Capabilities <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="capabilities[]" placeholder="Enter Product Capabilities" value="${product.capabilities || ''}" required>
+                    <label class="form-label">Product Capabilities</label>
+                    <input type="text" class="form-control" name="capabilities[]" placeholder="Enter Product Capabilities" value="${product.capabilities || ''}">
                 </div>
             </div>
         `;
@@ -1675,12 +1679,12 @@ function previewProductInformationModal(data) {
         const emptyRow = `
             <div class="row mb-3 product-row">
                 <div class="col-md-6 mb-4 position-relative">
-                    <label class="form-label">Product Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="name[]" placeholder="Enter Product Name" required>
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-control" name="name[]" placeholder="Enter Product Name">
                 </div>
                 <div class="col-md-6 mb-4 position-relative">
-                    <label class="form-label">Product Capabilities <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="capabilities[]" placeholder="Enter Product Capabilities" required>
+                    <label class="form-label">Product Capabilities</label>
+                    <input type="text" class="form-control" name="capabilities[]" placeholder="Enter Product Capabilities">
                 </div>
             </div>
         `;

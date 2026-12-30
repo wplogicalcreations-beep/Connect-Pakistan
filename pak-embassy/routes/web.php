@@ -220,6 +220,7 @@ Route::middleware(['org_customer_role:organization_admin'])->group(function () {
     Route::get('/company/co-work-space-detail/{space}',[OrganizationDashboardController::class, 'companyworkSpaceDetail']);
     Route::get('/company/profile', action: [ViewController::class, 'companyprofile'])->name('company.profile');
     Route::post('/company/logout', [OrganizationAuthController::class, 'logout']);
+    Route::post('/company/products', [OrganizationAuthController::class, 'updateProducts'])->name('company.products.update');
     Route::post('/company/change-passcode', [OrganizationAuthController::class, 'changePasscode'])->name('company.change-passcode');
 
 

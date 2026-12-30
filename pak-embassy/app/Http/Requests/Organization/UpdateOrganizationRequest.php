@@ -59,19 +59,19 @@ class UpdateOrganizationRequest extends FormRequest
             'no_of_projects' => ['required', 'integer', 'min:0'],
             'reference_project' => ['nullable', 'string', 'max:255'],
             
-            // Products
-            'product_name' => ['required', 'array'],
-            'product_name.*' => ['required', 'string', 'max:255'],
-            'product_capabilities' => ['required', 'array'],
-            'product_capabilities.*' => ['required', 'string'],
-            
-            // Service Info
-            'service_domains' => ['required', 'array', 'min:1'],
+            // Products (optional, CR-013); a name is only needed when capabilities are given
+            'product_name' => ['nullable', 'array'],
+            'product_name.*' => ['nullable', 'required_with:product_capabilities.*', 'string', 'max:255'],
+            'product_capabilities' => ['nullable', 'array'],
+            'product_capabilities.*' => ['nullable', 'string'],
+
+            // Service Info (optional, CR-013)
+            'service_domains' => ['nullable', 'array'],
             'service_domains.*' => ['exists:lovs,id'],
-            'skills' => ['required', 'array', 'min:1'],
+            'skills' => ['nullable', 'array'],
             'skills.*' => ['exists:skills,id'],
-            'ip' => ['required', 'string', 'max:255'],
-            'staff_certification' => ['required', 'string', 'max:255'],
+            'ip' => ['nullable', 'string', 'max:255'],
+            'staff_certification' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -158,33 +158,24 @@ class UpdateOrganizationRequest extends FormRequest
             'no_of_projects.min' => 'Number of projects cannot be negative.',
             
             // Products
-            'product_name.required' => 'At least one product name is required.',
             'product_name.array' => 'Product names must be provided as an array.',
-            'product_name.*.required' => 'Each product name is required.',
+            'product_name.*.required_with' => 'Please enter the product name.',
             'product_name.*.string' => 'Each product name must be a valid string.',
             'product_name.*.max' => 'Product name cannot exceed 255 characters.',
             
-            'product_capabilities.required' => 'At least one product capability is required.',
             'product_capabilities.array' => 'Product capabilities must be provided as an array.',
-            'product_capabilities.*.required' => 'Each product capability is required.',
             'product_capabilities.*.string' => 'Each product capability must be a valid string.',
             
             // Service Info
-            'service_domains.required' => 'At least one service domain is required.',
             'service_domains.array' => 'Service domains must be provided as an array.',
-            'service_domains.min' => 'At least one service domain must be selected.',
             'service_domains.*.exists' => 'One or more selected service domains do not exist.',
             
-            'skills.required' => 'At least one skill is required.',
             'skills.array' => 'Skills must be provided as an array.',
-            'skills.min' => 'At least one skill must be selected.',
             'skills.*.exists' => 'One or more selected skills do not exist.',
             
-            'ip.required' => 'IP on Implement Methodologies is required.',
             'ip.string' => 'IP on Implement Methodologies must be a valid string.',
             'ip.max' => 'IP on Implement Methodologies cannot exceed 255 characters.',
             
-            'staff_certification.required' => 'Staff certification information is required.',
             'staff_certification.string' => 'Staff certification must be a valid string.',
             'staff_certification.max' => 'Staff certification cannot exceed 255 characters.',
         ];

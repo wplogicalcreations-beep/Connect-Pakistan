@@ -144,16 +144,16 @@
             </div>
 
             <!-- 3- Product Information -->
-            <h5 class="section-title mt-5 mb-3">3- Product Information</h5>
+            <h5 class="section-title mt-5 mb-3">3- Product Information (Optional)</h5>
             <div id="products-container">
                 <div class="row g-3 product-row mb-3">
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_name_0" name="product_name[]" placeholder="Product Name">
-                        <label for="product_name_0">Product Name <span class="text-danger">*</span></label>
+                        <label for="product_name_0">Product Name</label>
                     </div>
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_capabilities_0" name="product_capabilities[]" placeholder="Product Capabilities">
-                        <label for="product_capabilities_0">Product Capabilities <span class="text-danger">*</span></label>
+                        <label for="product_capabilities_0">Product Capabilities</label>
                     </div>
                 </div>
             </div>
@@ -162,10 +162,10 @@
             </div>
 
             <!-- 4- Service Information -->
-            <h5 class="section-title mt-5 mb-3">4- Service Information</h5>
+            <h5 class="section-title mt-5 mb-3">4- Service Information (Optional)</h5>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label" for="serviceDomainsBtn">Services Domain <span class="text-danger">*</span></label>
+                    <label class="form-label" for="serviceDomainsBtn">Services Domain</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start" id="serviceDomainsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             Select service domain
@@ -181,7 +181,7 @@
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="skillsBtn">Services Skills Involved <span class="text-danger">*</span></label>
+                    <label class="form-label" for="skillsBtn">Services Skills Involved</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start" id="skillsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             Select skills
@@ -197,12 +197,12 @@
                     </div>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="ip" name="ip" placeholder="Any IP on Implement Methodologies" required>
-                    <label for="ip">Any IP on Implement Methodologies <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="ip" name="ip" placeholder="Any IP on Implement Methodologies">
+                    <label for="ip">Any IP on Implement Methodologies</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="staff_certification" name="staff_certification" placeholder="Certifications of Staff in Various Domains" required>
-                    <label for="staff_certification">Certifications of Staff in Various Domains <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="staff_certification" name="staff_certification" placeholder="Certifications of Staff in Various Domains">
+                    <label for="staff_certification">Certifications of Staff in Various Domains</label>
                 </div>
             </div>
 
@@ -278,11 +278,11 @@
                 <div class="row g-3 product-row mb-3">
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_name_${productCount}" name="product_name[]" placeholder="Product Name">
-                        <label for="product_name_${productCount}">Product Name <span class="text-danger">*</span></label>
+                        <label for="product_name_${productCount}">Product Name</label>
                     </div>
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_capabilities_${productCount}" name="product_capabilities[]" placeholder="Product Capabilities">
-                        <label for="product_capabilities_${productCount}">Product Capabilities <span class="text-danger">*</span></label>
+                        <label for="product_capabilities_${productCount}">Product Capabilities</label>
                     </div>
                     <div class="col-12 text-end">
                         <button type="button" class="btn btn-sm btn-danger remove-product-btn">Remove</button>
@@ -370,6 +370,7 @@
                         // Display errors under respective fields
                         $.each(errors, function(field, messages) {
                             const errorMessage = Array.isArray(messages) ? messages[0] : messages;
+                            field = field.replace(/\.\d+$/, ''); // product_name.1 -> product_name
                             
                             // Handle array fields like product_name.*, service_domains.*, skills.*
                             if (field.includes('.*')) {

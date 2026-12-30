@@ -215,7 +215,7 @@
             </div>
 
             <!-- 3- Product Information -->
-            <h5 class="section-title mt-5 mb-3">3- Product Information</h5>
+            <h5 class="section-title mt-5 mb-3">3- Product Information (Optional)</h5>
             @error('product_name')
                 <div class="alert alert-danger">{{ $message }}</div>
             @enderror
@@ -234,11 +234,11 @@
                         <div class="row g-3 product-row mb-3">
                             <div class="col-md-6 form-floating">
                                 <input type="text" class="form-control" id="product_name_{{ $index }}" name="product_name[]" placeholder="Product Name" value="{{ $product->name }}">
-                                <label for="product_name_{{ $index }}">Product Name <span class="text-danger">*</span></label>
+                                <label for="product_name_{{ $index }}">Product Name</label>
                             </div>
                             <div class="col-md-6 form-floating">
                                 <input type="text" class="form-control" id="product_capabilities_{{ $index }}" name="product_capabilities[]" placeholder="Product Capabilities" value="{{ $product->capabilities }}">
-                                <label for="product_capabilities_{{ $index }}">Product Capabilities <span class="text-danger">*</span></label>
+                                <label for="product_capabilities_{{ $index }}">Product Capabilities</label>
                             </div>
                             @if($index > 0)
                             <div class="col-12 text-end">
@@ -251,11 +251,11 @@
                     <div class="row g-3 product-row mb-3">
                         <div class="col-md-6 form-floating">
                             <input type="text" class="form-control" id="product_name_0" name="product_name[]" placeholder="Product Name">
-                            <label for="product_name_0">Product Name <span class="text-danger">*</span></label>
+                            <label for="product_name_0">Product Name</label>
                         </div>
                         <div class="col-md-6 form-floating">
                             <input type="text" class="form-control" id="product_capabilities_0" name="product_capabilities[]" placeholder="Product Capabilities">
-                            <label for="product_capabilities_0">Product Capabilities <span class="text-danger">*</span></label>
+                            <label for="product_capabilities_0">Product Capabilities</label>
                         </div>
                     </div>
                 @endif
@@ -265,10 +265,10 @@
             </div>
 
             <!-- 4- Service Information -->
-            <h5 class="section-title mt-5 mb-3">4- Service Information</h5>
+            <h5 class="section-title mt-5 mb-3">4- Service Information (Optional)</h5>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label" for="serviceDomainsBtn">Services Domain <span class="text-danger">*</span></label>
+                    <label class="form-label" for="serviceDomainsBtn">Services Domain</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start @error('service_domains') is-invalid @enderror" id="serviceDomainsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             @php
@@ -296,7 +296,7 @@
                     @enderror
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="skillsBtn">Services Skills Involved <span class="text-danger">*</span></label>
+                    <label class="form-label" for="skillsBtn">Services Skills Involved</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start @error('skills') is-invalid @enderror" id="skillsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             @php
@@ -321,15 +321,15 @@
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('ip') is-invalid @enderror" id="ip" name="ip" placeholder="Any IP on Implement Methodologies" value="{{ old('ip', $organization->ip) }}" required>
-                    <label for="ip">Any IP on Implement Methodologies <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('ip') is-invalid @enderror" id="ip" name="ip" placeholder="Any IP on Implement Methodologies" value="{{ old('ip', $organization->ip) }}">
+                    <label for="ip">Any IP on Implement Methodologies</label>
                     @error('ip')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('staff_certification') is-invalid @enderror" id="staff_certification" name="staff_certification" placeholder="Certifications of Staff in Various Domains" value="{{ old('staff_certification', $organization->staff_certification) }}" required>
-                    <label for="staff_certification">Certifications of Staff in Various Domains <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('staff_certification') is-invalid @enderror" id="staff_certification" name="staff_certification" placeholder="Certifications of Staff in Various Domains" value="{{ old('staff_certification', $organization->staff_certification) }}">
+                    <label for="staff_certification">Certifications of Staff in Various Domains</label>
                     @error('staff_certification')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -357,7 +357,7 @@
         }
     </style>
     <script>
-        let productCount = {{ $organization->products ? $organization->products->count() : 1 }};
+        let productCount = {{ max(1, $organization->products->count()) }};
 
         function setOrganizationTypeValidation() {
             const orgType = $('#organization_type').val();
@@ -412,11 +412,11 @@
                 <div class="row g-3 product-row mb-3">
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_name_${productCount}" name="product_name[]" placeholder="Product Name">
-                        <label for="product_name_${productCount}">Product Name <span class="text-danger">*</span></label>
+                        <label for="product_name_${productCount}">Product Name</label>
                     </div>
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_capabilities_${productCount}" name="product_capabilities[]" placeholder="Product Capabilities">
-                        <label for="product_capabilities_${productCount}">Product Capabilities <span class="text-danger">*</span></label>
+                        <label for="product_capabilities_${productCount}">Product Capabilities</label>
                     </div>
                     <div class="col-12 text-end">
                         <button type="button" class="btn btn-sm btn-danger remove-product-btn">Remove</button>
@@ -475,9 +475,7 @@
                 'no_of_staff': 'Number of staff is required.',
                 'has_company_certificate': 'Please specify if the company has a certificate.',
                 'industry_area': 'Industry area is required.',
-                'no_of_projects': 'Number of projects is required.',
-                'ip': 'IP on Implement Methodologies is required.',
-                'staff_certification': 'Staff certification information is required.'
+                'no_of_projects': 'Number of projects is required.'
             };
 
             const isKsa = $('#organization_type').val() === 'KSA';
@@ -556,64 +554,6 @@
                     }
                 }
             });
-            
-            // Validate product fields
-            const productNames = $('[name="product_name[]"]').filter(function() {
-                return $(this).val() && $(this).val().trim() !== '';
-            });
-            
-            if (productNames.length === 0) {
-                isValid = false;
-                errors['product_name'] = ['At least one product name is required.'];
-                const container = $('#products-container');
-                if (container.length && !container.find('.alert-danger').length) {
-                    container.prepend(`<div class="alert alert-danger mb-3">At least one product name is required.</div>`);
-                }
-            }
-            
-            // Validate product capabilities
-            const productCapabilities = $('[name="product_capabilities[]"]').filter(function() {
-                return $(this).val() && $(this).val().trim() !== '';
-            });
-            
-            if (productCapabilities.length === 0) {
-                isValid = false;
-                errors['product_capabilities'] = ['At least one product capability is required.'];
-                const container = $('#products-container');
-                if (container.find('.alert-danger').length === 0) {
-                    container.prepend(`<div class="alert alert-danger mb-3">At least one product capability is required.</div>`);
-                }
-            }
-            
-            // Validate service domains
-            const serviceDomains = $('[name="service_domains[]"]:checked');
-            if (serviceDomains.length === 0) {
-                isValid = false;
-                errors['service_domains'] = ['At least one service domain must be selected.'];
-                const dropdown = $('#serviceDomainsBtn');
-                if (dropdown.length) {
-                    dropdown.addClass('is-invalid');
-                    const parent = dropdown.closest('.col-md-6');
-                    if (!parent.find('.text-danger.small').length) {
-                        parent.append(`<div class="text-danger small mt-1">At least one service domain must be selected.</div>`);
-                    }
-                }
-            }
-            
-            // Validate skills
-            const skills = $('[name="skills[]"]:checked');
-            if (skills.length === 0) {
-                isValid = false;
-                errors['skills'] = ['At least one skill must be selected.'];
-                const dropdown = $('#skillsBtn');
-                if (dropdown.length) {
-                    dropdown.addClass('is-invalid');
-                    const parent = dropdown.closest('.col-md-6');
-                    if (!parent.find('.text-danger.small').length) {
-                        parent.append(`<div class="text-danger small mt-1">At least one skill must be selected.</div>`);
-                    }
-                }
-            }
             
             return isValid;
         }
@@ -765,6 +705,7 @@
                         // Display errors under respective fields
                         $.each(errors, function(field, messages) {
                             const errorMessage = Array.isArray(messages) ? messages[0] : messages;
+                            field = field.replace(/\.\d+$/, ''); // product_name.1 -> product_name
                             console.log(`Processing error for field: ${field}, message: ${errorMessage}`); // Debug log
                             
                             // Handle array fields like product_name.*, service_domains.*, skills.*

@@ -181,10 +181,15 @@
     </div>
 
     <!-- 3. Product Information -->
-    <h5 class="section-title mt-5">3. Product Information</h5>
+    <div class="d-flex justify-content-between align-items-center mt-5">
+        <h5 class="section-title mb-0">3. Product Information</h5>
+        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#editProductsModal">
+            {{ $organization->products->isEmpty() ? 'Add Products' : 'Edit Products' }}
+        </button>
+    </div>
     <div class="card border-0 my-3 p-3 profilr-span">
         <div class="row">
-            @foreach($organization->products as $product)
+            @forelse($organization->products as $product)
             <div class="col-12 col-lg-6">
                 <div class="d-flex justify-content-between">
                     <span>{{$product->name}}</span>
@@ -192,7 +197,9 @@
                 </div>
             </div>
 
-            @endforeach
+            @empty
+            <div class="col-12 text-muted">No products added yet.</div>
+            @endforelse
 
         </div>
     </div>
@@ -386,6 +393,8 @@
             </div>
         </div>
     </div>
+    @include('company-dashboard.edit-products-modal')
     @endsection
     @section('js-file')
+    @include('company-dashboard.edit-products-script')
     @endsection

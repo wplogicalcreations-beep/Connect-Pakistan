@@ -104,36 +104,10 @@ class OrganizationController extends Controller
             $this->organizationAuthService->handleCompanyInfoStep($companyInfoData, $organization->id);
 
             // Store products if provided
-            $productNames = $request->input('product_name', []);
-            $productCapabilities = $request->input('product_capabilities', []);
-            
-            // Ensure arrays and filter out empty values
-            if (!is_array($productNames)) {
-                $productNames = $productNames ? [$productNames] : [];
-            }
-            if (!is_array($productCapabilities)) {
-                $productCapabilities = $productCapabilities ? [$productCapabilities] : [];
-            }
-            
-            // Filter out empty product names
-            $productNames = array_filter($productNames, function($name) {
-                return !empty(trim($name));
-            });
-            
-            if (count($productNames) > 0) {
-                // Ensure capabilities array matches names array length
-                $capabilities = array_values($productCapabilities);
-                while (count($capabilities) < count($productNames)) {
-                    $capabilities[] = '';
-                }
-                $capabilities = array_slice($capabilities, 0, count($productNames));
-                
-                $productsData = [
-                    'name' => array_values($productNames),
-                    'capabilities' => $capabilities
-                ];
-                $this->organizationAuthService->handleProductsInfoStep($productsData, $organization->id);
-            }
+            $this->organizationAuthService->saveProducts($organization, [
+                'name' => $request->input('product_name') ?? [],
+                'capabilities' => $request->input('product_capabilities') ?? [],
+            ]);
 
             // Store service info if provided
             $serviceDomains = $request->input('service_domains', []);
@@ -301,6 +275,8 @@ class OrganizationController extends Controller
         DB::beginTransaction();
         try {
             $organization = Organization::findOrFail($id);
+            $step = $organization->step;
+            $login = User::where('email', $organization->ceo_email)->first();
 
             // Update company identity
             $companyIdentityData = $request->only([
@@ -323,37 +299,11 @@ class OrganizationController extends Controller
             $companyInfoData['organization_id'] = $organization->id;
             $this->organizationAuthService->handleCompanyInfoStep($companyInfoData, $organization->id);
 
-            // Update products if provided
-            $productNames = $request->input('product_name', []);
-            $productCapabilities = $request->input('product_capabilities', []);
-            
-            if (!is_array($productNames)) {
-                $productNames = $productNames ? [$productNames] : [];
-            }
-            if (!is_array($productCapabilities)) {
-                $productCapabilities = $productCapabilities ? [$productCapabilities] : [];
-            }
-            
-            $productNames = array_filter($productNames, function($name) {
-                return !empty(trim($name));
-            });
-            
-            // Delete existing products and create new ones
-            $organization->products()->delete();
-            
-            if (count($productNames) > 0) {
-                $capabilities = array_values($productCapabilities);
-                while (count($capabilities) < count($productNames)) {
-                    $capabilities[] = '';
-                }
-                $capabilities = array_slice($capabilities, 0, count($productNames));
-                
-                $productsData = [
-                    'name' => array_values($productNames),
-                    'capabilities' => $capabilities
-                ];
-                $this->organizationAuthService->handleProductsInfoStep($productsData, $organization->id);
-            }
+            // Update products: the form always sends every row, so they replace the saved ones
+            $this->organizationAuthService->saveProducts($organization, [
+                'name' => $request->input('product_name') ?? [],
+                'capabilities' => $request->input('product_capabilities') ?? [],
+            ]);
 
             // Update service info and skills
             $serviceDomains = $request->input('service_domains', []);
@@ -373,6 +323,12 @@ class OrganizationController extends Controller
                 'staff_certification' => $request->input('staff_certification', '')
             ];
             $this->organizationAuthService->handleServiceInfoStep($serviceInfoData, $organization->id);
+
+            // The sign-up steps above rewind the progress and switch the login off; an edit must not
+            Organization::whereKey($organization->id)->update(['step' => $step]);
+            if ($login) {
+                User::whereKey($login->id)->update(['is_active' => $login->is_active]);
+            }
 
             DB::commit();
             return response()->json(['message' => 'Organization updated successfully!']);

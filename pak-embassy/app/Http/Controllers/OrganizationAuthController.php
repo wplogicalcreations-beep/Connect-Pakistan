@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Organization;
 use App\Services\OrganizationAuthService;
 use App\Http\Requests\Organization\StorePasscodeRequest;
 use App\Http\Requests\Organization\ChangePasscodeRequest;
@@ -12,6 +13,7 @@ use App\Http\Requests\Organization\StoreServiceInfoRequest;
 use App\Http\Requests\Organization\StoreProductsInfoRequest;
 use App\Http\Requests\Organization\StoreCompanyIdentityRequest;
 use App\Http\Requests\Organization\SignInRequest;
+use App\Http\Requests\Organization\UpdateCompanyProductsRequest;
 use Illuminate\Support\Facades\Auth;
 
 class OrganizationAuthController extends Controller
@@ -75,6 +77,17 @@ class OrganizationAuthController extends Controller
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);
         }
+    }
+
+    /** A signed-in company adds, changes or removes its own products after sign-up. */
+    public function updateProducts(UpdateCompanyProductsRequest $request)
+    {
+        $user = $request->user();
+        $organization = $user->organization ?? Organization::where('ceo_email', $user->email)->firstOrFail();
+
+        DB::transaction(fn () => $this->organizationAuthService->saveProducts($organization, $request->validated()));
+
+        return response()->json(['message' => 'Product information updated successfully.']);
     }
 
     public function storeServiceInfo(StoreServiceInfoRequest $request)

@@ -253,11 +253,11 @@
                         <div class="row">
                             <div class="col-md-6 mb-4 position-relative">
                                 <label for="product-name-modal" class="form-label">Product Name</label>
-                                <input type="text" class="form-control" id="product-name-modal" name="name[]" placeholder="Enter Product Name" required>
+                                <input type="text" class="form-control" id="product-name-modal" name="name[]" placeholder="Enter Product Name">
                             </div>
                             <div class="col-md-6 mb-4 position-relative">
                                 <label for="capabilities-modal" class="form-label">Product Capabilities</label>
-                                <input type="text" class="form-control" id="capabilities-modal" name="capabilities[]" placeholder="Enter Product Capabilities" required>
+                                <input type="text" class="form-control" id="capabilities-modal" name="capabilities[]" placeholder="Enter Product Capabilities">
                             </div>
                         </div>
                     </div>
@@ -340,11 +340,11 @@
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ip-implement-modal" class="form-label">Any Pre-Implement Methodologies</label>
-                            <input type="text" class="form-control" id="ip-implement-modal" name="ip" placeholder="Enter methodologies" required>
+                            <input type="text" class="form-control" id="ip-implement-modal" name="ip" placeholder="Enter methodologies">
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="staff-certificate-modal" class="form-label">Certifications of Staff in Various Domains</label>
-                            <input type="text" class="form-control" id="staff-certificate-modal" name="staff_certification" placeholder="Enter certifications" required>
+                            <input type="text" class="form-control" id="staff-certificate-modal" name="staff_certification" placeholder="Enter certifications">
                         </div>
                     </div>
                     <div id="step4ErrorsModal" class="mb-3"></div>

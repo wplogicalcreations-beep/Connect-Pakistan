@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Image;
-use App\Models\Product;
+use App\Models\Skill;
 use App\Models\Organization;
 use App\Models\LovType;
 use Illuminate\Support\Facades\DB;
@@ -135,51 +135,39 @@ class OrganizationAuthService
 
     public function handleProductsInfoStep(array $data, int $organizationId)
     {
-        $organization = Organization::findOrFail($organizationId);
-        
-        // Get existing product IDs for this organization
-        $existingProductIds = $organization->products->pluck('id')->toArray();
-        
-        // Track which product IDs are being updated
-        $updatedProductIds = [];
-        
-        // Process each product from the form
-        foreach ($data['name'] as $index => $productName) {
-            $productId = isset($data['product_id'][$index]) && !empty($data['product_id'][$index]) 
-                ? $data['product_id'][$index] 
-                : null;
-            
-            $capabilities = $data['capabilities'][$index] ?? '';
-            
-            if ($productId) {
-                // Update existing product by ID
-                Product::where('id', $productId)
-                    ->where('organization_id', $organizationId)
-                    ->update([
-                        'name' => $productName,
-                        'capabilities' => $capabilities,
-                    ]);
-                $updatedProductIds[] = $productId;
-            } else {
-                // Create new product
-                $newProduct = Product::create([
-                    'organization_id' => $organizationId,
-                    'name' => $productName,
-                    'capabilities' => $capabilities,
-                ]);
-                $updatedProductIds[] = $newProduct->id;
-            }
-        }
-        
-        // Delete products that were removed from the form
-        $productsToDelete = array_diff($existingProductIds, $updatedProductIds);
-        if (!empty($productsToDelete)) {
-            Product::where('organization_id', $organizationId)
-                ->whereIn('id', $productsToDelete)
-                ->delete();
-        }
-        
+        $organization = $this->saveProducts(Organization::findOrFail($organizationId), $data);
+
         Organization::where('id', $organizationId)->update(['step' => '3']);
+
+        return $organization;
+    }
+
+    /**
+     * Make the company's products match the submitted rows. Rows without a name are
+     * ignored, and saved products that are no longer in the rows are removed.
+     */
+    public function saveProducts(Organization $organization, array $data)
+    {
+        $existing = $organization->products()->get()->keyBy('id');
+        $keptIds = [];
+
+        foreach ($data['name'] ?? [] as $index => $name) {
+            if (blank($name)) {
+                continue;
+            }
+
+            $values = ['name' => $name, 'capabilities' => $data['capabilities'][$index] ?? ''];
+            $product = $existing->get($data['product_id'][$index] ?? null);
+
+            if ($product) {
+                $product->update($values);
+            } else {
+                $product = $organization->products()->create($values);
+            }
+            $keptIds[] = $product->id;
+        }
+
+        $organization->products()->whereNotIn('id', $keptIds)->delete();
 
         return $organization->load('products');
     }
@@ -234,6 +222,14 @@ class OrganizationAuthService
             $skills = array_map('intval', array_filter($skills));
         }
         
+        // Remove skills that were unticked (only those the form offers)
+        DB::table('user_attributes')
+            ->where('user_id', $user->id)
+            ->where('attribute_type', \App\Models\Skill::class)
+            ->whereIn('attribute_id', Skill::where('is_active', true)->where('type', 'business')->select('id'))
+            ->whereNotIn('attribute_id', $skills)
+            ->delete();
+
         foreach ($skills as $skillId) {
             if (!empty($skillId) && $skillId > 0) {
                 DB::table('user_attributes')->updateOrInsert(

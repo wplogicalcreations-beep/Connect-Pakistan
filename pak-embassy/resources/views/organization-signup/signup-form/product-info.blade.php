@@ -18,18 +18,19 @@
 
                 <!-- Form -->
                 <form id="productInfoForm" enctype="multipart/form-data">
+                    <p class="text-muted mb-4">This step is optional. You can leave it empty and add your products later.</p>
                     <div class="products-container">
                         <div class="row product-row">
                             <div class="col-md-12 d-flex justify-content-end mb-2 remove-btn-container">
             <!-- Remove button will be inserted here dynamically -->
         </div>
                             <div class="col-md-6 mb-4 position-relative">
-                                <label for="product_name" class="form-label">Product Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="product_name" name="name[]" placeholder="Enter Product Name" required>
+                                <label for="product_name" class="form-label">Product Name</label>
+                                <input type="text" class="form-control" id="product_name" name="name[]" placeholder="Enter Product Name">
                             </div>
                             <div class="col-md-6 mb-4 position-relative">
-                                <label for="product_capabilities" class="form-label">Product Capabilities <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="product_capabilities" name="capabilities[]" placeholder="Enter Product Capabilities" required>
+                                <label for="product_capabilities" class="form-label">Product Capabilities</label>
+                                <input type="text" class="form-control" id="product_capabilities" name="capabilities[]" placeholder="Enter Product Capabilities">
                             </div>
                             
                         </div>
