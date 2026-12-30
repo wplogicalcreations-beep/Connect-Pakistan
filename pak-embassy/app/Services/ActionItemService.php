@@ -30,6 +30,18 @@ class ActionItemService
     }
 
     /**
+     * Action items of every event that matches the events list filters
+     */
+    public function getActionItemsForEvents(Request $request)
+    {
+        return ActionItem::whereHas('event', fn ($query) => $query->applyFilter($request))
+            ->with(['assignedUser:id,name,email', 'event:id,name'])
+            ->orderByDesc('event_id')
+            ->orderByDesc('id')
+            ->paginate(max(1, min(500, $request->integer('per_page', 10))));
+    }
+
+    /**
      * Store a new action item
      */
     public function store(array $data)

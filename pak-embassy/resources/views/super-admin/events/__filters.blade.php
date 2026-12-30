@@ -33,4 +33,6 @@
 </div>
 <div class="col-12 text-end mb-3 pe-4 btn-resp">
     <x-export-buttons title="Events" filename="events" />
+    <x-export-buttons title="Event Action Items" filename="event-action-items" :url="route('events.action-items.export')"
+        :columns="\App\Models\ActionItem::EXPORT_COLUMNS" :formats="['excel' => 'Action Items (Excel)']" />
 </div>

@@ -2,6 +2,7 @@
 // Exports all records matching the current search, not just the page shown on screen.
 (function () {
     const PAGE_SIZE = 500;
+    const MAX_CELL_LENGTH = 32767; // Excel refuses longer text
 
     const cleanText = (node) => node.textContent.replace(/\s+/g, ' ').trim();
 
@@ -70,7 +71,11 @@
     }
 
     // Drops the row-action column and any column marked data-no-export, and renumbers "Sr".
-    function selectColumns(table, rows) {
+    // With an explicit column list, those are the headers and any further cells are dropped.
+    function selectColumns(table, rows, columns) {
+        if (columns) {
+            return { headers: columns, rows: rows.map((row) => columns.map((_, index) => row[index] ?? '')) };
+        }
         const cells = Array.from(table.tHead.rows[0].cells);
         const names = cells.map((th) => cleanText(th).replace(/:$/, ''));
         const keep = cells.map((th, index) => index).filter((index) => {
@@ -93,7 +98,10 @@
 
     function saveWorkbook({ title, filename, headers, rows }, extension) {
         const workbook = XLSX.utils.book_new();
-        const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+        const sheet = XLSX.utils.aoa_to_sheet([
+            headers,
+            ...rows.map((row) => row.map((value) => (typeof value === 'string' ? value.slice(0, MAX_CELL_LENGTH) : value)))
+        ]);
         const sheetName = title.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31); // Excel's sheet name rules
         XLSX.utils.book_append_sheet(workbook, sheet, sheetName);
         XLSX.writeFile(workbook, `${filename}.${extension}`);
@@ -171,7 +179,7 @@
             exporters[button.dataset.export]({
                 title: options.title,
                 filename: options.filename,
-                ...selectColumns(table, rows)
+                ...selectColumns(table, rows, options.columns ? JSON.parse(options.columns) : null)
             });
         } catch (error) {
             console.error(error);

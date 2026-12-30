@@ -10,6 +10,19 @@ class ActionItem extends Model
 {
     use SoftDeletes;
 
+    /** Columns of an action items export, in the order of the action-item-cells view. */
+    public const EXPORT_COLUMNS = [
+        'Event Name',
+        'Action Item',
+        'Description',
+        'Assigned To',
+        'Due Date',
+        'Status',
+        'Comment',
+        'Lead Identification Status',
+        'Lead Description',
+    ];
+
     protected $fillable = [
         'event_id',
         'action',

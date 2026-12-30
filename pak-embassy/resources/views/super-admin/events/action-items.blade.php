@@ -19,7 +19,8 @@
             </div>
             <div class="col-md-8 mb-3">
                 <div class="text-end">
-                    <x-export-buttons title="Action Items" :filename="'action-items-' . Str::slug($event->name)" on-page />
+                    <x-export-buttons title="Action Items" :filename="'action-items-' . Str::slug($event->name)" on-page
+                        :columns="\App\Models\ActionItem::EXPORT_COLUMNS" />
                     @can('edit_events')
                     <a href="#" class="btn btn-success" 
                        data-bs-toggle="modal" 
@@ -49,24 +50,8 @@
                         </thead>
                         <tbody id="actionItemsTableBody">
                             @forelse($actionItems as $item)
-                                @php
-                                    $statusClass = $item->status === 'completed' ? 'bg-success' : 
-                                                   ($item->status === 'in_progress' ? 'bg-warning' : 
-                                                   ($item->status === 'cancelled' ? 'bg-danger' : 'bg-secondary'));
-                                    $statusLabel = $item->status === 'completed' ? 'Completed' : 
-                                                   ($item->status === 'in_progress' ? 'In Progress' : 
-                                                   ($item->status === 'cancelled' ? 'Cancelled' : 'Pending'));
-                                @endphp
                                 <tr id="action-item-row-{{ $item->id }}">
-                                    <td>{{ $event->name }}</td>
-                                    <td>{{ $item->action ?? '-' }}</td>
-                                    <td>{{ $item->description ?? '-' }}</td>
-                                    <td>{{ $item->assignedUser ? $item->assignedUser->name : '-' }}</td>
-                                    <td>{{ $item->due_date ? \Carbon\Carbon::parse($item->due_date)->format('d/m/Y') : '-' }}</td>
-                                    <td><span class="badge {{ $statusClass }}">{{ $statusLabel }}</span></td>
-                                    <td>{{ $item->comment ?? '---' }}</td>
-                                    <td><span class="badge {{ $item->is_lead ? 'bg-success' : 'bg-secondary' }}">{{ $item->is_lead ? 'Yes' : 'No' }}</span></td>
-                                    <td>{{ $item->lead_description ?? '-' }}</td>
+                                    @include('super-admin.events.action-item-cells')
                                     <td>
                                         @can('edit_events')
                                         <button class="btn btn-sm btn-primary" 

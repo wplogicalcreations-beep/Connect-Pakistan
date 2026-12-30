@@ -367,6 +367,7 @@ Route::middleware(['embassy_auth'])->group(function () {
         Route::post('/{id}', 'destroy')->name('events.destroy')->middleware('can:delete_events');
         
         // Action Items routes
+        Route::get('/action-items/export', 'exportActionItems')->name('events.action-items.export')->middleware('can:view_events');
         Route::get('/{event}/action-items', 'getActionItems')->name('events.action-items')->middleware('can:view_events');
         Route::post('/{event}/action-items', 'storeActionItem')->name('events.action-items.store')->middleware('can:edit_events');
         Route::put('/action-items/{actionItem}', 'updateActionItem')->name('events.action-items.update')->middleware('can:edit_events');

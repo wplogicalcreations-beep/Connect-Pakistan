@@ -284,6 +284,25 @@ class EventManagementController extends Controller
     }
 
     /**
+     * Rows for the Excel export of action items, across the events shown by the current filters
+     */
+    public function exportActionItems(Request $request)
+    {
+        try {
+            $items = $this->actionItemService->getActionItemsForEvents($request);
+
+            return response()->json([
+                'success' => true,
+                'html' => $items->map(fn ($item) => '<tr>' . view('super-admin.events.action-item-cells', compact('item'))->render() . '</tr>')->implode(''),
+                'pagination' => view('components.pagination', ['items' => $items])->render(),
+            ]);
+        } catch (\Exception $e) {
+            report($e);
+            return response()->json(['success' => false, 'message' => 'Failed to export action items. Please try again.'], 500);
+        }
+    }
+
+    /**
      * Store a new action item
      */
     public function storeActionItem(Request $request, Event $event)
