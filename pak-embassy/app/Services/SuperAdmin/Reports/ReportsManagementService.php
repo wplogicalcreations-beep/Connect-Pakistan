@@ -108,7 +108,8 @@ class ReportsManagementService
         $events = Event::withCount('users as registrations_count')
             ->applyFilter($request)
             ->orderBy($sortBy, $sortOrder)
-            ->paginate($records);
+            ->paginate($records)
+            ->withQueryString();
 
         // Transform the paginated collection
         $events->getCollection()->transform(function ($event) {
@@ -116,6 +117,7 @@ class ReportsManagementService
                 'id' => $event->id,
                 'name' => $event->name ?? '-',
                 'type' => $event->event_type ?? '-',
+                'mode' => $event->mode_label ?? '-',
                 'registered_users' => $event->registrations_count ?? 0,
                 'event_date' => $event->start_date ?? null,
                 'start_time' => $event->start_time ?? null,

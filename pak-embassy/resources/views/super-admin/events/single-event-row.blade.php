@@ -5,6 +5,7 @@
         <td class="event-id">{{ $event->event_id }}</td>
         <td class="event-name">{{ $event->name }}</td>
         <td class="event-type">{{ $event->event_type }}</td>
+        <td class="event-mode">{{ $event->mode_label ?? '-' }}</td>
         <td class="event-city">{{ $event->city ?? '-' }}</td>
         <td class="event-location">{{ $event->location ?? '-' }}</td>
         <td class="meeting-link">

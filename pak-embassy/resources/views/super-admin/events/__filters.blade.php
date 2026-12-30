@@ -4,6 +4,7 @@
         tableId="eventsTable"
         paginationContainer="pagination-container"
     />
+    <x-event-mode-filter />
 </div>
 <div class="col-12 col-md-2 my-3 mt-md-0 btn-resp">
 

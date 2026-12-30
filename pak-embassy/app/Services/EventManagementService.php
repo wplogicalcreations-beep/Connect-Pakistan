@@ -100,7 +100,7 @@ class EventManagementService
             'event_mode'       => $data['event_mode'] ?? null,
             'location'         => $data['location'] ?? null,
             'city'             => $data['city'] ?? null,
-            'meeting_link'     => $data['meeting_link'] ?? null,
+            'meeting_link'     => in_array($data['event_mode'] ?? null, Event::ONLINE_MODES, true) ? ($data['meeting_link'] ?? null) : null,
             'event_mom'        => 1, // TODO: default set to 1, changes after discussion
             // 'event_mom'        => $data['event_mom'] ?? null,
             'event_activities' => $data['event_activities'] ?? null,
@@ -244,7 +244,7 @@ class EventManagementService
             'event_mode'       => $data['event_mode'] ?? $event->event_mode,
             'location'         => $data['location'] ?? $event->location,
             'city'             => $data['city'] ?? $event->city,
-            'meeting_link'     => ($data['event_mode'] ?? $event->event_mode) === 'virtual' ? ($data['meeting_link'] ?? $event->meeting_link) : null,
+            'meeting_link'     => in_array($data['event_mode'] ?? $event->event_mode, Event::ONLINE_MODES, true) ? ($data['meeting_link'] ?? $event->meeting_link) : null,
             'event_mom'        => $data['event_mom'] ?? $event->event_mom,
             'event_mom_detail' => $data['event_mom_detail'] ?? $event->event_mom_detail,
             'event_activities' => $data['event_activities'] ?? $event->event_activities,

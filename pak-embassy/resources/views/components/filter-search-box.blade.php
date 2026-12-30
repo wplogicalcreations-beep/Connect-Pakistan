@@ -73,6 +73,8 @@
                             url: url,
                             type: 'GET',
                             data: {
+                                ...Object.fromEntries($('[data-list-filter]').serializeArray()
+                                    .filter(({ value }) => value).map(({ name, value }) => [name, value])),
                                 [filter !== 'all' ? filter : 'name']: search
                             },
                             success: function (response) {

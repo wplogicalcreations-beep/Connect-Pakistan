@@ -1,3 +1,7 @@
+@php
+    // Listings with an Event Mode filter keep it when the page or page size changes
+    $filter = request()->filled('event_mode') ? '&' . http_build_query(request()->only('event_mode')) : '';
+@endphp
 <div class="pagination-container mb-3">
     <div class="rows-info">
         <span>
@@ -9,7 +13,7 @@
             aria-label="Rows per page"
             class="form-select form-select-sm bg-transparent per-page-select"
             style="width: auto;"
-            onchange="window.location.href = '{{ request()->url() }}?per_page=' + this.value;"
+            onchange="window.location.href = '{{ request()->url() }}?per_page=' + this.value + '{{ $filter }}';"
         >
             <option value="10" {{ request('per_page') == 10 ? 'selected' : '' }}>10</option>
             <option value="20" {{ request('per_page') == 20 ? 'selected' : '' }}>20</option>
@@ -33,7 +37,7 @@
                class="btn-common-bg text-light border-0 text-center"
                style="width: 60px;"
                onchange="if(this.value >= 1 && this.value <= {{ $items->lastPage() }}) {
-                    window.location='?page='+this.value+'&per_page={{ request('per_page', 10) }}'
+                    window.location='?page='+this.value+'&per_page={{ request('per_page', 10) }}{{ $filter }}'
                }">
         <li class="page-item {{ !$items->hasMorePages() ? 'disabled' : '' }}">
             <a class="page-link" href="{{ $items->nextPageUrl() }}&per_page={{ request('per_page', 10) }}">

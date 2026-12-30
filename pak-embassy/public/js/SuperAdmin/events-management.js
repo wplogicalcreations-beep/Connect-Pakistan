@@ -21,6 +21,7 @@ function getClassForColumn(column) {
         case 'event-id': return 'event-id';
         case 'event-name': return 'event-name';
         case 'event-type': return 'event-type';
+        case 'event-mode': return 'event-mode';
         case 'event-city': return 'event-city';
         case 'event-location': return 'event-location';
         case 'event-mom': return 'event-mom';

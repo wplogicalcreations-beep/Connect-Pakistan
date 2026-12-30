@@ -10,6 +10,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Event extends Model
 {
     use SoftDeletes;
+
+    /** Stored value => label shown to users. */
+    public const MODES = [
+        'onsite'  => 'In Person',
+        'virtual' => 'Virtual',
+        'hybrid'  => 'Hybrid',
+    ];
+
+    /** Modes that people join through a meeting link. */
+    public const ONLINE_MODES = ['virtual', 'hybrid'];
+
     protected $fillable = [
         'event_id',
         'name',
@@ -33,6 +44,16 @@ class Event extends Model
         'embed_map_url',
         'event_mom_detail'
     ];
+
+    public function getModeLabelAttribute(): ?string
+    {
+        return self::MODES[$this->event_mode] ?? null;
+    }
+
+    public function isOnline(): bool
+    {
+        return in_array($this->event_mode, self::ONLINE_MODES, true);
+    }
 
     public function attendees()
     {
@@ -87,6 +108,11 @@ class Event extends Model
         // Filter by event_type
         if ($request->filled('event_type')) {
             $query->where('event_type', $request->event_type);
+        }
+
+        // Filter by event mode
+        if ($request->filled('event_mode')) {
+            $query->where('event_mode', $request->event_mode);
         }
 
         // Filter by city

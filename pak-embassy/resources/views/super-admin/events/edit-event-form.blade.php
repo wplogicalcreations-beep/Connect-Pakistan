@@ -90,8 +90,9 @@
                                 <div class="form-floating floating-custom">
                                     <select class="form-select @error('event_mode') is-invalid @enderror" id="event-mode" name="event_mode" aria-label="Floating label select example">
                                         <option value="" disabled hidden>Select Event Mode</option>
-                                        <option value="onsite" {{ old('event_mode', $event->event_mode) == 'onsite' ? 'selected' : '' }}>Onsite</option>
-                                        <option value="virtual" {{ old('event_mode', $event->event_mode) == 'virtual' ? 'selected' : '' }}>Virtual</option>
+                                        @foreach(\App\Models\Event::MODES as $value => $label)
+                                            <option value="{{ $value }}" {{ old('event_mode', $event->event_mode) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        @endforeach
                                     </select>
                                     <label for="event-mode">Event Mode <span class="text-danger">*</span></label>
                                     @error('event_mode')
@@ -550,15 +551,13 @@
                 let cityWrapper = document.querySelector('.city-wrapper');
                 let meetingWrapper = document.querySelector('.meeting-link-wrapper');
 
-                if(mode === 'virtual') {
-                    locationWrapper.style.display = 'none';
-                    cityWrapper.style.display = 'none';
-                    meetingWrapper.style.display = 'block';
-                } else {
-                    locationWrapper.style.display = 'block';
-                    cityWrapper.style.display = 'block';
-                    meetingWrapper.style.display = 'none';
-                }
+                // Hybrid events have both a venue and a meeting link
+                const hasVenue = mode !== 'virtual';
+                const hasLink = ['virtual', 'hybrid'].includes(mode);
+
+                locationWrapper.style.display = hasVenue ? 'block' : 'none';
+                cityWrapper.style.display = hasVenue ? 'block' : 'none';
+                meetingWrapper.style.display = hasLink ? 'block' : 'none';
             }
 
         document.getElementById('event-mode').addEventListener('change', toggleEventFields);
