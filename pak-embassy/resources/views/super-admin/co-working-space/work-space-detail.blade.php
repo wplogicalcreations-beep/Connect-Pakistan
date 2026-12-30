@@ -10,6 +10,10 @@
     <!-- Title -->
     <h4 class="fw-bold">{{$space->name}}</h4>
     <p class="text-muted">{{$space->location}}</p>
+    <p>
+        Status: <span class="badge {{ $space->is_active ? 'bg-success' : 'bg-info' }} me-3">{{ $space->is_active ? 'Active' : 'Pending' }}</span>
+        Availability: <x-availability-badge :space="$space"/>
+    </p>
 
     <!-- Image -->
     @if($space->images && $space->images->first())

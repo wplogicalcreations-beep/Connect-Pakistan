@@ -15,6 +15,9 @@ function displayValidationErrors(errors) {
     // Clear all previous errors first
     clearAllErrors();
 
+    // The space became unavailable while the form was open; there is no field to show it on
+    if (errors.coworking_space_id) alert(errors.coworking_space_id[0]);
+
     for (const [field, errorMessages] of Object.entries(errors)) {
         // Convert field name to match our field IDs
         let fieldId = field;

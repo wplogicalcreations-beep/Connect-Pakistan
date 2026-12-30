@@ -20,11 +20,16 @@ class CoworkingSpace extends Model
         'space_type',
         'location',
         'is_active',
+        'is_available',
         'space_overview',
         'space_description',
         'space_amenities',
         'embed_map_url'
     ];
+
+    protected $attributes = ['is_available' => true];
+
+    protected $casts = ['is_available' => 'boolean'];
 
     public function scopeApplyFilter($query, $request)
     {

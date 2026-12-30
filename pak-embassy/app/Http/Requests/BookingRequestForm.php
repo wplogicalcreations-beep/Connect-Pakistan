@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BookingRequestForm extends FormRequest
 {
@@ -22,7 +23,7 @@ class BookingRequestForm extends FormRequest
     public function rules(): array
     {
         return [
-            'coworking_space_id' => 'required|exists:coworking_spaces,id',
+            'coworking_space_id' => ['required', Rule::exists('coworking_spaces', 'id')->where('is_available', true)->withoutTrashed()],
             'people_count'       => 'required',
             'space_type'         => 'required',
             'duration'           => 'required|in:0-3,3-6,6-12,12+',
@@ -40,6 +41,7 @@ class BookingRequestForm extends FormRequest
     {
         return [
             'coworking_space_id.required' => 'Please select a coworking space.',
+            'coworking_space_id.exists' => 'This space is not available for booking at the moment.',
             'people_count.required' => 'Please select the number of people.',
             'space_type.required' => 'Please select a space type.',
             'duration.required' => 'Please select the duration.',

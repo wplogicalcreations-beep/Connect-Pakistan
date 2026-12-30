@@ -11,6 +11,7 @@
                         <!-- Title -->
             <h4 class="fw-bold">{{$space->name}}</h4>
             <p class="text-muted">{{$space->location}}</p>
+    <p><x-availability-badge :space="$space"/></p>
 
             <!-- Image -->
             
@@ -60,6 +61,8 @@
     <!-- Book Button -->
     @if(hasRequestedBooking(auth()->user(), $space))
     <button class="btn btn-secondary mt-3" disabled>Already Requested</button>
+    @elseif(!$space->is_available)
+    <button class="btn btn-secondary mt-3" disabled>Not Available</button>
     @else
     <button class="btn btn-success mt-3" data-bs-toggle="modal" data-bs-target="#stepModal">
         Book Now →
@@ -86,5 +89,5 @@
 @endsection
 @section('js-file')
 <script src="{{ asset('js/validations/booking-form-validation.js') }}"></script>
-<script src="{{ asset('js/space-booking.js') }}"></script>
+<script src="{{ asset('js/space-booking.js') }}?v=2"></script>
 @endsection

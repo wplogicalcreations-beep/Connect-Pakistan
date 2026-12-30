@@ -36,6 +36,7 @@ interface IUserPermissions
     public const MANAGE_CO_WORKSPACE = 'manage_co_workspace';
     public const VIEW_CO_WORKSPACE = 'view_co_workspace';
     public const CREATE_CO_WORKSPACE = 'create_co_workspace';
+    public const EDIT_CO_WORKSPACE = 'edit_co_workspace';
     public const VIEW_CO_WORKSPACE_REQUEST = 'view_co_workspace_request';
 
     public const MANAGE_CRM_DASHBOARD = 'manage_crm_dashboard';

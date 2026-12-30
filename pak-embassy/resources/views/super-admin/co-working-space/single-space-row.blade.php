@@ -6,6 +6,14 @@
     <td class="space-price">SAR {{ $space->starting_price }}</td>
     <td class="space-rental">{{ $space->month_rentals }} Months</td>
     <td class="space-people text-center">{{ $space->people }}</td>
+    <td class="space-availability"><x-availability-badge :space="$space" class="p-2"/></td>
+    <td class="new-requests text-center">
+        @if($space->newRequestsCount() > 0)
+            <span class="badge bg-warning text-dark p-2">{{ $space->newRequestsCount() }}</span>
+        @else
+            <span class="text-muted">0</span>
+        @endif
+    </td>
     <td>
         <div class="dropdown">
             <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button"
@@ -15,26 +23,26 @@
 
             <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                    <a class="dropdown-item" 
+                    <a class="dropdown-item"
                         href="{{ route('co-working-space.show',['space' => $space->id]) }}">
-                        <img src="images/Bookings.svg" class="me-2" alt="View-icon">View 
+                        <img src="{{ asset('images/Bookings.svg') }}" class="me-2" alt="View-icon">View
                     </a>
                 </li>
-            </ul>
-        </div>
-    </td>
-    <td>
-        <div class="dropdown">
-            <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button"
-            data-bs-toggle="dropdown" aria-expanded="false">
-                Select
-            </a>
-
-            <ul class="dropdown-menu dropdown-menu-end">
+                @can('edit_co_workspace')
+                <li>
+                    <form method="POST" action="{{ route('co-working-space.availability', $space) }}">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="is_available" value="{{ $space->is_available ? 0 : 1 }}">
+                        <a class="dropdown-item" href="#" role="button" onclick="event.preventDefault(); this.closest('form').submit();"><i class="fa-solid {{ $space->is_available ? 'fa-circle-xmark' : 'fa-circle-check' }} me-2"></i>Mark as {{ $space->is_available ? 'Not Available' : 'Available' }}</a>
+                    </form>
+                </li>
+                @endcan
                 @can('view_co_workspace_request')
                 <li>
-                    <a class="dropdown-item" href="#" onclick="event.preventDefault(); openEnquiryModal('{{ route('co-working-space.enquiry', ['id' => $space->id]) }}')">
-                        <img src="{{ asset('images/Bookings.svg') }}" class="me-2" alt="View-icon"> View
+                    <a class="dropdown-item"
+                        href="{{ route('co-working-space.requests', $space) }}">
+                        <img src="{{ asset('images/Bookings.svg') }}" class="me-2" alt="Requests-icon">Requests
                     </a>
                 </li>
                 @endcan

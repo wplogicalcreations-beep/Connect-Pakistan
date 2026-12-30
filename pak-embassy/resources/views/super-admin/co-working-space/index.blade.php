@@ -13,8 +13,11 @@
 
 @endsection
 @section("js-file")
-    <script src="{{ asset('js/SuperAdmin/co-working-space.js') }}"></script>
+    <script src="{{ asset('js/SuperAdmin/co-working-space.js') }}?v=2"></script>
     <script>
+        @if(session('success'))
+        showToast(@json(e(session('success')))); // showToast inserts HTML
+        @endif
         document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]')?.addEventListener('click', function () {
             const modalElement = document.getElementById('exampleModalToggle2');
 

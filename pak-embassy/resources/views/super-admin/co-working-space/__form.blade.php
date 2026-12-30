@@ -147,6 +147,19 @@
                             </div>
                         </div>
 
+                        <div class="col-md-6">
+                            <div class="form-floating floating-custom">
+                                <select class="form-select @error('is_available') is-invalid @enderror" id="availability" name="is_available">
+                                    <option value="1" {{ old('is_available') != '0' ? 'selected' : '' }}>Available</option>
+                                    <option value="0" {{ old('is_available') == '0' ? 'selected' : '' }}>Not Available</option>
+                                </select>
+                                <label for="availability">Availability</label>
+                                @error('is_available')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
                         <!-- 2- Space Info -->
                         <h1 class="mt-5">2- Space Info</h1>
                         <div class="col-md-12">

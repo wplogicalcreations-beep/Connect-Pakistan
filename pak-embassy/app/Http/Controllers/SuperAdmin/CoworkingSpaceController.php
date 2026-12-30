@@ -99,6 +99,14 @@ class CoworkingSpaceController extends Controller
         }
     }
 
+    /** CR-016: whether the space can be booked; does not touch the Active / Pending status. */
+    public function updateAvailability(Request $request, CoworkingSpace $space)
+    {
+        $space->update($request->validate(['is_available' => 'required|boolean']));
+
+        return redirect()->back()->with('success', "{$space->name} is now " . ($space->is_available ? 'Available.' : 'Not Available.'));
+    }
+
     private function renderRequestRows($requests, $view = 'super-admin.co-working-space.single-space-request-row')
     {
         $rows = '';

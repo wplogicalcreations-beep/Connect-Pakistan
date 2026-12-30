@@ -19,7 +19,8 @@
                     <img src="{{ asset('user-dash-img/garage.svg')}}" alt="garage">
                 </div>
             </div>
-            <p class="text-muted small mb-3">{{$coworkingSpace->location}}</p>
+            <p class="text-muted small mb-2">{{$coworkingSpace->location}}</p>
+            <x-availability-badge :space="$coworkingSpace" class="mb-3"/>
             <p class="small text-muted">{{$coworkingSpace->space_overview}}</p>
             <div class="d-flex align-items-center justify-content-between mt-2">
                 <span class="badge bg-light text-success border-success">Starts from SAR {{$coworkingSpace->starting_price}}/ {{$coworkingSpace->month_rentals}}
