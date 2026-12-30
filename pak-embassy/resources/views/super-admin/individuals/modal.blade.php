@@ -154,18 +154,23 @@
             </div>
             <div class="modal-body p-3">
                 <h2 class="mb-3">Invite Individual User</h2>
-                <p class="modal-para">Send an invitation to let others join as skilled individual user on your platform.</p>
-                <form id="inviteUserForm">
+                <p class="modal-para">Enter the person's email. They receive a link to complete their registration.</p>
+                <form id="inviteForm">
                     @csrf
-                    <div class="mt-5">
+                    <div class="mt-4">
                         <label for="inviteEmail" class="form-label">Email <span class="text-danger">*</span></label>
-                        <input type="email" class="form-control" id="inviteEmail" name="email" placeholder="xyz@hotmail.com" required>
+                        <input type="email" class="form-control" id="inviteEmail" name="email" maxlength="255" placeholder="xyz@hotmail.com" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mt-3">
+                        <label for="inviteName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="inviteName" name="name" maxlength="255" placeholder="Full name (optional)">
+                        <div class="invalid-feedback"></div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer border-0 text-end">
-                <button type="button" id="sendInviteBtn" class="btn btn-common-bg p-2 mb-3 "
-                        data-bs-dismiss="modal">Send Invite</button>
+                <button type="button" id="sendInviteBtn" class="btn btn-common-bg p-2 mb-3">Send Invite</button>
 
             </div>
         </div>

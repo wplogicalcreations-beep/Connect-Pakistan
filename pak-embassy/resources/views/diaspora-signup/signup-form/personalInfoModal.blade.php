@@ -28,7 +28,7 @@
 
             <div class="col-md-6 mb-3">
               <label for="ds-modal-email" class="form-label">Email ID <span class="text-danger">*</span></label>
-              <input id="ds-modal-email" type="email" name="email" class="form-control" placeholder="Enter email" required>
+              <input id="ds-modal-email" type="email" name="email" class="form-control" placeholder="Enter email" required readonly>
               <div id="email_error" class="text-danger small"></div>
             </div>
 

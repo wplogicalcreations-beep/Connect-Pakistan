@@ -32,7 +32,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-email" class="form-label">Email ID <span class="text-danger">*</span></label>
-                            <input id="ds-email" type="email" name="email" class="form-control" placeholder="Email" required>
+                            <input id="ds-email" type="email" name="email" class="form-control" placeholder="Email" required readonly>
                             <div id="email_error" class="text-danger small"></div>
                         </div>
                         <div class="col-md-6 mb-4 position-relative">

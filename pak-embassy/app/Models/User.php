@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use Illuminate\Support\Str;
 use Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -175,10 +176,31 @@ class User extends Authenticatable
         return self::query()->role($roles)->get();
     }
 
-    /** Companies that were invited but have not registered yet are not users or leads. */
+    /** People and companies that were invited but have not registered yet are not users or leads. */
     public function scopeWithoutPendingInvitation($query)
     {
-        return $query->whereDoesntHave('organization', fn ($company) => $company->pendingInvitation());
+        return $query->whereDoesntHave('invitation', fn ($invitation) => $invitation->pending());
+    }
+
+    public function invitation()
+    {
+        return $this->hasOne(Invitation::class);
+    }
+
+    public function isPendingInvitation(): bool
+    {
+        return $this->invitation !== null && $this->invitation->completed_at === null;
+    }
+
+    /**
+     * Let the email of a deleted individual or company be used again. The deleted account is
+     * only renamed, so the new one starts fresh with none of the old passcode or data.
+     */
+    public static function releaseDeletedEmail(string $email): void
+    {
+        $old = self::onlyTrashed()->staff(false)->has('roles')->where('email', $email)->first();
+
+        $old?->update(['email' => Str::limit("deleted-{$old->id}-{$email}", 255, '')]);
     }
 
     public function scopeActive($query)

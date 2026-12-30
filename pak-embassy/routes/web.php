@@ -16,6 +16,7 @@ use App\Http\Controllers\SuperAdmin\DashboardController;
 use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\ViewController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\OrganizationAuthController;
 use App\Http\Controllers\SuperAdmin\UserManagement\SkilledIndividualController;
 use App\Http\Controllers\SuperAdmin\UserManagement\OrganizationController;
@@ -67,8 +68,9 @@ Route::middleware(['embassy_auth'])->group(function () {
     Route::get('create-co-working-space', [ViewController::class, 'createCoWorkingSpace'])->middleware(['can:manage_co_workspace', 'can:create_co_workspace']);
 });
 Route::get('login', [ViewController::class, 'login'])->name('login');
-Route::get('organization-signup', [ViewController::class, 'organizationSignUp'])->middleware('block.public.registration');
-Route::get('diaspora-signup', action: [ViewController::class, 'diasporaSignup'])->middleware('block.public.registration');
+Route::get('invitation/{token}', [InvitationController::class, 'open'])->name('invitation.open');
+Route::get('organization-signup', [ViewController::class, 'organizationSignUp'])->name('register.company.signup')->middleware('block.public.registration:organization_admin');
+Route::get('diaspora-signup', action: [ViewController::class, 'diasporaSignup'])->middleware('block.public.registration:customer');
 
 
 Route::get('/user/knowledge-area', action: [ViewController::class, 'knknowledgeArea']);
@@ -101,8 +103,8 @@ Route::get('/user/profile', action: [ViewController::class, 'profile']);
 
 // --------------- Organization Auth ---------------
 Route::prefix('organization')->group(function () {
-    // Sign-up steps (CR-001: closed to the public)
-    Route::middleware('block.public.registration')->group(function () {
+    // Sign-up steps (CR-001: closed to the public, CR-002: open through an invitation)
+    Route::middleware('block.public.registration:organization_admin')->group(function () {
         Route::post('company-identity', [OrganizationAuthController::class, 'storeCompanyIdentity'])
             ->name('organization.company-identity');
         Route::post('company-info', [OrganizationAuthController::class, 'storeCompanyInfo'])
@@ -129,7 +131,7 @@ Route::prefix('organization')->group(function () {
 
 // Individual Signup
 Route::controller(RegistrationController::class)->prefix('')->group(function () {
-    Route::controller(RegistrationController::class)->prefix('individual-signup')->middleware('block.public.registration')->group(function () {
+    Route::controller(RegistrationController::class)->prefix('individual-signup')->middleware('block.public.registration:customer')->group(function () {
         Route::get('', 'diasporaRegistration')
             ->name('register.individual.signup');
 
@@ -268,9 +270,10 @@ Route::middleware(['embassy_auth'])->group(function () {
         Route::put('skilled-individuals/{id}', 'update')->name('skilled_individuals.update')->middleware('can:edit_individual_users');
         Route::patch('skilled-individuals/{id}', 'update')->middleware('can:edit_individual_users');
         Route::post('skilled_individuals/invite', 'invite')->name('skilled_individuals.invite');
+        Route::post('skilled-individuals/{id}/resend-invitation', 'resendInvitation')->name('skilled_individuals.resend-invitation');
         Route::get('skilled-individual/details/{id}', 'show')->name('skilled_individuals.show')->middleware('can:view_individual_users');
         Route::post('skilled-individual/update-status', 'updateStatus')->middleware('can:edit_individual_users');
-        Route::post('skilled-individual/{id}', 'destroy')->name('skilled-individuals.destroy')->middleware('can:delete_individual_users');
+        Route::match(['post', 'delete'], 'skilled-individual/{id}', 'destroy')->name('skilled-individuals.destroy')->middleware('can:delete_individual_users');
     });
 
     Route::middleware('can:manage_organization_users')->controller(OrganizationController::class)->group(function () {
@@ -282,10 +285,11 @@ Route::middleware(['embassy_auth'])->group(function () {
         Route::put('organizations/{id}', 'update')->name('organizations.update')->middleware('can:edit_organization_users');
         Route::patch('organizations/{id}', 'update')->middleware('can:edit_organization_users');
         Route::post('organizations/invite', 'invite')->name('organizations.invite');
+        Route::post('organizations/{id}/resend-invitation', 'resendInvitation')->name('organizations.resend-invitation');
         Route::post('organizations/update-status', 'updateStatus')->middleware('can:edit_organization_users');
         Route::post('organizations/{id}/approve', 'approve')->name('organizations.approve')->middleware('can:edit_organization_users');
         Route::post('organizations/{id}/decline', 'decline')->name('organizations.decline')->middleware('can:edit_organization_users');
-        Route::delete('organizations/{id}', 'destroy')->name('organizations.destroy')->middleware('can:delete_organization_users');
+        Route::match(['post', 'delete'], 'organizations/{id}', 'destroy')->name('organizations.destroy')->middleware('can:delete_organization_users');
     });
     // --------------- User Management ---------------
 

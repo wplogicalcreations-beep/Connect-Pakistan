@@ -64,14 +64,15 @@ class CompanyInvitationTest extends TestCase
         }
         $this->assertEquals(['Person', 1], [$person->fresh()->name, $person->fresh()->is_active]);
 
-        $person->delete();
-        $this->postJson('organizations/invite', ['name' => 'Other', 'ceo_email' => $person->email])
+        $staff = User::create(['name' => 'Gone', 'email' => 'cr3-gone@example.test'])->assignRole('super_admin');
+        $staff->delete();
+        $this->postJson('organizations/invite', ['name' => 'Other', 'ceo_email' => $staff->email])
             ->assertUnprocessable()->assertJsonValidationErrors('ceo_email');
     }
 
     public function test_nothing_is_saved_when_the_email_cannot_be_sent(): void
     {
-        Mail::shouldReceive('raw')->andThrow(new \RuntimeException('mail server down'));
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('mail server down'));
         $this->postJson('organizations/invite', ['name' => 'CR3 Company', 'ceo_email' => self::EMAIL])
             ->assertStatus(500)->assertJsonPath('message', 'Failed to send invitation. Please try again.');
 

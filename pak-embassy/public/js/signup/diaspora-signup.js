@@ -304,24 +304,9 @@ function nextStep(step, user_id = null) {
                 fillStep3Form(response.userDetails)
             }
 
-            // ✅ If registration is completed, show auth modal
+            // The emailed invitation link already proved the address (CR-002)
             if (response.completed) {
-                // Get email from userDetails or form
-                let email = '';
-                if (response.userDetails && response.userDetails.email) {
-                    email = response.userDetails.email;
-                } else {
-                    // Fallback to form field
-                    const emailInput = document.querySelector('#form-step1 input[name="email"]');
-                    if (emailInput) {
-                        email = emailInput.value;
-                    }
-                }
-                // Display email in modal
-                if (email) {
-                    $('#authModalEmail').text(email);
-                }
-                $("#authModal").modal("show");
+                showVerifiedModal();
                 return; // don't call goToNextStep anymore
             }
 
@@ -793,11 +778,7 @@ function showVerifiedModal() {
         text: 'User has been registered successfully.',
         icon: 'success',
         confirmButtonText: 'OK'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            window.location.href = dashboardUrl;
-        }
-    });
+    }).then(() => { window.location.href = dashboardUrl; });
 }
 
 function showPersonalInfoModal() {

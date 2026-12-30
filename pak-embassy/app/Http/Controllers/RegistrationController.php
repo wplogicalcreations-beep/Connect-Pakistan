@@ -12,6 +12,7 @@ use App\Models\Skill;
 use App\Models\User;
 use App\Services\RegistrationService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class RegistrationController extends Controller
 {
@@ -21,15 +22,17 @@ class RegistrationController extends Controller
         $this->registrationService = $registrationService;
     }
 
-    public function diasporaRegistration()
+    public function diasporaRegistration(Request $request)
     {
+        // Includes anything saved on an earlier visit
+        $saved = $this->registrationService->details($request->attributes->get('invitee'))['user'];
 
         $levels = Lov::lovsByType(LovType::LEVEL);
         $influence_abilities = Lov::lovsByType(LovType::INFLUENCE_ABILITY);
         $work_domains = Lov::lovsByType(LovType::WORK_DOMAIN);
         $industry_areas = Lov::lovsByType(LovType::INDUSTRY_AREA);
         $skills = Skill::where('is_active', true)->where('type', 'individual')->get();
-        return view('diaspora-signup.index',compact('levels','influence_abilities','work_domains','industry_areas','skills'));
+        return view('diaspora-signup.index',compact('levels','influence_abilities','work_domains','industry_areas','skills','saved'));
     }
 
     public function storePersonalInfo(PersonalInfoRequest $request)
@@ -83,6 +86,9 @@ class RegistrationController extends Controller
             $this->registrationService->finalizeRegistration($request, $user);
             $completed = 1;
             return response()->json(['message' => 'Registration complete.','completed'=>$completed]);
+        }
+        catch (ValidationException $e) {
+            throw $e;
         }
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

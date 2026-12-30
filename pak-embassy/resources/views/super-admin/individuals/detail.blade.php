@@ -52,7 +52,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Account Status</p>
-                            <span class="badge bg-success text-white fw-normal rounded-pill">{{ $skilledIndividual->is_active == 1 ? "Active" : 'Pending' }}</span>
+                            <span class="badge bg-success text-white fw-normal rounded-pill">{{ $skilledIndividual->is_active == 1 ? "Active" : ($skilledIndividual->isPendingInvitation() ? 'Invited' : 'Pending') }}</span>
                         </div>
                     </div>
                 </div>

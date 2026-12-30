@@ -19,12 +19,12 @@
                 <form id="companyIdentityForm" enctype="multipart/form-data">
                     <input type="hidden" id="organization_id" name="organization_id" value="">
                     <input type="hidden" id="organization_type" name="organization_type" value="PAK">
-                    <p class="text-muted mb-4">Only the fields marked <span class="text-danger">*</span> are required.</p>
+                    <p class="text-muted mb-4">Only the fields marked <span class="text-danger">*</span> are required. The organization type, name and email were entered by the Embassy.</p>
                     <div class="row">
                         <!-- Organization Type -->
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="organization_type_select" class="form-label">Organization Type <span class="text-danger">*</span></label>
-                            <select class="form-select text-dark" id="organization_type_select" required>
+                            <select class="form-select text-dark" id="organization_type_select" disabled>
                                 <option value="PAK" selected>Pakistani Company</option>
                                 <option value="KSA">Saudi (KSA) Company</option>
                             </select>
@@ -47,7 +47,7 @@
                         <!-- Organization Name -->
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="name" class="form-label">Organization Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="name" name="name" placeholder="Enter Organization Name" required>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="Enter Organization Name" required readonly>
                             <div id="name_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
@@ -88,7 +88,7 @@
                         <!-- Email of CEO -->
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ceo_email" class="form-label">Email of CEO <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" id="ceo_email" name="ceo_email" placeholder="Enter Email of CEO" required>
+                            <input type="email" class="form-control" id="ceo_email" name="ceo_email" placeholder="Enter Email of CEO" required readonly>
                             <div id="ceo_email_error" class="text-danger small mt-1"></div>
                         </div>
                         <!-- Do you have a registered company in KSA? -->

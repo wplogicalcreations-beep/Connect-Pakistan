@@ -8,7 +8,6 @@ use App\Models\LovType;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 
 class SkilledIndividualService
 {
@@ -22,24 +21,15 @@ class SkilledIndividualService
         return User::whereHas('roles', function ($query) {
                 $query->where('name', 'customer');
             })
-            ->where('step', 5)
+            ->where(fn ($query) => $query->where('step', 5)->orWhereHas('invitation', fn ($invitation) => $invitation->pending()))
             ->with([
                 'work_domain',
                 'skills:id,name',
-                'level'
+                'level',
+                'invitation'
             ])
             ->applyFilter($request)
-            ->select(['id', 'name', 'is_active', 'created_at']);
-    }
-
-    public function sendInvitation(string $email)
-    {
-        Mail::raw("You are invited to join as a Skilled Individual User. Click the link to register.", function ($message) use ($email) {
-            $message->to($email)
-                ->subject("Invitation to Join Platform");
-        });
-
-        return true;
+            ->select(['id', 'name', 'email', 'is_active', 'created_at']);
     }
 
     public function getSkilledIndividual($user_id)
@@ -50,7 +40,7 @@ class SkilledIndividualService
     }
 
     /** Only individuals: staff and company accounts must not be changed through these screens. */
-    private function findIndividual($id): User
+    public function findIndividual($id): User
     {
         return User::staff(false)->whereHas('roles', fn ($query) => $query->where('name', 'customer'))->findOrFail($id);
     }

@@ -3,7 +3,6 @@
 namespace App\Services\UserManagement;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Mail;
 use App\Models\Organization;
 use App\Models\LovType;
 
@@ -21,7 +20,7 @@ class OrganizationService
         $sortOrder = strtolower((string) $request->sort_order) === 'asc' ? 'asc' : 'desc';
 
         $organizations = Organization::where(fn ($query) => $query->where('step', 6)->orWhere(fn ($invited) => $invited->pendingInvitation()))
-        ->with(['images', 'products'])
+        ->with(['images', 'products', 'user.invitation'])
         ->applyFilter($request)
         ->orderBy($sortBy, $sortOrder)
         ->paginate($records);
@@ -39,16 +38,6 @@ class OrganizationService
         });
 
         return $organizations;
-    }
-
-    public function sendInvitation(string $email)
-    {
-        Mail::raw("You are invited to join as a Organization. Click the link to register.", function ($message) use ($email) {
-            $message->to($email)
-                ->subject("Invitation to Join Platform");
-        });
-
-        return true;
     }
 
     public function getOrganization($org_id)

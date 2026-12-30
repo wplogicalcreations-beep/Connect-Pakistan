@@ -10,10 +10,12 @@ use App\Models\Skill;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Services\UserManagement\OrganizationService;
+use App\Services\InvitationService;
 use App\Services\OrganizationAuthService;
 use App\Http\Requests\Organization\InviteOrganizationRequest;
 use App\Http\Requests\Organization\UpdateOrganizationRequest;
 use Exception;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -24,9 +26,11 @@ class OrganizationController extends Controller
 
     protected $organizationService;
     protected $organizationAuthService;
+    protected $invitationService;
 
-    public function __construct(OrganizationService $organizationService, OrganizationAuthService $organizationAuthService)
+    public function __construct(OrganizationService $organizationService, OrganizationAuthService $organizationAuthService, InvitationService $invitationService)
     {
+        $this->invitationService = $invitationService;
         $this->organizationService = $organizationService;
         $this->organizationAuthService = $organizationAuthService;
     }
@@ -186,7 +190,7 @@ class OrganizationController extends Controller
             // If the email cannot be sent, the company is not created either and can be invited again
             DB::transaction(function () use ($request) {
                 $company = $this->organizationAuthService->createInvitedCompany($request->validated());
-                $this->organizationService->sendInvitation($company->ceo_email);
+                $this->invitationService->send($company->user);
             });
 
             return response()->json([
@@ -199,6 +203,20 @@ class OrganizationController extends Controller
             return response()->json([
                 'message' => 'Failed to send invitation. Please try again.'
             ], 500);
+        }
+    }
+
+    public function resendInvitation($id)
+    {
+        try {
+            $this->invitationService->resend(Organization::findOrFail($id)->user()->firstOrFail());
+
+            return response()->json(['message' => 'Invitation sent again successfully']);
+        } catch (ValidationException | ModelNotFoundException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            Log::error('Organization invitation resend error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to send invitation. Please try again.'], 500);
         }
     }
 

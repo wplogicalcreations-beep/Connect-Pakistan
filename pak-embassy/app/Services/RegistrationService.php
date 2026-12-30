@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class RegistrationService
 {
@@ -106,10 +107,16 @@ class RegistrationService
 
     public function finalizeRegistration($request, $user)
     {
+        // An invited person may not reach the end without the earlier steps
+        if ($user->isPendingInvitation() && (blank($user->phone) || !$user->level()->exists() || !$user->work_domain()->exists())) {
+            throw ValidationException::withMessages(['passcode' => 'Please complete the earlier steps first.']);
+        }
+
         $user->passcode  = Hash::make($request->passcode);
         $user->is_active = true;
         $user->step = 5;
         $user->save();
+        InvitationService::complete($user);
 
         // Log the user in
         Auth::login($user);

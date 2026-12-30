@@ -153,7 +153,7 @@ class RestrictPublicRegistrationTest extends TestCase
 
         // phpunit.xml uses the in-memory "array" mailer, so nothing is really sent.
         $this->postJson('skilled_individuals/invite', ['email' => 'cr1-invite@example.test'])->assertOk();
-        $this->postJson('organizations/invite', ['name' => 'CR1 Invited', 'ceo_email' => 'cr1-invite@example.test'])->assertOk();
+        $this->postJson('organizations/invite', ['name' => 'CR1 Invited', 'ceo_email' => 'cr1-invite-co@example.test'])->assertOk();
     }
 
     private function user(string $email, string $role): User

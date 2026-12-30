@@ -205,7 +205,7 @@
                             </div>
                             <div class="text-center mt-5">
                                 <button type="button" class="btn btn-primary w-100"
-                                        onclick="showAuthModal()">Proceed
+                                        onclick="completeCompanyRegistration(this)">Proceed
                                 </button>
                             </div>
                             <div class="text-center mt-4">

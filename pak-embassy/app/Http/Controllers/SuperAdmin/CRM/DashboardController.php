@@ -291,6 +291,7 @@ class DashboardController extends Controller
                 ->count();
 
             $customersInMonth = User::whereHas('roles', fn($q) => $q->where('name', 'customer'))
+                ->withoutPendingInvitation()
                 ->whereYear('created_at', $year)
                 ->whereMonth('created_at', $month)
                 ->get();

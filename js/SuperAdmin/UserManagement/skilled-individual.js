@@ -149,35 +149,6 @@ $('#confirmDeleteBtn').on('click', function () {
     });
 });
 
-$(document).on('click', '#sendInviteBtn', function(e) {
-    e.preventDefault();
-    let form = $('#inviteUserForm')[0];
-    let formData = new FormData(form);
-
-    $.ajaxSetup({
-        headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        }
-    });
-
-    $.ajax({
-        url: inviteUrl,
-        type: "POST",
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(response) {
-            showToast(response.message);
-            $('#exampleModalToggle3').modal('hide');
-            $('#inviteUserForm')[0].reset();
-        },
-        error: function(xhr) {
-            let errorMsg = xhr.responseJSON?.message ?? 'Something went wrong!';
-            showToast(errorMsg);
-        }
-    });
-});
-
 // AJAX pagination (shared helper in url-utils.js)
 bindAjaxPagination("#skilledIndividualsTable");
 

@@ -150,62 +150,6 @@ $('#confirmDeleteBtn').on('click', function () {
     });
 });
 
-function showInviteErrors(errors) {
-    $('#inviteOrganizationForm').find('input, select').each(function () {
-        const message = errors[this.name]?.[0];
-        $(this).toggleClass('is-invalid', !!message).siblings('.invalid-feedback').text(message || '');
-    });
-}
-
-$('#inviteOrganizationForm').on('submit', function (e) {
-    e.preventDefault(); // Enter key
-    $('#sendInviteBtn').trigger('click');
-});
-
-$('#exampleModalToggle3').on('hidden.bs.modal', function () {
-    $('#inviteOrganizationForm')[0].reset();
-    showInviteErrors({});
-});
-
-$(document).on('click', '#sendInviteBtn', function(e) {
-    e.preventDefault();
-    const button = $(this);
-    if (button.prop('disabled')) return;
-    button.prop('disabled', true);
-    showInviteErrors({});
-    let form = $('#inviteOrganizationForm')[0];
-    let formData = new FormData(form);
-
-    $.ajaxSetup({
-        headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        }
-    });
-
-    $.ajax({
-        url: inviteUrl,
-        type: "POST",
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(response) {
-            showToast(response.message);
-            $('#exampleModalToggle3').modal('hide');
-            loadTableHtml('#organizationUsersTable', window.location.pathname);
-        },
-        error: function(xhr) {
-            if (xhr.status === 422 && xhr.responseJSON?.errors) {
-                showInviteErrors(xhr.responseJSON.errors);
-            } else {
-                showToast(xhr.responseJSON?.message ?? 'Something went wrong!', 'error');
-            }
-        },
-        complete: function() {
-            button.prop('disabled', false);
-        }
-    });
-});
-
 // AJAX pagination (shared helper in url-utils.js)
 bindAjaxPagination("#organizationUsersTable");
 

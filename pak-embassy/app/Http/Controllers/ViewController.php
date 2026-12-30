@@ -6,6 +6,7 @@ use App\Models\Lov;
 use App\Models\LovType;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\OrganizationAuthService;
 use Illuminate\Http\Request;
 use App\Models\Skill;
 use Illuminate\Support\Facades\Auth;
@@ -60,7 +61,10 @@ class ViewController extends Controller
         $serviceDomains = Lov::lovsByType(LovType::SERVICE_DOMAIN);
         $skills = Skill::where('is_active', true)->where('type', 'business')->get();
 
-        return view('organization-signup.index', compact('industryAreas', 'serviceDomains', 'skills'));
+        // What the Embassy entered, plus anything saved on an earlier visit
+        $saved = app(OrganizationAuthService::class)->getOrganizationData($request->attributes->get('invitee')->organization->id);
+
+        return view('organization-signup.index', compact('industryAreas', 'serviceDomains', 'skills', 'saved'));
     }
 
     public function diasporaSignup(Request $request)

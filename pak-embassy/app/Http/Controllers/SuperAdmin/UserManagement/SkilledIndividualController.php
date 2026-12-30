@@ -3,23 +3,32 @@
 namespace App\Http\Controllers\SuperAdmin\UserManagement;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Individual\InviteIndividualRequest;
 use App\Http\Requests\Individual\StoreIndividualRequest;
 use App\Http\Requests\Individual\UpdateIndividualRequest;
 use App\Models\Lov;
 use App\Models\LovType;
 use App\Models\Skill;
+use App\Models\User;
+use App\Services\InvitationService;
 use App\Services\UserManagement\SkilledIndividualService;
 use Illuminate\Http\Request;
 use Exception;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class SkilledIndividualController extends Controller
 {
-    protected $skilledIndividualService;
+    private const STILL_INVITED = 'This person has been invited but has not completed the registration yet.';
 
-    public function __construct(SkilledIndividualService $skilledIndividualService)
+    protected $skilledIndividualService;
+    protected $invitationService;
+
+    public function __construct(SkilledIndividualService $skilledIndividualService, InvitationService $invitationService)
     {
+        $this->invitationService = $invitationService;
         $this->skilledIndividualService = $skilledIndividualService;
     }
 
@@ -119,6 +128,9 @@ class SkilledIndividualController extends Controller
                 return redirect()->route('skilled_individuals.index')
                     ->with('error', 'Individual not found');
             }
+            if ($user->isPendingInvitation()) {
+                return redirect()->route('skilled_individuals.index')->with('error', self::STILL_INVITED);
+            }
             
             $levels = Lov::lovsByType(LovType::LEVEL);
             $influence_abilities = Lov::lovsByType(LovType::INFLUENCE_ABILITY);
@@ -165,6 +177,7 @@ class SkilledIndividualController extends Controller
 
     public function update(UpdateIndividualRequest $request, $id)
     {
+        $this->refuseWhileInvited($id);
         DB::beginTransaction();
         try {
             $this->skilledIndividualService->update($request, $id);
@@ -185,22 +198,39 @@ class SkilledIndividualController extends Controller
         }
     }
 
-    public function invite(Request $request)
+    public function invite(InviteIndividualRequest $request)
     {
         try {
-            $request->validate([
-                'email' => 'required|email|unique:users,email',
-            ]);
+            $this->invitationService->inviteIndividual($request->validated());
 
-            $this->skilledIndividualService->sendInvitation($request->email);
-
-            return response()->json([
-                'message' => 'Invitation sent successfully'
-            ]);
+            return response()->json(['message' => 'Invitation sent successfully']);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Failed to send invitation. Please try again.'
-            ], 500);
+            Log::error('Individual invite error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to send invitation. Please try again.'], 500);
+        }
+    }
+
+    public function resendInvitation($id)
+    {
+        try {
+            $this->invitationService->resend($this->skilledIndividualService->findIndividual($id));
+
+            return response()->json(['message' => 'Invitation sent again successfully']);
+        } catch (ValidationException | ModelNotFoundException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            Log::error('Individual invitation resend error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to send invitation. Please try again.'], 500);
+        }
+    }
+
+    /** Until the person registers, staff cannot fill in, approve or decline the account. */
+    private function refuseWhileInvited($id): void
+    {
+        if (User::find($id)?->isPendingInvitation()) {
+            throw ValidationException::withMessages(['user' => self::STILL_INVITED]);
         }
     }
 
@@ -291,6 +321,7 @@ class SkilledIndividualController extends Controller
                 'action' => 'required|string|in:approve,decline'
             ]);
 
+            $this->refuseWhileInvited($validated['user_id']);
             $this->skilledIndividualService->updateStatus($validated);
             DB::commit();
             

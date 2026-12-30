@@ -774,29 +774,29 @@ function showPreview() {
     }
 }
 
-function showAuthModal() {
-    // Get email from CEO email field
-    const emailInput = document.querySelector('#ceo_email');
-    let email = '';
-    if (emailInput) {
-        email = emailInput.value;
-    }
-    
-    // Display email in modal
-    if (email) {
-        $('#authModalEmail').text(email);
-    }
-    
-    const authModal = new bootstrap.Modal(document.getElementById('authModal'));
-    authModal.show();
-
-    // Focus on first OTP input
-    setTimeout(() => {
-        const firstOtpInput = document.querySelector('#authModal .passcode-digit');
-        if (firstOtpInput) {
-            firstOtpInput.focus();
+// Last step of company sign-up. The emailed invitation link already proved the address (CR-002).
+function completeCompanyRegistration(button) {
+    button.disabled = true;
+    $.ajax({
+        url: accountVerificationUrl,
+        type: "POST",
+        data: { organization_id: organizationId },
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function() {
+            Swal.fire({
+                title: 'Success!',
+                text: 'Organization has been registered successfully.',
+                icon: 'success',
+                confirmButtonText: 'OK'
+            }).then(() => { window.location.href = dashboardUrl; });
+        },
+        error: function(xhr) {
+            button.disabled = false;
+            showToast(xhr.responseJSON?.error || xhr.responseJSON?.message || 'Something went wrong', 'error');
         }
-    }, 500);
+    });
 }
 
 function showVerifiedModal() {
@@ -2089,7 +2089,7 @@ window.nextStep = nextStep;
 window.prevStep = prevStep;
 window.prevStepIndividual =prevStepIndividual;
 window.showPreview = showPreview;
-window.showAuthModal = showAuthModal;
+window.completeCompanyRegistration = completeCompanyRegistration;
 window.showVerifiedModal = showVerifiedModal;
 window.addNewProduct = addNewProduct;
 window.removeProduct = removeProduct;

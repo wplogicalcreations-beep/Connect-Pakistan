@@ -13,7 +13,8 @@
 
 @endsection
 @section("js-file")
-    <script src="{{ asset('js/SuperAdmin/UserManagement/organizations.js') }}?v=2"></script>
+    <script src="{{ asset('js/SuperAdmin/UserManagement/organizations.js') }}?v=3"></script>
+    <script src="{{ asset('js/SuperAdmin/UserManagement/invitations.js') }}"></script>
     <script>
         document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]')?.addEventListener('click', function () {
             const modalElement = document.getElementById('exampleModalToggle2');

@@ -154,7 +154,7 @@
             <div class="modal-body p-3">
                 <h2 class="mb-3">Invite Organization</h2>
                 <p class="modal-para">Enter the company name and email. The company completes the rest of its profile itself.</p>
-                <form id="inviteOrganizationForm">
+                <form id="inviteForm">
                     @csrf
                     <div class="mt-4">
                         <label for="inviteName" class="form-label">Company Name <span class="text-danger">*</span></label>

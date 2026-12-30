@@ -11,7 +11,6 @@ use App\Models\LovType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class OrganizationAuthService
@@ -114,7 +113,7 @@ class OrganizationAuthService
             return;
         }
 
-        $this->releaseDeletedCompanyEmail($email);
+        User::releaseDeletedEmail($email);
         if (User::withTrashed()->where('email', $email)->whereKeyNot($login->id)->exists()) {
             throw ValidationException::withMessages(['ceo_email' => 'This email is already used by another account.']);
         }
@@ -135,22 +134,9 @@ class OrganizationAuthService
         }
     }
 
-    /**
-     * Let the email of a deleted company be used again. The deleted login is only renamed,
-     * so the new company starts fresh with none of the old passcode or data.
-     */
-    private function releaseDeletedCompanyEmail(string $email): void
-    {
-        $old = User::onlyTrashed()->staff(false)->where('email', $email)
-            ->whereHas('roles', fn ($roles) => $roles->where('name', 'organization_admin'))
-            ->first();
-
-        $old?->update(['email' => Str::limit("deleted-{$old->id}-{$email}", 255, '')]);
-    }
-
     protected function createOrUpdateOrganizationAdmin(array $data)
     {
-        $this->releaseDeletedCompanyEmail($data['ceo_email']);
+        User::releaseDeletedEmail($data['ceo_email']);
 
         // Other deleted accounts keep their email, so it cannot be used for a new one
         if (User::onlyTrashed()->where('email', $data['ceo_email'])->exists()) {
@@ -424,6 +410,7 @@ class OrganizationAuthService
 
         $organization->update(['step' => 6, 'is_verified' => 1]);
         $user->update(['is_active' => 1,'step' => 6,]);
+        InvitationService::complete($user);
         Auth::login($user, true);
     }
 
