@@ -102,8 +102,8 @@ class SpaceAvailabilityTest extends TestCase
     public function test_people_see_the_availability_and_cannot_book_a_space_that_is_not_available(): void
     {
         $space = $this->space(['is_available' => false]);
-        $booking = ['coworking_space_id' => $space->id, 'people_count' => '2', 'space_type' => 'co_workspace', 'duration' => '0-3', 'first_name' => 'A',
-            'last_name' => 'B', 'phone_number' => '966512345678', 'email' => 'a@example.test', 'estimated_start_date' => now()->addWeek()->toDateString(), 'terms' => '1'];
+        $booking = ['coworking_space_id' => $space->id, 'people_count' => '2', 'space_type' => 'co_workspace', 'duration_type' => 'days', 'start_time' => '09:00', 'end_time' => '17:00', 'first_name' => 'A',
+            'last_name' => 'B', 'phone_number' => '966512345678', 'email' => 'a@example.test', 'start_date' => now()->addWeek()->toDateString(), 'end_date' => now()->addWeek()->toDateString(), 'terms' => '1'];
 
         $this->actingAs($this->person());
         $this->get('user/co-work-space')->assertOk()->assertSee('Not Available');

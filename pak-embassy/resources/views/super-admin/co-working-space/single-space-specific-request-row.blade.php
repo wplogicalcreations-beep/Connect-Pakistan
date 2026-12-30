@@ -1,12 +1,15 @@
 <tr id="space-request-{{ $request->id }}">
     <td class="request-request-id">#{{ $request->id }}</td>
-    <td class="request-name">{{ $request->first_name }} {{ $request->last_name }}</td>
-    <td class="request-email">{{ $request->email }}</td>
-    <td class="request-phone">{{ $request->phone_number }}</td>
+    <td class="request-space-name">{{ $request->first_name }} {{ $request->last_name }}</td>
+    <td class="request-space-email">{{ $request->email }}</td>
+    <td class="request-space-phone">{{ $request->phone_number }}</td>
     <td class="request-company">{{ $request->company_name ?? '-' }}</td>
-    <td class="request-people-count">{{ $request->people_count }}</td>
-    <td class="request-start-date">{{ $request->estimated_start_date ? $request->estimated_start_date->format('Y-m-d') : '-' }}</td>
-    <td class="text-end request-status"><span class="badge bg-success-2 p-2">{{ $request->status?->name ?? 'New' }}</span></td>
+    <td class="request-space-people-count">{{ $request->people_count }}</td>
+    <td class="request-space-start-date">{{ $request->start_label }}</td>
+    <td class="request-end">{{ $request->end_label }}</td>
+    <td class="request-duration">{{ $request->duration_label }}</td>
+    <td class="request-price">{{ $request->price_label }}</td>
+    <td class="text-end request-space-status"><span class="badge {{ $request->status_badge }} p-2">{{ $request->status_label }}</span></td>
     <td>
         <div class="dropdown">
             <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button"

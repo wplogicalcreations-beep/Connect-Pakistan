@@ -4,8 +4,11 @@
     <td class="request-space-email">{{ $request->coworkingSpace?->email }}</td>
     <td class="request-space-phone">{{ $request->coworkingSpace?->phone }}</td>
     <td class="request-space-people-count">{{ $request->people_count }}</td>
-    <td class="request-space-start-date">{{ $request->estimated_start_date }}</td>
-    <td class="text-end request-space-status"><span class="badge bg-success-2 p-2">{{ $request->status?->name ?? 'New' }}</span></td>
+    <td class="request-space-start-date">{{ $request->start_label }}</td>
+    <td class="request-end">{{ $request->end_label }}</td>
+    <td class="request-duration">{{ $request->duration_label }}</td>
+    <td class="request-price">{{ $request->price_label }}</td>
+    <td class="text-end request-space-status"><span class="badge {{ $request->status_badge }} p-2">{{ $request->status_label }}</span></td>
     <td>
         <div class="dropdown">
             <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button"

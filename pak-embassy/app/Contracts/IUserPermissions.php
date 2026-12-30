@@ -39,6 +39,7 @@ interface IUserPermissions
     public const EDIT_CO_WORKSPACE = 'edit_co_workspace';
     public const DELETE_CO_WORKSPACE = 'delete_co_workspace';
     public const VIEW_CO_WORKSPACE_REQUEST = 'view_co_workspace_request';
+    public const APPROVE_CO_WORKSPACE_REQUEST = 'approve_co_workspace_request';
 
     public const MANAGE_CRM_DASHBOARD = 'manage_crm_dashboard';
     public const VIEW_CRM_DASHBOARD = 'view_crm_dashboard';

@@ -8,12 +8,93 @@ const form = document.getElementById('multiStepForm');
 let currentStep = 1;
 const totalSteps = 5;
 
+// Fields of the booking period and their inputs
+const PERIOD_FIELDS = {
+    duration_type: 'duration_type',
+    start_date: 'bookingStartDate',
+    end_date: 'bookingEndDate',
+    start_time: 'bookingStartTime',
+    end_time: 'bookingEndTime'
+};
+
+const HOUR = 60 * 60 * 1000;
+
+// Same rules as BookingRequestForm.php. Dates are handled as UTC, so that the
+// clock changes of the visitor's own country do not add or remove an hour.
+function bookingPeriod() {
+    const value = field => document.getElementById(PERIOD_FIELDS[field]).value;
+    const type = document.querySelector('input[name="duration_type"]:checked');
+    const errors = {};
+    if (!type) errors.duration_type = 'Please select hours or days';
+    if (!value('start_date')) errors.start_date = 'Please select a start date';
+    if (!value('end_date')) errors.end_date = 'Please select an end date';
+    if (!value('start_time')) errors.start_time = 'Please select a start time';
+    if (!value('end_time')) errors.end_time = 'Please select an end time';
+    if (value('start_date') && value('end_date') && value('end_date') < value('start_date')) {
+        errors.end_date = 'The end date cannot be before the start date';
+    }
+    if (Object.keys(errors).length) return { errors };
+
+    const start = Date.parse(`${value('start_date')}T${value('start_time')}Z`);
+    const end = Date.parse(`${value('end_date')}T${value('end_time')}Z`);
+    const nowInRiyadh = Date.now() + 3 * HOUR;
+    if (start <= nowInRiyadh) errors.start_date = 'The booking must start in the future';
+    else if (end <= start) errors.end_time = 'The end time must be after the start time';
+    else if (type.value === 'hours' && end - start < HOUR) errors.end_time = 'The shortest booking is 1 hour';
+    if (Object.keys(errors).length) return { errors };
+
+    const count = type.value === 'days'
+        ? (Date.parse(value('end_date')) - Date.parse(value('start_date'))) / (24 * HOUR) + 1
+        : (end - start) / HOUR;
+    const price = type.dataset.price === '' ? null : count * Number(type.dataset.price);
+    return {
+        errors,
+        text: `${value('start_date')} ${value('start_time')} to ${value('end_date')} ${value('end_time')}`,
+        duration: `${count} ${count === 1 ? type.value.slice(0, -1) : type.value}`,
+        price: price === null ? '-' : 'SAR ' + price.toLocaleString('en-US', { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })
+    };
+}
+
+function showPeriodError(field, message) {
+    document.getElementById(PERIOD_FIELDS[field] + '_error').textContent = message;
+    document.getElementById(PERIOD_FIELDS[field])?.classList.toggle('is-invalid', message !== '');
+}
+
+function validateBookingPeriod() {
+    const { errors } = bookingPeriod();
+    Object.keys(PERIOD_FIELDS).forEach(field => showPeriodError(field, errors[field] || ''));
+    return Object.keys(errors).length === 0;
+}
+
+// Work out the duration and price again after each change
+document.querySelectorAll('input[name="duration_type"], ' + Object.values(PERIOD_FIELDS).slice(1).map(id => '#' + id).join(', ')).forEach(input => {
+    input.addEventListener('change', () => {
+        const endDate = document.getElementById('bookingEndDate');
+        const startDate = document.getElementById('bookingStartDate');
+        if (input === startDate && startDate.value) {
+            endDate.min = startDate.value;
+            if (!endDate.value) endDate.value = startDate.value;
+        }
+        const { errors, duration, price } = bookingPeriod();
+        document.getElementById('bookingDuration').value = duration || '-';
+        document.getElementById('bookingPrice').value = price || '-';
+        // Do not complain about fields that are still empty
+        Object.entries(PERIOD_FIELDS).forEach(([field, id]) => showPeriodError(field, document.getElementById(id)?.value ? errors[field] || '' : ''));
+    });
+});
+
 // Function to display validation errors from backend
 function displayValidationErrors(errors) {
     console.log('Displaying validation errors:', errors);
 
     // Clear all previous errors first
     clearAllErrors();
+
+    // The dates and times are on step 3
+    if (Object.keys(errors).some(field => PERIOD_FIELDS[field])) {
+        currentStep = 3;
+        showStep(currentStep);
+    }
 
     // The space became unavailable while the form was open; there is no field to show it on
     if (errors.coworking_space_id) alert(errors.coworking_space_id[0]);
@@ -24,14 +105,18 @@ function displayValidationErrors(errors) {
         if (field === 'first_name') fieldId = 'firstName';
         else if (field === 'last_name') fieldId = 'lastName';
         else if (field === 'phone_number') fieldId = 'phone_number';
-        else if (field === 'estimated_start_date') fieldId = 'startDate';
+        else if (PERIOD_FIELDS[field]) fieldId = PERIOD_FIELDS[field];
         else if (field === 'company_name') fieldId = 'company';
         else if (field === 'people_count') fieldId = 'people_count';
         else if (field === 'space_type') fieldId = 'space_type';
-        else if (field === 'duration') fieldId = 'duration';
         else if (field === 'terms') fieldId = 'termsCheck';
         
         console.log('Looking for field with ID:', fieldId);
+
+        if (PERIOD_FIELDS[field]) {
+            showPeriodError(field, errorMessages[0]);
+            continue;
+        }
 
         const fieldElement = document.getElementById(fieldId);
         if (fieldElement) {
@@ -90,8 +175,7 @@ function updateSummary() {
     // Update the summary in step 5
     const peopleCount = document.querySelector('input[name="people_count"]:checked');
     const spaceType = document.querySelector('input[name="space_type"]:checked');
-    const duration = document.querySelector('input[name="duration"]:checked');
-    const startDate = document.getElementById('startDate');
+    const period = bookingPeriod();
 
     if (peopleCount) {
         const value = peopleCount.value;
@@ -109,22 +193,12 @@ function updateSummary() {
 
     if (spaceType) {
         document.getElementById('summarySpaceType').textContent =
-            spaceType.value === 'co_workspace' ? 'Co-WorkSpace' : 'Private Office';
+            document.querySelector(`label[for="${spaceType.id}"] .caption`).textContent;
     }
 
-    if (duration) {
-        document.getElementById('summaryDuration').textContent = duration.value + ' months';
-    }
-
-    if (startDate.value) {
-        const date = new Date(startDate.value);
-        document.getElementById('summaryDate').textContent =
-            date.toLocaleDateString('en-US', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            });
+    if (period.text) {
+        document.getElementById('summaryDuration').textContent = period.duration + (period.price === '-' ? '' : ', ' + period.price);
+        document.getElementById('summaryDate').textContent = period.text;
     }
 }
 
@@ -132,7 +206,8 @@ nextBtn.addEventListener('click', async () => {
     if (currentStep === 4) {
         // Validate step 4 before submitting
         if (validateStep(currentStep)) {
-            // Submit the form via AJAX
+            // Submit the form via AJAX, once: a second click would be refused as a repeated request
+            nextBtn.disabled = true;
             try {
                 const formData = new FormData(form);
 
@@ -171,6 +246,8 @@ nextBtn.addEventListener('click', async () => {
                 console.error('Form submission error:', error);
                 // Show a generic error message
                 alert('An error occurred while submitting the form. Please try again.');
+            } finally {
+                nextBtn.disabled = false;
             }
         }
     } else if (currentStep === totalSteps) {
@@ -202,12 +279,11 @@ function verifyErrorElements() {
         'coworking_space_error',
         'people_count_error',
         'space_type_error',
-        'duration_error',
+        'duration_type_error',
         'first_name_error',
         'last_name_error',
         'phone_number_error',
         'email_error',
-        'estimated_start_date_error',
         'company_error',
         'terms_error'
     ];

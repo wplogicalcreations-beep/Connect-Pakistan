@@ -50,6 +50,33 @@ class CoworkingSpace extends Model
             ->orderByRaw('facility_name = ? desc', [$this->facility_name])->latest()->limit(3)->get();
     }
 
+    public static function formatPrice($price): string
+    {
+        return 'SAR ' . preg_replace('/\.00$/', '', number_format((float) $price, 2));
+    }
+
+    /** How the space can be booked: its price by hours and/or days. Spaces without any price yet can be booked both ways. */
+    public function bookingPrices(): array
+    {
+        $prices = ['hours' => $this->hourly_price, 'days' => $this->daily_price];
+
+        return array_filter($prices, fn ($price) => $price !== null) ?: $prices;
+    }
+
+    /** Taken by one booking at a time; desks and open spaces are shared, so staff decide there. */
+    public function isExclusive(): bool
+    {
+        return in_array($this->space_type, ['Meeting Room', 'Private Office'], true);
+    }
+
+    /** Requests of this person that have not ended yet. */
+    public function currentBookingsOf($user)
+    {
+        return $this->bookingRequests()->with('status')->where('user_id', $user->id)
+            ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>=', BookingRequest::localNow()))
+            ->orderBy('starts_at')->limit(10)->get();
+    }
+
     /** Rooms of different facilities can have the same name. */
     public function getFullNameAttribute(): string
     {
@@ -61,7 +88,7 @@ class CoworkingSpace extends Model
         $prices = [];
         foreach (['hour' => $this->hourly_price, 'day' => $this->daily_price] as $unit => $price) {
             if ($price !== null) {
-                $prices[] = 'SAR ' . preg_replace('/\.00$/', '', number_format($price, 2)) . " / {$unit}";
+                $prices[] = self::formatPrice($price) . " / {$unit}";
             }
         }
         if (!$prices && $this->starting_price) { // saved before hourly and daily prices existed

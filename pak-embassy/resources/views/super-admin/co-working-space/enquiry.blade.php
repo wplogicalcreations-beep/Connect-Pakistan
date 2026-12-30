@@ -8,7 +8,7 @@
             <!-- current status -->
             <div class="text-center">
                 <p>
-                    <h4 class="text-uppercase">{{ $enquiry->status?->name ?? 'New' }}</h4>
+                    <h4 class="text-uppercase">{{ $enquiry->status_label }}</h4>
                 </p>
             </div>
 
@@ -16,10 +16,16 @@
                 <!-- Room or space -->
                 <p><strong>{{ $enquiry->coworkingSpace?->full_name }}</strong></p>
 
+                <!-- Requested by -->
+                <p>
+                    {{ $enquiry->first_name }} {{ $enquiry->last_name }}{{ $enquiry->company_name ? " ({$enquiry->company_name})" : '' }}<br>
+                    {{ $enquiry->phone_number }}<br>{{ $enquiry->email }}
+                </p>
+
                 <!-- Date -->
                 <p>
                     <img class="pe-1" src="{{ asset('user-dash-img/uil_calender.svg') }}" alt="Calendar"> 
-                    <span>{{ \Carbon\Carbon::parse($enquiry->estimated_start_date)->format('l, F j, Y') }}</span>
+                    <span>{{ $enquiry->start_label }}{{ $enquiry->ends_at ? " to {$enquiry->end_label}" : '' }}</span>
                 </p>
 
                 <!-- Space Type -->
@@ -37,23 +43,19 @@
                 <!-- Duration -->
                 <p>
                     <img class="pe-1" src="{{ asset('user-dash-img/event-time.svg') }}" alt="Duration"> 
-                    <span>{{ $enquiry->duration }} months</span>
+                    <span>{{ $enquiry->duration_label }}{{ $enquiry->total_price === null ? '' : ", {$enquiry->price_label}" }}</span>
                 </p>
 
                 <!-- Co working space people -->
                 <p>
                     <img class="pe-1" src="{{ asset('user-dash-img/Users.svg') }}" alt="People"> 
-                    <span>
-                        {{ $enquiry->coworkingSpace?->bookingRequests->where('status_id', \App\Models\Status::getStatusIdBySlug(\App\Models\Status::APPROVED))->count() }}
-                        /
-                        {{ $enquiry->coworkingSpace?->people }}
-                        Request Approved
-                    </span>
+                    <span>Other approved bookings at this time: {{ $enquiry->approvedOverlaps()->count() }}</span>
                 </p>
                 
             </div>
 
             <!-- Accept or Reject Button -->
+            @can('approve_co_workspace_request')
             <div class="mt-3 d-flex gap-2 justify-content-center">
                 <form action="{{ route('co-working-space.accept-enquiry', ['id' => $enquiry->id]) }}" method="post">
                     @csrf
@@ -68,6 +70,7 @@
                     <button type="submit" class="badge bg-warning">In Review</button>
                 </form>
             </div>
+            @endcan
         </div>
     </div>
 </div>

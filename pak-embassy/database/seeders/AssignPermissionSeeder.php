@@ -68,6 +68,7 @@ class AssignPermissionSeeder extends Seeder
                 IUserPermissions::EDIT_CO_WORKSPACE,
                 IUserPermissions::DELETE_CO_WORKSPACE,
                 IUserPermissions::VIEW_CO_WORKSPACE_REQUEST,
+                IUserPermissions::APPROVE_CO_WORKSPACE_REQUEST,
             ],
             IPermissionModules::CRM_DASHBOARD_MODULE => [
                 IUserPermissions::MANAGE_CRM_DASHBOARD,

@@ -301,7 +301,9 @@ class User extends Authenticatable
     public function latestActiveBookingRequest()
     {
         return $this->hasOne(BookingRequest::class)
-            ->whereDate('estimated_start_date', '<=', now())
+            ->whereRelation('status', 'slug', Status::APPROVED)
+            ->whereDate('estimated_start_date', '<=', BookingRequest::localNow())
+            ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>=', BookingRequest::localNow()))
             ->orderBy('estimated_start_date', 'desc');
     }
 

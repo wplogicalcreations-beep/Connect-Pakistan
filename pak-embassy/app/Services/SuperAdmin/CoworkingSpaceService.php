@@ -5,6 +5,7 @@ namespace App\Services\SuperAdmin;
 use App\Models\CoworkingSpace;
 use App\Models\BookingRequest;
 use App\Models\Status;
+use Illuminate\Support\Facades\DB;
 
 class CoworkingSpaceService
 {
@@ -67,30 +68,35 @@ class CoworkingSpaceService
 
     public function getSpaceRequestById($id)
     {
-        $requests = BookingRequest::where('id',$id)->with('coworkingSpace', 'status', 'coworkingSpace.bookingRequests')->orderBy('id', 'desc')->firstOrFail();
+        $requests = BookingRequest::where('id',$id)->with('coworkingSpace', 'status')->orderBy('id', 'desc')->firstOrFail();
 
         return $requests;
     }
 
-    public function acceptEnquiry($id)
+    /** False when the room is already taken for that time. */
+    public function acceptEnquiry($id): bool
     {
-        $request = BookingRequest::where('id',$id)->first();
-        $request->status_id = Status::getStatusIdBySlug(Status::APPROVED);
-        $request->save();
+        return DB::transaction(function () use ($id) {
+            $booking = BookingRequest::findOrFail($id);
+            // One approval at a time for each space, so that two overlapping bookings cannot both pass
+            $space = CoworkingSpace::withTrashed()->lockForUpdate()->find($booking->coworking_space_id);
+
+            if ($space->isExclusive() && $booking->approvedOverlaps()->isNotEmpty()) {
+                return false;
+            }
+
+            return $booking->update(['status_id' => Status::getStatusIdBySlug(Status::APPROVED)]);
+        });
     }
 
     public function rejectEnquiry($id)
     {
-        $request = BookingRequest::where('id',$id)->first();
-        $request->status_id = Status::getStatusIdBySlug(Status::REJECTED);
-        $request->save();
+        BookingRequest::findOrFail($id)->update(['status_id' => Status::getStatusIdBySlug(Status::REJECTED)]);
     }
 
     public function inReviewEnquiry($id)
     {
-        $request = BookingRequest::where('id',$id)->first();
-        $request->status_id = Status::getStatusIdBySlug(Status::IN_REVIEW);
-        $request->save();
+        BookingRequest::findOrFail($id)->update(['status_id' => Status::getStatusIdBySlug(Status::IN_REVIEW)]);
     }
 
     public function getRequestsBySpace($spaceId, $request)

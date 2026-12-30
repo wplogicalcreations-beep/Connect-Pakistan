@@ -158,7 +158,7 @@ class CoworkingSpaceController extends Controller
                 ])->render();
             }
         } else {
-            $rows .= '<tr id="no-record-row"><td colspan="9" class="text-center">No record found</td></tr>';
+            $rows .= '<tr id="no-record-row"><td colspan="16" class="text-center">No record found</td></tr>';
         }
 
         return $rows;
@@ -185,7 +185,9 @@ class CoworkingSpaceController extends Controller
 
     public function acceptEnquiry($id)
     {
-        $this->coworkingSpaceService->acceptEnquiry($id);
+        if (!$this->coworkingSpaceService->acceptEnquiry($id)) {
+            return redirect()->back()->with('error', 'Not accepted: this space already has an approved booking for this time.');
+        }
 
         return redirect()->back()->with('success', 'Enquiry accepted successfully!');
     }

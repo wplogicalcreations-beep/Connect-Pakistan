@@ -444,9 +444,9 @@ Route::middleware(['embassy_auth'])->group(function () {
         Route::get('/workspace-enquiry/{id}', 'showEnquiry')->name('co-working-space.enquiry')->middleware('can:view_co_workspace_request');
 
         // accept or reject enquiry
-        Route::post('/workspace-enquiry/{id}/accept', 'acceptEnquiry')->name('co-working-space.accept-enquiry')->middleware('can:view_co_workspace_request');
-        Route::post('/workspace-enquiry/{id}/reject', 'rejectEnquiry')->name('co-working-space.reject-enquiry')->middleware('can:view_co_workspace_request');
-        Route::post('/workspace-enquiry/{id}/in-review', 'inReviewEnquiry')->name('co-working-space.in-review-enquiry')->middleware('can:view_co_workspace_request');
+        Route::post('/workspace-enquiry/{id}/accept', 'acceptEnquiry')->name('co-working-space.accept-enquiry')->middleware('can:approve_co_workspace_request');
+        Route::post('/workspace-enquiry/{id}/reject', 'rejectEnquiry')->name('co-working-space.reject-enquiry')->middleware('can:approve_co_workspace_request');
+        Route::post('/workspace-enquiry/{id}/in-review', 'inReviewEnquiry')->name('co-working-space.in-review-enquiry')->middleware('can:approve_co_workspace_request');
     });
     // --------------- Co-working-space ---------------
 

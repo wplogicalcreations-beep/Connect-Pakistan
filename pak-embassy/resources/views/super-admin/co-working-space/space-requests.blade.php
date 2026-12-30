@@ -6,7 +6,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <h3>Co-Working Space Requests</h3>
-                    <p class="text-muted mb-0">Space: <strong>{{ $space->name }}</strong> ({{ $space->space_id }})</p>
+                    <p class="text-muted mb-0">Space: <strong>{{ $space->full_name }}</strong> ({{ $space->space_id }})</p>
                 </div>
                 <a href="{{ route('co-working-space.index') }}" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left me-2"></i>Back to Spaces
@@ -41,7 +41,13 @@
                                 </th>
                                 <th class="sortable" data-sort="request-people">No. of People <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
                                 </th>
-                                <th class="sortable" data-sort="request-starting-date">Est. Start Date<img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
+                                <th class="sortable" data-sort="request-starting-date">Start <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
+                                </th>
+                                <th class="sortable" data-sort="request-end">End <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
+                                </th>
+                                <th class="sortable" data-sort="request-duration">Duration <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
+                                </th>
+                                <th class="sortable" data-sort="request-price">Est. Price <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
                                 </th>
                                 <th class="sortable" data-sort="request-status">Status <img class="sort-arrow" src="images/sort-arrow.svg"
                                                 alt="Sort Arrow">
@@ -57,7 +63,7 @@
                                     @include('super-admin.co-working-space.single-space-specific-request-row', ['request' => $request])
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="text-center">No requests found for this space.</td>
+                                        <td colspan="16" class="text-center">No requests found for this space.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -85,7 +91,8 @@
     </div>
 @endsection
 @section('js-file')
-    <script src="{{ asset('js/SuperAdmin/spaces-request.js') }}"></script>
+    <script src="{{ asset('js/SuperAdmin/spaces-request.js') }}?v=2"></script>
+    <x-flash-toast/>
     <script>
         let table_id = "spacesRequestTable";
         let listing_url = "{{ route('co-working-space.requests', $space) }}";
