@@ -2,7 +2,7 @@
 <td>{{ $item->event?->name ?? '-' }}</td>
 <td>{{ $item->action ?? '-' }}</td>
 <td>{{ $item->description ?? '-' }}</td>
-<td>{{ $item->assignedUser?->name ?? '-' }}</td>
+<td>{{ $item->assignedUser?->display_name ?? '-' }}</td>
 <td>{{ $item->due_date?->format('d/m/Y') ?? '-' }}</td>
 <td><span class="badge {{ $item->getStatusBadgeClass() }}">{{ $item->getStatusLabel() }}</span></td>
 <td>{{ $item->comment ?? '---' }}</td>

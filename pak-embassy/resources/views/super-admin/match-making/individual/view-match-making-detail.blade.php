@@ -8,11 +8,11 @@
             <div class="col-md-12">
                 <div class="company-info-main d-flex flex-wrap align-items-start">
                     @foreach($user->images as $image)
-                    <img src="{{ asset('storage/' . $image->path) }}" alt="{{ $user->name }}" class="user-image" style="height: 60px; width: auto; border-radius: 5px;">
+                    <img src="{{ asset('storage/' . $image->path) }}" alt="{{ $user->display_name }}" class="user-image" style="height: 60px; width: auto; border-radius: 5px;">
                     @endforeach
                     <div class="company-right-content w-100 w-md-auto">
 
-                        <h3>{{ $user->name }}</h3>
+                        <h3>{{ $user->display_name }}</h3>
                         <div class="info-icons d-flex flex-column flex-md-row flex-wrap">
                             <div class="d-flex align-items-center mb-2 mb-md-0">
                                 <img src="images/email-info.svg" alt="Email icon">
@@ -73,7 +73,7 @@
                                         @foreach($matchChunk as $match)
                                         @php
                                         $image = $match->images->first()?->path;
-                                        $name = $match->name;
+                                        $name = $match->name ?: $match->email;
                                         @endphp
                                         <div class="col-md-3">
                                             <div class="slide-common text-center p-2 select-match" data-email="{{ $match->email }}">

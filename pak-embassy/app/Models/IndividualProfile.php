@@ -11,6 +11,7 @@ class IndividualProfile extends Model
         'passport_no',
         'iqama_id',
         'linkedin_url',
+        'current_employer',
         'additional_skills',
     ];
 

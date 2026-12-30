@@ -20,8 +20,8 @@
             <h5 class="section-title mt-4 mb-3">1- Personal Information</h5>
             <div class="row g-3">
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" placeholder="Full Name" value="{{ old('name', $user->name) }}" required>
-                    <label for="name">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" placeholder="Full Name" value="{{ old('name', $user->name) }}">
+                    <label for="name">Full Name</label>
                     @error('name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -44,8 +44,8 @@
                     <div id="email_error" class="text-danger small"></div>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('linkedin_url') is-invalid @enderror" id="linkedin_url" name="linkedin_url" placeholder="LinkedIn Profile" value="{{ old('linkedin_url', $user->individualProfile->linkedin_url ?? '') }}">
-                    <label for="linkedin_url">LinkedIn Profile</label>
+                    <input type="text" class="form-control @error('linkedin_url') is-invalid @enderror" id="linkedin_url" name="linkedin_url" placeholder="LinkedIn Profile" value="{{ old('linkedin_url', $user->individualProfile->linkedin_url ?? '') }}" required>
+                    <label for="linkedin_url">LinkedIn Profile <span class="text-danger">*</span></label>
                     @error('linkedin_url')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -74,26 +74,35 @@
             <h5 class="section-title mt-5 mb-3">2- Employment Information</h5>
             <div class="row g-3">
                 <div class="col-md-6 form-floating">
-                    <select class="form-select @error('level_id') is-invalid @enderror" id="level_id" name="level_id" required>
-                        <option value="" disabled>Select Level</option>
+                    <input type="text" class="form-control @error('current_employer') is-invalid @enderror" id="current_employer" name="current_employer" placeholder="Company Name" value="{{ old('current_employer', $user->individualProfile->current_employer ?? '') }}" maxlength="255" required>
+                    <label for="current_employer">Company Name <span class="text-danger">*</span></label>
+                    @error('current_employer')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    <div class="form-text">Type "None" if the person does not work for a company.</div>
+                    <div id="current_employer_error" class="text-danger small"></div>
+                </div>
+                <div class="col-md-6 form-floating">
+                    <select class="form-select @error('level_id') is-invalid @enderror" id="level_id" name="level_id">
+                        <option value="">Select Level</option>
                         @foreach($levels as $level)
                             <option value="{{ $level->id }}" {{ old('level_id', $currentLevel->id ?? '') == $level->id ? 'selected' : '' }}>{{ $level->name }}</option>
                         @endforeach
                     </select>
-                    <label for="level_id">Level <span class="text-danger">*</span></label>
+                    <label for="level_id">Level</label>
                     @error('level_id')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                     <div id="level_id_error" class="text-danger small"></div>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <select class="form-select @error('influence_ability_id') is-invalid @enderror" id="influence_ability_id" name="influence_ability_id" required>
-                        <option value="" disabled>Select Influence Ability</option>
+                    <select class="form-select @error('influence_ability_id') is-invalid @enderror" id="influence_ability_id" name="influence_ability_id">
+                        <option value="">Select Influence Ability</option>
                         @foreach($influence_abilities as $influence_ability)
                             <option value="{{ $influence_ability->id }}" {{ old('influence_ability_id', $currentInfluenceAbility->id ?? '') == $influence_ability->id ? 'selected' : '' }}>{{ $influence_ability->name }}</option>
                         @endforeach
                     </select>
-                    <label for="influence_ability_id">Influence Ability <span class="text-danger">*</span></label>
+                    <label for="influence_ability_id">Influence Ability</label>
                     @error('influence_ability_id')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -105,33 +114,33 @@
             <h5 class="section-title mt-5 mb-3">3- Employment Area</h5>
             <div class="row g-3">
                 <div class="col-md-6 form-floating">
-                    <select class="form-select @error('industry_area_id') is-invalid @enderror" id="industry_area_id" name="industry_area_id" required>
-                        <option value="" disabled>Select Industry Area</option>
+                    <select class="form-select @error('industry_area_id') is-invalid @enderror" id="industry_area_id" name="industry_area_id">
+                        <option value="">Select Industry Area</option>
                         @foreach($industry_areas as $industry_area)
                             <option value="{{ $industry_area->id }}" {{ old('industry_area_id', $currentIndustryArea->id ?? '') == $industry_area->id ? 'selected' : '' }}>{{ $industry_area->name }}</option>
                         @endforeach
                     </select>
-                    <label for="industry_area_id">Employer Industry <span class="text-danger">*</span></label>
+                    <label for="industry_area_id">Employer Industry</label>
                     @error('industry_area_id')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                     <div id="industry_area_id_error" class="text-danger small"></div>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <select class="form-select @error('work_domain_id') is-invalid @enderror" id="work_domain_id" name="work_domain_id" required>
-                        <option value="" disabled>Select Work Domain</option>
+                    <select class="form-select @error('work_domain_id') is-invalid @enderror" id="work_domain_id" name="work_domain_id">
+                        <option value="">Select Work Domain</option>
                         @foreach($work_domains as $work_domain)
                             <option value="{{ $work_domain->id }}" {{ old('work_domain_id', $currentWorkDomain->id ?? '') == $work_domain->id ? 'selected' : '' }}>{{ $work_domain->name }}</option>
                         @endforeach
                     </select>
-                    <label for="work_domain_id">Work Domain <span class="text-danger">*</span></label>
+                    <label for="work_domain_id">Work Domain</label>
                     @error('work_domain_id')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                     <div id="work_domain_id_error" class="text-danger small"></div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="skillsBtn">Skills <span class="text-danger">*</span></label>
+                    <label class="form-label" for="skillsBtn">Skills</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start @error('skills') is-invalid @enderror" id="skillsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             Select skills

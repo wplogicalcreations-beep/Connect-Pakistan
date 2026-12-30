@@ -242,15 +242,21 @@ class User extends Authenticatable
     }
 
 
+    /** The name is optional for individuals (CR-005); staff see the email where there is none. */
+    public function getDisplayNameAttribute()
+    {
+        return $this->name ?: $this->email;
+    }
+
     public function getFirstNameAttribute()
     {
-        return explode(' ', $this->name)[0] ?? '';
+        return explode(' ', (string) $this->name)[0] ?? '';
     }
 
     // Accessor for last name
     public function getLastNameAttribute()
     {
-        $parts = explode(' ', $this->name);
+        $parts = explode(' ', (string) $this->name);
         array_shift($parts); // remove first part
         return implode(' ', $parts) ?: '';
     }
@@ -303,7 +309,9 @@ class User extends Authenticatable
     {
         // Filter by name (partial match)
         if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->name . '%');
+            // Lists show the email in the name column for people without a name
+            $query->where(fn ($person) => $person->where('name', 'like', '%' . $request->name . '%')
+                ->orWhere(fn ($unnamed) => $unnamed->whereNull('name')->where('email', 'like', '%' . $request->name . '%')));
         }
 
         // Filter by phone (partial match)

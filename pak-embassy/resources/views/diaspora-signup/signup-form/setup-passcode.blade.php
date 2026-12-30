@@ -17,6 +17,13 @@
                         <!-- Form -->
                         <form id="form-step5" class="passcodeForm">
                             @csrf
+                            <div class="mb-4" style="max-width: 400px;">
+                                <label for="ds-current_employer" class="form-label">Company Name <span class="text-danger">*</span></label>
+                                <input id="ds-current_employer" type="text" name="current_employer" class="form-control" placeholder="Company Name" maxlength="255" required aria-describedby="current_employer_help current_employer_error">
+                                <div id="current_employer_help" class="form-text">If you do not work for a company, type "None".</div>
+                                <div id="current_employer_error" class="text-danger small mt-1"></div>
+                            </div>
+
                             <div class="mb-4">
                                 <label for="ds-passcode-group1-digit1" class="form-label">Enter Passcode</label>
                                 <div class="passcode-inputs">

@@ -26,7 +26,7 @@
             @foreach($event->attendees as $attendee)
             <li>
                 @if($attendee->user)
-                    {{ $attendee->user->name }}
+                    {{ $attendee->user->display_name }}
                 @else
                     N/A
                 @endif

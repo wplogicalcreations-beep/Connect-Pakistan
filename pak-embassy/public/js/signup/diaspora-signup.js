@@ -11,8 +11,7 @@ function validateField(name, formId = null) {
     // validation cases...
     switch (name) {
         case "name":
-            if (!value) errorEl.textContent = "Full Name is required";
-            else if (value.length > 255) errorEl.textContent = "Full Name cannot exceed 255 characters";
+            if (value.length > 255) errorEl.textContent = "Full Name cannot exceed 255 characters";
             break;
         case "phone":
             if (!value) errorEl.textContent = "Mobile No is required";
@@ -36,24 +35,8 @@ function validateField(name, formId = null) {
                 else if (file.size > 2048 * 1024) errorEl.textContent = "Image must not exceed 2MB";
             }
             break;
-        case "level_id":
-            if (!value) errorEl.textContent = "Level is required";
-            break;
-        case "influence_ability_id":
-            if (!value) errorEl.textContent = "Influence Ability is required";
-            break;
 
-        // === Step 3 fields ===
-        case "industry_area_id":
-            if (!value) errorEl.textContent = "Industry Area is required";
-            break;
-        case "work_domain_id":
-            if (!value) errorEl.textContent = "Work Domain is required";
-            break;
-        case "skills":
-            let skillsSelected = document.querySelectorAll(`${formSelector} [name='skills[]']:checked`);
-            if (!skillsSelected.length) errorEl.textContent = "At least one skill is required";
-            break;
+        // Level, influence, industry, work domain and skills are optional (CR-005)
         case "additional_skills":
             let additional = document.querySelectorAll(`${formSelector} [name='additional_skills[]']`);
             additional.forEach(input => {
@@ -87,18 +70,9 @@ function validateStep1(formId) {
     fields.forEach(f => { if (!validateField(f, formId)) ok = false; });
     return ok;
 }
-function validateStep2(formId) {
-    let fields = ["level_id", "influence_ability_id"]; // no user_id here
-    let ok = true;
-    fields.forEach(f => { if (!validateField(f, formId)) ok = false; });
-    return ok;
-}
 
 function validateStep3(formId) {
-    let fields = ["industry_area_id", "work_domain_id", "skills", "additional_skills"];
-    let ok = true;
-    fields.forEach(f => { if (!validateField(f, formId)) ok = false; });
-    return ok;
+    return validateField("additional_skills", formId);
 }
 
 // Passcode validation function
@@ -111,6 +85,11 @@ function validatePasscode() {
     clearPasscodeErrors();
 
     let isValid = true;
+
+    if (!document.getElementById('ds-current_employer').value.trim()) {
+        showFieldError('current_employer_error', 'Company name is required. If you do not work for a company, type None.');
+        isValid = false;
+    }
 
     if (firstPasscode.length !== 6) {
         showFieldError('passcode_error', 'Please enter a 6-digit passcode');
@@ -159,7 +138,7 @@ function showFieldError(errorId, message) {
 }
 
 function clearPasscodeErrors() {
-    const errorIds = ['passcode_error', 'passcode_confirmation_error', 'termsCheck_error', 'disclaimer_error'];
+    const errorIds = ['current_employer_error', 'passcode_error', 'passcode_confirmation_error', 'termsCheck_error', 'disclaimer_error'];
     errorIds.forEach(id => {
         const errorElement = document.getElementById(id);
         if (errorElement) {
@@ -184,7 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const step1NextBtn = document.getElementById("step1NextBtn");
 
     // Step-1 required fields
-    const step1Required = ["name", "phone", "email", "linkedin_url"];
+    const step1Required = ["phone", "email", "linkedin_url"];
 
     function isFilled(value) {
         return (value ?? "").toString().trim().length > 0;
@@ -242,7 +221,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         // update after validations that happen on blur/change for optional fields too
-        ["linkedin_url", "image"].forEach((name) => {
+        ["name", "linkedin_url", "image"].forEach((name) => {
             const el = step1Form.querySelector(`[name="${name}"]`);
             if (!el) return;
             el.addEventListener("change", () => setTimeout(updateStep1NextButtonState, 0));
@@ -258,11 +237,7 @@ function nextStep(step, user_id = null) {
         return; // stop if frontend validation fails
     }
 
-    if (step === 2 && !validateStep2("form-step2")) {
-        return; // stop if frontend validation fails
-    }
-
-    if (step === 3 && !validateStep3("form-step2")) {
+    if (step === 3 && !validateStep3("form-step3")) {
         return; // stop if frontend validation fails
     }
 
@@ -796,10 +771,6 @@ function showEmploymentAreaInfoModal() {
 
 function modalUpdations(step) {
     if (step === 1 && !validateStep1("modal-form-step1")) {
-        return; // stop if frontend validation fails
-    }
-
-    if (step === 2 && !validateStep2("modal-form-step2")) {
         return; // stop if frontend validation fails
     }
 

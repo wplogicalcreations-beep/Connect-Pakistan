@@ -39,7 +39,7 @@
             @forelse($event->attendees as $attendee)
             <li>
                 @if($attendee->user)
-                    {{ $attendee->user->name }}
+                    {{ $attendee->user->name ?: 'Attendee' }}
                 @else
                     N/A
                 @endif

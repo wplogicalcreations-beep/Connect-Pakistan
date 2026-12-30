@@ -53,7 +53,7 @@ class DashboardController extends Controller
                 $rows .= '<td class="td-name">' . e($actionItem->event->name ?? '-') . '</td>';
                 $rows .= '<td class="td-lead-type">' . e($actionItem->action ?? '-') . '</td>';
                 $rows .= '<td class="td-description">' . e($actionItem->description ?? '-') . '</td>';
-                $rows .= '<td class="td-assigned-to">' . e($actionItem->assignedUser?->name ?? '-') . '</td>';
+                $rows .= '<td class="td-assigned-to">' . e($actionItem->assignedUser?->display_name ?? '-') . '</td>';
                 $rows .= '<td class="td-due-date">' . ($actionItem->due_date ? \Carbon\Carbon::parse($actionItem->due_date)->format('d/m/Y') : '-') . '</td>';
                 $rows .= '<td class="td-status">' . e($actionItem->status ?? '-') . '</td>';
                 $rows .= '<td>' . e($actionItem->comment ?? '-') . '</td>';

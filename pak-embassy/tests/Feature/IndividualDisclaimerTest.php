@@ -69,6 +69,6 @@ class IndividualDisclaimerTest extends TestCase
 
     private function payload(): array
     {
-        return ['user_id' => $this->person->id, 'passcode' => '482913', 'passcode_confirmation' => '482913', 'termsCheck' => 'on'];
+        return ['user_id' => $this->person->id, 'current_employer' => 'None', 'passcode' => '482913', 'passcode_confirmation' => '482913', 'termsCheck' => 'on'];
     }
 }

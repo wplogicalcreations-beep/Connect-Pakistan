@@ -48,7 +48,7 @@ class IndividualIdentityFieldsRemovedTest extends TestCase
     public function test_other_required_fields_are_still_validated(): void
     {
         $this->postJson('skilled-individuals', [])->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'phone', 'email', 'level_id', 'skills'])
+            ->assertJsonValidationErrors(['phone', 'email', 'linkedin_url', 'current_employer'])
             ->assertJsonMissingValidationErrors(['passport_no', 'iqama_id']);
     }
 
@@ -105,7 +105,7 @@ class IndividualIdentityFieldsRemovedTest extends TestCase
         $lov = fn (string $slug) => Lov::where('lov_type_id', LovType::idFromSlug($slug))->value('id');
 
         return [
-            'name' => 'CR4 Added', 'email' => 'cr4@example.test', 'phone' => '966512345678', 'linkedin_url' => 'https://linkedin.com/in/cr4',
+            'name' => 'CR4 Added', 'email' => 'cr4@example.test', 'phone' => '966512345678', 'linkedin_url' => 'https://linkedin.com/in/cr4', 'current_employer' => 'CR4 Co',
             'level_id' => $lov('level'), 'influence_ability_id' => $lov('influence-ability'),
             'industry_area_id' => $lov('industry-area'), 'work_domain_id' => $lov('work-domain'),
             'skills' => [Skill::where('type', 'individual')->value('id')],

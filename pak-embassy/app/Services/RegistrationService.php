@@ -108,9 +108,11 @@ class RegistrationService
     public function finalizeRegistration($request, $user)
     {
         // An invited person may not reach the end without the earlier steps
-        if ($user->isPendingInvitation() && (blank($user->phone) || !$user->level()->exists() || !$user->work_domain()->exists())) {
+        if ($user->isPendingInvitation() && (blank($user->phone) || blank($user->individualProfile?->linkedin_url))) {
             throw ValidationException::withMessages(['passcode' => 'Please complete the earlier steps first.']);
         }
+
+        $user->individualProfile()->updateOrCreate(['user_id' => $user->id], $request->only('current_employer'));
 
         $user->passcode  = Hash::make($request->passcode);
         $user->is_active = true;

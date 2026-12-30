@@ -43,7 +43,7 @@ class ReportsManagementService
         $result = $users->through(function ($user) {
             $userData = [
                 'id' => $user->id,
-                'name' => $user->name,
+                'name' => $user->display_name,
                 'email' => $user->email,
                 'phone' => $user->phone ?? null,
                 'status' => $user->status ?? 'active',
@@ -231,7 +231,7 @@ class ReportsManagementService
                 $percent = (int) round(($score / $maxPossible) * 100);
 
                 $matches->push([
-                    'individual_name' => $customer->name,
+                    'individual_name' => $customer->display_name,
                     'company_name'    => $org->name,
                     'skill_match'     => $percent . '%',
                     'industry'        => $customerIndustry ?? '-',

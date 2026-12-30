@@ -15,8 +15,8 @@
              @csrf
           <div class="row g-3">
             <div class="col-md-6 mb-3">
-              <label for="ds-modal-name" class="form-label">Full Name <span class="text-danger">*</span></label>
-              <input id="ds-modal-name" type="text" name="name" class="form-control" placeholder="Enter full name" required>
+              <label for="ds-modal-name" class="form-label">Full Name</label>
+              <input id="ds-modal-name" type="text" name="name" class="form-control" placeholder="Enter full name">
               <div id="name_error" class="text-danger small"></div>
             </div>
 

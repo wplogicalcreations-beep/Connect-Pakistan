@@ -1,5 +1,5 @@
 <div class="page-title">
-    <h2>Welcome <Span class="spec-color">{{auth()->user()->name}}</Span></h2>
+    <h2>Welcome <Span class="spec-color">{{auth()->user()->display_name}}</Span></h2>
 </div>
 <div class="home-main section">
     <div class="row g-4">

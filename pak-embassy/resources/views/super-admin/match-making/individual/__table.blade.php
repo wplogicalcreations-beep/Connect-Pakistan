@@ -32,7 +32,7 @@
                 @forelse($users as $index => $user)
                     <tr>
                         <td class="sr-number">{{ $index + 1 + ($users->currentPage() - 1) * $users->perPage() }}</td>
-                        <td class="user-name">{{ $user->name }}</td>
+                        <td class="user-name">{{ $user->display_name }}</td>
                         <td class="user-email">{{ $user->email }}</td>
                         <td class="user-phone">{{ $user->phone }}</td>
                         <td class="user-lovs">

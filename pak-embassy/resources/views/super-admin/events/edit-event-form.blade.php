@@ -233,7 +233,7 @@
                                         @endphp
                                         @if($user)
                                             <span class="badge bg-secondary d-inline-flex align-items-center" style="padding: 6px 12px; font-size: 0.875rem;">
-                                                {{ $user->name }}
+                                                {{ $user->display_name }}
                                                 <span class="remove-tag ms-2" style="cursor: pointer; font-weight: bold;">&times;</span>
                                                 <input type="hidden" name="individual[]" value="{{ $user->id }}">
                                             </span>
@@ -242,7 +242,7 @@
                                     <select class="form-select border-0 bg-transparent" id="individual-select" style="flex: 1; min-width: 150px; outline: none;">
                                         <option value="">Select Individual...</option>
                                         @foreach($individuals as $user)
-                                            <option value="{{ $user->id }}" data-name="{{ $user->name }}">{{ $user->name }}</option>
+                                            <option value="{{ $user->id }}" data-name="{{ $user->display_name }}">{{ $user->display_name }}</option>
                                         @endforeach
                                     </select>
                                 </div>

@@ -1,10 +1,10 @@
 <tr>
-    <td class="td-name">{{ $user->name }}</td>
+    <td class="td-name">{{ $user->display_name }}</td>
     <!-- <td class="td-lead-id">{{ $user->lead_id ?? 'N/A' }}</td> -->
     <td class="td-lead-type">{{ $user->lead_type ?? 'Startup' }}</td>
     <td class="td-email">{{ $user->email }}</td>
     <td class="td-phone">{{ $user->phone }}</td>
-    <td class="td-department">{{ $user->work_domain?->first()?->name ?? 'Fintech' }}</td>
+    <td class="td-department">{{ $user->work_domain?->first()?->name ?? '-' }}</td>
     <td class="td-created-at">{{ $user->created_at->format('d M,Y') }}</td>
     <td class="td-status">
         @if($user->is_active == '1')

@@ -33,7 +33,7 @@
                         @endif
                         <button class="btn btn-white dropdown-toggle p-0" type="button" id="dropdownUser"
                             data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="me-2 p-0 text-light">{{auth()->user()->name}}</span>
+                            <span class="me-2 p-0 text-light">{{auth()->user()->display_name}}</span>
                         </button>
 
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">

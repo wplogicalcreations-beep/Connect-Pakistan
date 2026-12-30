@@ -131,6 +131,7 @@ class RestrictPublicRegistrationTest extends TestCase
         $this->postJson('skilled-individuals', [
             'name' => 'CR1 Added', 'email' => 'cr1-added@example.test', 'phone' => '966512345678',
             'passport_no' => 'AB1234567', 'iqama_id' => '2123456789',
+            'linkedin_url' => 'https://linkedin.com/in/cr1', 'current_employer' => 'None',
             'level_id' => $lov('level'), 'influence_ability_id' => $lov('influence-ability'),
             'industry_area_id' => $lov('industry-area'), 'work_domain_id' => $lov('work-domain'),
             'skills' => [Skill::where('type', 'individual')->value('id')],

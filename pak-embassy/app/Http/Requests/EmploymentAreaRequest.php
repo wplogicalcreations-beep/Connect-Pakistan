@@ -24,9 +24,9 @@ class EmploymentAreaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'industry_area_id'          => 'required|exists:lovs,id',
-            'work_domain_id' => 'required|exists:lovs,id',
-            'skills'   => 'required|array|min:1',
+            'industry_area_id'          => 'nullable|exists:lovs,id',
+            'work_domain_id' => 'nullable|exists:lovs,id',
+            'skills'   => 'nullable|array',
             'skills.*' => 'exists:skills,id',
             'additional_skills' => 'nullable|array',
             'additional_skills.*' => 'string|max:255',

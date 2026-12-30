@@ -89,7 +89,7 @@ class SkilledIndividualService
             }
             
             // Create individual profile
-            $profileData = $request->only(['linkedin_url']);
+            $profileData = $request->only(['linkedin_url', 'current_employer']);
             
             // Handle additional skills
             if ($request->has('additional_skills') && is_array($request->additional_skills) && !empty($request->additional_skills)) {
@@ -161,7 +161,7 @@ class SkilledIndividualService
             }
             
             // Update individual profile
-            $profileData = $request->only(['linkedin_url']);
+            $profileData = $request->only(['linkedin_url', 'current_employer']);
             
             // Handle additional skills - check if it's a JSON string or array
             if ($request->has('additional_skills')) {
@@ -227,10 +227,8 @@ class SkilledIndividualService
                 $user->lovs()->attach($request->work_domain_id, ['lov_type_id' => $workDomainTypeId]);
             }
             
-            // Sync Skills
-            if ($request->has('skills') && is_array($request->skills)) {
-                $user->skills()->sync($request->skills);
-            }
+            // Sync Skills (none ticked removes them all)
+            $user->skills()->sync($request->skills ?? []);
             
             return $user;
         });

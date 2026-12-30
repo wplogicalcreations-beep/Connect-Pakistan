@@ -18,7 +18,7 @@
                     <div class="col-6">
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Name:</p>
-                            <span>{{ $skilledIndividual->name }}</span>
+                            <span>{{ $skilledIndividual->name ?: '-' }}</span>
                         </div>
                         @if ($skilledIndividual->individualProfile?->passport_no)
                         <div class="d-flex justify-content-between align-items-center">
@@ -80,6 +80,12 @@
         </h5>
         <div class="row g-3">
             <div class="col-md-6">
+                <div class="common-design">
+                    <p>Company Name</p>
+                    <span class="form-label fw-bold">{{ $skilledIndividual->individualProfile?->current_employer ?? '-' }}</span>
+                </div>
+            </div>
+            <div class="col-md-6">
                     <div class="common-design">
                         <p>Current Employer</p>
                         <span class="form-label fw-bold">{{$skilledIndividual->experiences->sortByDesc('start_date')->where('currently_working', true)->first()?->company_name ?? '-'}}</span>
@@ -125,6 +131,9 @@
 
             <h5 class="work-domain-skill">Work Domain <span>(Enable/Disable for Matchmaking)</span></h5>
 
+            @if($skilledIndividual->work_domain->isEmpty())
+            <p class="mb-0">-</p>
+            @else
             <div class="col-md-6">
                 <div class="common-design">
                     <p>{{ $skilledIndividual->work_domain?->first()?->name }}</p>
@@ -137,6 +146,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
 
             <h5 class="work-domain-skill">Skills</h5>
@@ -149,6 +159,8 @@
                 </div>
             </div>
             @endforeach
+            @else
+            <p class="mb-0">-</p>
             @endif
         </div>
     </div>

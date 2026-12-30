@@ -156,7 +156,7 @@ class IndividualController extends Controller
             $users = User::whereIn('email', $selectedEmails)->get();
             foreach ($users as $user) {
                 $usersWithImages->push([
-                    'name' => $user->name,
+                    'name' => $user->display_name,
                     'email' => $user->email,
                     'image' => $user->images->first()?->path,
                 ]);

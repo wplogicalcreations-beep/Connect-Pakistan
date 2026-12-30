@@ -18,8 +18,8 @@
                      @csrf
                     <div class="row g-3">
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="ds-name" class="form-label">Full Name <span class="text-danger">*</span></label>
-                            <input id="ds-name" type="text" name="name" class="form-control" placeholder="Name" required>
+                            <label for="ds-name" class="form-label">Full Name</label>
+                            <input id="ds-name" type="text" name="name" class="form-control" placeholder="Name">
                             <div id="name_error" class="text-danger small"></div>
                         </div>
                         <div class="col-md-6 mb-4 position-relative">

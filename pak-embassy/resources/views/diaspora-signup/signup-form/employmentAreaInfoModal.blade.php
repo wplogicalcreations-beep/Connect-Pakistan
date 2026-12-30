@@ -17,7 +17,7 @@
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-modal-industry_area_id" class="form-label">Employer Industry</label>
                             <select id="ds-modal-industry_area_id" name="industry_area_id" class="form-select text-dark">
-                                <option class="text-mute" disabled selected value="">Select Industry Area</option>
+                                <option class="text-mute" selected value="">Select Industry Area</option>
                                 @foreach($industry_areas as $industry_area)
                                 <option class="text-dark" value="{{ $industry_area->id }}">{{ $industry_area->name }}</option>
                                 @endforeach
@@ -27,7 +27,7 @@
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-modal-work_domain_id" class="form-label">Work Domain</label>
                             <select id="ds-modal-work_domain_id" name="work_domain_id" class="form-select text-dark">
-                                <option class="text-mute" disabled selected value="">Select Work Domain</option>
+                                <option class="text-mute" selected value="">Select Work Domain</option>
                                 @foreach($work_domains as $work_domain)
                                 <option class="text-dark" value="{{ $work_domain->id }}">{{ $work_domain->name }}</option>
                                 @endforeach

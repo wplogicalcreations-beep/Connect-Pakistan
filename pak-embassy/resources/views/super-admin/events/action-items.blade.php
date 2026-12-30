@@ -115,7 +115,7 @@
                                             name="assigned_to" aria-label="Assigned To">
                                         <option value="">Select User</option>
                                         @foreach($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                            <option value="{{ $user->id }}">{{ $user->display_name }}</option>
                                         @endforeach
                                     </select>
                                     <label for="edit-assigned_to">Assigned To</label>
@@ -191,7 +191,7 @@
                                             name="assigned_to" aria-label="Assigned To">
                                         <option value="">Select User</option>
                                         @foreach($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                            <option value="{{ $user->id }}">{{ $user->display_name }}</option>
                                         @endforeach
                                     </select>
                                     <label for="assigned_to">Assigned To</label>

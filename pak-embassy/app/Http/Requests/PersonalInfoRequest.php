@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\CompletesLinkedinUrl;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
 class PersonalInfoRequest extends FormRequest
 {
+    use CompletesLinkedinUrl;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -25,7 +28,7 @@ class PersonalInfoRequest extends FormRequest
     {
         $userId = $this->input('user_id');
         return [
-            'name'     => 'required|string|max:255',
+            'name'     => 'nullable|string|max:255',
             'phone' => [
                 'required',
                 'regex:/^9665\d{8}$/'
@@ -35,8 +38,16 @@ class PersonalInfoRequest extends FormRequest
                 'email',
                 $userId ? "unique:users,email,{$userId}" : 'unique:users,email'
             ],
-            'linkedin_url'      => 'required|url',
+            'linkedin_url'      => 'required|url|max:255',
             'image' => 'nullable|image|max:2048',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'linkedin_url.url' => 'Please enter a valid LinkedIn profile URL.',
+            'linkedin_url.max' => 'LinkedIn profile URL cannot exceed 255 characters.',
         ];
     }
 }

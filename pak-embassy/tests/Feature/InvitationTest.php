@@ -38,14 +38,14 @@ class InvitationTest extends TestCase
         $this->get($link)->assertRedirect(route('register.individual.signup'));
         $this->get('individual-signup')->assertOk()->assertSee(self::PERSON);
 
-        // Whatever the browser sends, it is the invited person who is registered, with the invited email
-        $other = User::create(['name' => 'Other', 'email' => 'cr2-other@example.test', 'phone' => '1']);
-        $this->postJson('individual-signup/step1', ['user_id' => $other->id, 'email' => 'changed@example.test', 'name' => 'CR2 Person', 'phone' => '966512345678', 'linkedin_url' => 'https://linkedin.com/in/x'])
-            ->assertOk()->assertJsonPath('userDetails.email', self::PERSON);
-        $this->postJson('individual-signup/step2', ['level_id' => $this->lov('level'), 'influence_ability_id' => $this->lov('influence-ability')])->assertOk();
-
         // Too early to finish
         $this->postJson('individual-signup/step5', $this->finish())->assertUnprocessable()->assertJsonValidationErrors('passcode');
+
+        // Whatever the browser sends, it is the invited person who is registered, with the invited email
+        $other = User::create(['name' => 'Other', 'email' => 'cr2-other@example.test', 'phone' => '1']);
+        $this->postJson('individual-signup/step1', ['user_id' => $other->id, 'email' => 'changed@example.test', 'name' => 'CR2 Person', 'phone' => '966512345678', 'linkedin_url' => 'linkedin.com/in/x'])
+            ->assertOk()->assertJsonPath('userDetails.individual_profile.linkedin_url', 'https://linkedin.com/in/x')->assertJsonPath('userDetails.email', self::PERSON);
+        $this->postJson('individual-signup/step2', ['level_id' => $this->lov('level'), 'influence_ability_id' => $this->lov('influence-ability')])->assertOk();
 
         $this->postJson('individual-signup/step3', ['industry_area_id' => $this->lov('industry-area'), 'work_domain_id' => $this->lov('work-domain'), 'skills' => [Skill::where('type', 'individual')->value('id')], 'additional_skills' => ['Chess']])->assertOk();
         $this->get('individual-signup')->assertOk()->assertSee('Chess')->assertSee('966512345678');
@@ -301,6 +301,6 @@ class InvitationTest extends TestCase
 
     private function finish(): array
     {
-        return ['passcode' => '482913', 'passcode_confirmation' => '482913', 'termsCheck' => '1', 'disclaimer' => '1'];
+        return ['current_employer' => 'CR2 Co', 'passcode' => '482913', 'passcode_confirmation' => '482913', 'termsCheck' => '1', 'disclaimer' => '1'];
     }
 }
