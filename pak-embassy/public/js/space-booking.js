@@ -71,7 +71,8 @@ document.querySelectorAll('input[name="duration_type"], ' + Object.values(PERIOD
     input.addEventListener('change', () => {
         const endDate = document.getElementById('bookingEndDate');
         const startDate = document.getElementById('bookingStartDate');
-        if (input === startDate && startDate.value) {
+        // While a year is being typed the date is already complete, e.g. in the year 0002: wait for a real one
+        if (input === startDate && startDate.value >= startDate.min) {
             endDate.min = startDate.value;
             if (!endDate.value) endDate.value = startDate.value;
         }

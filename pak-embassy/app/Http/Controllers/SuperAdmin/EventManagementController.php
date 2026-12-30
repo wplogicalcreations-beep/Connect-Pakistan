@@ -252,15 +252,19 @@ class EventManagementController extends Controller
         try {
             $actionItems = $this->actionItemService->getActionItemsByEvent($event->id, $request);
             
-            // Fetch users for dropdown
-            $users = User::whereHas('roles', function($query) {
-                $query->whereIn('name', ['customer', 'organization_admin']);
-            })
-            ->where('is_active', true)
-            // Someone already assigned stays in the list, or editing the item would remove them
-            ->orWhereIn('id', $actionItems->pluck('assigned_to')->filter())
-            ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+            // Anyone active can be assigned: Embassy staff, individuals and companies.
+            // Someone already assigned stays in the list, or editing the item would remove them.
+            $people = User::with('organization:id,user_id,name')
+                ->where(fn ($query) => $query->where('is_active', true)->has('roles'))
+                ->orWhereIn('id', $actionItems->pluck('assigned_to')->filter())
+                ->get(['id', 'name', 'email'])
+                ->each(fn ($person) => $person->assignee_label = $this->assigneeLabel($person))
+                ->sortBy('assignee_label', SORT_NATURAL | SORT_FLAG_CASE);
+            $staffIds = User::staff()->pluck('id');
+            $assignees = [
+                'Embassy Staff' => $people->whereIn('id', $staffIds),
+                'Individuals and Companies' => $people->whereNotIn('id', $staffIds),
+            ];
             
             // Prepare action items data for JavaScript
             $actionItemsData = $actionItems->mapWithKeys(function($item) {
@@ -278,11 +282,19 @@ class EventManagementController extends Controller
             });
             
             // Always return view for action items page
-            return view('super-admin.events.action-items', compact('event', 'actionItems', 'users', 'actionItemsData'));
+            return view('super-admin.events.action-items', compact('event', 'actionItems', 'assignees', 'actionItemsData'));
         } catch (\Exception $e) {
             Log::error('Failed to get action items: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Failed to load action items.');
         }
+    }
+
+    /** Companies are looked up by their own name; the account carries the name of the CEO. */
+    private function assigneeLabel(User $person): string
+    {
+        $company = $person->organization?->name;
+
+        return !$company || $company === $person->name ? $person->display_name : "{$company} ({$person->display_name})";
     }
 
     /**

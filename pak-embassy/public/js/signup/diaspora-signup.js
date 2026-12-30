@@ -212,7 +212,11 @@ document.addEventListener("DOMContentLoaded", function () {
         step1Required.forEach((name) => {
             const el = step1Form.querySelector(`[name="${name}"]`);
             if (!el) return;
-            el.addEventListener("input", updateStep1NextButtonState);
+            el.addEventListener("input", () => {
+                // A corrected mistake frees the button at once, not only after leaving the field
+                if (el.classList.contains("is-invalid")) validateField(name, "form-step1");
+                updateStep1NextButtonState();
+            });
             el.addEventListener("change", updateStep1NextButtonState);
             el.addEventListener("blur", () => {
                 // don't force-show errors early; just re-evaluate after blur validation runs

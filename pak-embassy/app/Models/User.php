@@ -83,7 +83,19 @@ class User extends Authenticatable
         return [
             'passcode' => 'hashed',
             'password' => 'hashed',
+            'disclaimer_accepted_at' => 'datetime',
         ];
+    }
+
+    /** Individuals and companies accept the disclaimer once; staff never do. */
+    public function mustAcceptDisclaimer(): bool
+    {
+        return $this->disclaimer_accepted_at === null && $this->hasRole([IRole::CUSTOMER, IRole::ORGANIZATION_ADMIN]);
+    }
+
+    public function acceptDisclaimer(): void
+    {
+        $this->forceFill(['disclaimer_accepted_at' => now()])->save();
     }
 
     public function individualProfile()

@@ -151,7 +151,7 @@ Route::controller(RegistrationController::class)->prefix('')->group(function () 
     });
 });
 
-Route::middleware(['org_customer_role:customer'])->group(function () {
+Route::middleware(['org_customer_role:customer', 'disclaimer.accepted'])->group(function () {
 
     Route::get('user/dashboard', [DiasporaDashboardController::class, 'index'])->name('user.dashboard');
     Route::get('/user/knowledge-area', action: [ViewController::class, 'knknowledgeArea']);
@@ -162,7 +162,7 @@ Route::middleware(['org_customer_role:customer'])->group(function () {
 
     //profile
     Route::get('/user/profile', action: [ViewController::class, 'profile'])->name('user.profile');
-    Route::post('/user/logout', [OrganizationAuthController::class, 'logout']);
+    Route::post('/user/logout', [OrganizationAuthController::class, 'logout'])->withoutMiddleware('disclaimer.accepted');
     Route::post('/user/change-passcode', [OrganizationAuthController::class, 'changePasscode'])->name('user.change-passcode');
 
     // Profile management routes
@@ -209,7 +209,7 @@ Route::middleware(['org_customer_role:customer'])->group(function () {
     Route::get('/user/public-event', action: [DiasporaDashboardController::class, 'eventsListing'])->name('events.list');
 });
 
-Route::middleware(['org_customer_role:organization_admin'])->group(function () {
+Route::middleware(['org_customer_role:organization_admin', 'disclaimer.accepted'])->group(function () {
     Route::get('company/dashboard', [OrganizationDashboardController::class, 'index'])->name('company.dashboard');
     Route::get('/company/knowledge-area', action: [ViewController::class, 'companyknknowledgeArea']);
     Route::get('/company/discover-job', [OrganizationDashboardController::class, 'companydiscoverJob'])->name('company.jobs.list');
@@ -221,7 +221,7 @@ Route::middleware(['org_customer_role:organization_admin'])->group(function () {
     Route::get('/company/co-work-space',[OrganizationDashboardController::class, 'companyworkSpace'])->name('company.co-work-space.list');
     Route::get('/company/co-work-space-detail/{space}',[OrganizationDashboardController::class, 'companyworkSpaceDetail']);
     Route::get('/company/profile', action: [ViewController::class, 'companyprofile'])->name('company.profile');
-    Route::post('/company/logout', [OrganizationAuthController::class, 'logout']);
+    Route::post('/company/logout', [OrganizationAuthController::class, 'logout'])->withoutMiddleware('disclaimer.accepted');
     Route::post('/company/products', [OrganizationAuthController::class, 'updateProducts'])->name('company.products.update');
     Route::post('/company/identity', [OrganizationAuthController::class, 'updateIdentity'])->name('company.identity.update');
     Route::post('/company/information', [OrganizationAuthController::class, 'updateInformation'])->name('company.information.update');
@@ -240,9 +240,15 @@ Route::middleware(['org_customer_role:organization_admin'])->group(function () {
 });
 
 // Shared by individual and organization users; previously reachable without login.
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'disclaimer.accepted'])->group(function () {
     Route::post('/user/event/enroll', [EventController::class, 'enrollEvent'])->name('user.enroll');
     Route::post('/user/co-work-space/booking', [BookingRequestController::class, 'bookingRequest'])->name('user.co-work-space.booking');
+});
+
+// Accounts added by staff accept the disclaimer here, once
+Route::middleware('auth')->controller(\App\Http\Controllers\DisclaimerController::class)->group(function () {
+    Route::get('disclaimer', 'show')->name('disclaimer.show');
+    Route::post('disclaimer', 'accept')->name('disclaimer.accept');
 });
 
 Route::get('embassy/login', [SuperAdminDashboardController::class, 'loginForm'])->name('dashboard.loginForm');

@@ -29,6 +29,7 @@ class CompanyDisclaimerTest extends TestCase
 
         $owner = User::create(['name' => 'CR15', 'email' => 'cr15@example.test', 'step' => 1, 'is_active' => 0]);
         $owner->assignRole('organization_admin');
+        $owner->forceFill(['disclaimer_accepted_at' => null])->save();
         $this->company = Organization::create(['user_id' => $owner->id, 'name' => 'CR15 Company', 'ceo_email' => $owner->email, 'step' => 4, 'is_verified' => 0]);
     }
 
@@ -50,6 +51,7 @@ class CompanyDisclaimerTest extends TestCase
         $company = $this->company->fresh();
         $this->assertNull($company->user->passcode);
         $this->assertEquals([4, 0, 0], [$company->step, $company->is_verified, $company->user->is_active]);
+        $this->assertNull($company->user->disclaimer_accepted_at);
     }
 
     public function test_registration_completes_once_accepted(): void
@@ -61,6 +63,7 @@ class CompanyDisclaimerTest extends TestCase
         $this->assertAuthenticatedAs($company->user);
         $this->assertTrue(Hash::check('482913', $company->user->passcode));
         $this->assertEquals([6, 1, 1], [$company->step, $company->is_verified, $company->user->is_active]);
+        $this->assertFalse($company->user->mustAcceptDisclaimer());
     }
 
     public function test_an_older_passcode_does_not_skip_the_disclaimer(): void

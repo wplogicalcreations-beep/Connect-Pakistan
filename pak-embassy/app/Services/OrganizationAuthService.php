@@ -410,6 +410,7 @@ class OrganizationAuthService
 
         $organization->update(['step' => 6, 'is_verified' => 1]);
         $user->update(['is_active' => 1,'step' => 6,]);
+        $user->acceptDisclaimer();
         InvitationService::complete($user);
         Auth::login($user, true);
     }

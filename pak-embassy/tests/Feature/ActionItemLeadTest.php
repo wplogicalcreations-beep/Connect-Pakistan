@@ -110,6 +110,30 @@ class ActionItemLeadTest extends TestCase
         $this->assertSame('Call', $item->action);
     }
 
+    public function test_staff_individuals_and_companies_can_be_assigned(): void
+    {
+        $people = [];
+        foreach (['super_admin' => 1, 'customer' => 1, 'organization_admin' => 1, 'inactive staff' => 0] as $role => $active) {
+            $people[$role] = User::create(['name' => "Pick $role", 'email' => uniqid() . '@example.test', 'is_active' => $active]);
+            $people[$role]->assignRole($active ? $role : 'super_admin');
+        }
+        \App\Models\Organization::create(['user_id' => $people['organization_admin']->id, 'name' => 'Pick & Co', 'ceo_email' => 'x@example.test', 'step' => 6]);
+        $html = $this->get($this->url())->assertOk()->getContent();
+
+        $this->assertSame(2, preg_match_all('#<optgroup label="Embassy Staff">(.*?)</optgroup>\s*<optgroup label="Individuals and Companies">(.*?)</optgroup>#s', $html, $groups));
+        foreach ([0, 1] as $form) { // add and edit
+            $this->assertStringContainsString('>Pick super_admin<', $groups[1][$form]);
+            $this->assertStringNotContainsString('>Pick super_admin<', $groups[2][$form]);
+            $this->assertStringContainsString('>Pick customer<', $groups[2][$form]);
+            $this->assertStringContainsString('>Pick &amp; Co (Pick organization_admin)<', $groups[2][$form]);
+        }
+        $this->assertStringNotContainsString('Pick inactive staff', $html);
+
+        $this->send('post', $this->url(), ['action' => 'Staff follow-up', 'assigned_to' => $people['super_admin']->id])->assertOk();
+        $this->assertDatabaseHas('action_items', ['action' => 'Staff follow-up', 'assigned_to' => $people['super_admin']->id]);
+        $this->get($this->url())->assertSee('<td>Pick super_admin</td>', false);
+    }
+
     public function test_listing_shows_and_filters_leads(): void
     {
         $this->item('Lead item', true, 'Big <b>buyer</b>');

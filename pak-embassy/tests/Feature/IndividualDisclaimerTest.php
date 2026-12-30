@@ -24,6 +24,7 @@ class IndividualDisclaimerTest extends TestCase
         Route::post('_test/finalize', [RegistrationController::class, 'finalizeRegistration'])->middleware('web');
         $this->person = User::create(['name' => 'CR6', 'email' => 'cr6@example.test', 'phone' => '966500000006', 'step' => 3, 'is_active' => 0]);
         $this->person->assignRole('customer');
+        $this->person->forceFill(['disclaimer_accepted_at' => null])->save();
     }
 
     public static function notAccepted(): array
@@ -41,6 +42,7 @@ class IndividualDisclaimerTest extends TestCase
         $this->assertGuest();
         $this->assertNull($this->person->fresh()->passcode);
         $this->assertEquals(3, $this->person->fresh()->step);
+        $this->assertNull($this->person->fresh()->disclaimer_accepted_at);
     }
 
     public function test_registration_completes_once_accepted(): void
@@ -51,6 +53,7 @@ class IndividualDisclaimerTest extends TestCase
         $this->assertAuthenticatedAs($person);
         $this->assertTrue(Hash::check('482913', $person->passcode));
         $this->assertEquals(5, $person->step);
+        $this->assertFalse($person->mustAcceptDisclaimer());
     }
 
     public function test_existing_terms_checkbox_is_still_required(): void

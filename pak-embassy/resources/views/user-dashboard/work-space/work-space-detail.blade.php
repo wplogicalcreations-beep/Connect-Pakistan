@@ -84,5 +84,5 @@
 @endsection
 @section('js-file')
 <script src="{{ asset('js/validations/booking-form-validation.js') }}?v=2"></script>
-<script src="{{ asset('js/space-booking.js') }}?v=3"></script>
+<script src="{{ asset('js/space-booking.js') }}?v=4"></script>
 @endsection

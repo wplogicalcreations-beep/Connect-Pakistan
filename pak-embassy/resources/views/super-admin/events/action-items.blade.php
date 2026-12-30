@@ -113,10 +113,7 @@
                                 <div class="form-floating">
                                     <select class="form-select" id="edit-assigned_to" 
                                             name="assigned_to" aria-label="Assigned To">
-                                        <option value="">Select User</option>
-                                        @foreach($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->display_name }}</option>
-                                        @endforeach
+                                        <x-assignee-options :groups="$assignees" />
                                     </select>
                                     <label for="edit-assigned_to">Assigned To</label>
                                 </div>
@@ -189,10 +186,7 @@
                                 <div class="form-floating">
                                     <select class="form-select" id="assigned_to" 
                                             name="assigned_to" aria-label="Assigned To">
-                                        <option value="">Select User</option>
-                                        @foreach($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->display_name }}</option>
-                                        @endforeach
+                                        <x-assignee-options :groups="$assignees" />
                                     </select>
                                     <label for="assigned_to">Assigned To</label>
                                 </div>

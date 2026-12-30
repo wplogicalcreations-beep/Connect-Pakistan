@@ -118,6 +118,7 @@ class RegistrationService
         $user->is_active = true;
         $user->step = 5;
         $user->save();
+        $user->acceptDisclaimer();
         InvitationService::complete($user);
 
         // Log the user in
