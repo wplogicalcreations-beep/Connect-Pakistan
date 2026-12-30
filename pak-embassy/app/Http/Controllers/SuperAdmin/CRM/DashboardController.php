@@ -139,7 +139,7 @@ class DashboardController extends Controller
     
     protected function getUsersCount(array $roles, bool $active = true): int
     {
-        $query = User::whereHas('roles', fn($q) => $q->whereIn('name', $roles));
+        $query = User::whereHas('roles', fn($q) => $q->whereIn('name', $roles))->withoutPendingInvitation();
         return $active ? $query->active()->count() : $query->where('is_active', 0)->count();
     }
 
@@ -287,6 +287,7 @@ class DashboardController extends Controller
         for ($month = 1; $month <= 12; $month++) {
             $orgsInMonth = Organization::whereYear('created_at', $year)
                 ->whereMonth('created_at', $month)
+                ->whereNot(fn ($q) => $q->pendingInvitation())
                 ->count();
 
             $customersInMonth = User::whereHas('roles', fn($q) => $q->where('name', 'customer'))

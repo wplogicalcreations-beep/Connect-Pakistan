@@ -166,12 +166,27 @@ class CompanyMandatoryFieldsTest extends TestCase
         $this->assertSame(self::EMAIL, $company->user->fresh()->email);
     }
 
-    public function test_email_of_a_deleted_company_gives_a_clear_message(): void
+    public function test_adding_a_company_cannot_take_over_an_individual(): void
+    {
+        $person = User::create(['name' => 'Person', 'email' => self::EMAIL, 'phone' => '1', 'is_active' => 1]);
+        $person->assignRole('customer');
+        $this->actingAs(User::whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->firstOrFail());
+
+        $this->postJson(route('organizations.store'), $this->minimum())
+            ->assertUnprocessable()->assertJsonPath('errors.ceo_email.0', 'This email is already used by an individual. Please use another email.');
+        $this->assertEquals(['Person', 1], [$person->fresh()->name, $person->fresh()->is_active]);
+        $this->assertDatabaseMissing('organizations', ['ceo_email' => self::EMAIL]);
+    }
+
+    public function test_email_of_a_deleted_company_can_be_used_again(): void
     {
         $company = $this->registerByStaff();
         $this->deleteJson(route('organizations.destroy', $company->id))->assertOk();
-        $this->postJson(route('organizations.store'), $this->minimum())
-            ->assertUnprocessable()->assertJsonPath('errors.ceo_email.0', 'This email belongs to a deleted account. Please use another email.');
+        $this->postJson(route('organizations.store'), $this->minimum())->assertOk();
+
+        $again = $this->company(self::EMAIL);
+        $this->assertNotSame([$company->id, $company->user_id], [$again->id, $again->user_id]);
+        $this->assertSoftDeleted($company);
     }
 
     // ---- The company itself, later ----

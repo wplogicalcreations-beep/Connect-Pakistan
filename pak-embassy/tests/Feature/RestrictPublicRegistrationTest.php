@@ -152,9 +152,8 @@ class RestrictPublicRegistrationTest extends TestCase
         $this->assertDatabaseHas('organizations', ['name' => 'CR1 Company']);
 
         // phpunit.xml uses the in-memory "array" mailer, so nothing is really sent.
-        foreach (['skilled_individuals/invite', 'organizations/invite'] as $uri) {
-            $this->postJson($uri, ['email' => 'cr1-invite@example.test'])->assertOk();
-        }
+        $this->postJson('skilled_individuals/invite', ['email' => 'cr1-invite@example.test'])->assertOk();
+        $this->postJson('organizations/invite', ['name' => 'CR1 Invited', 'ceo_email' => 'cr1-invite@example.test'])->assertOk();
     }
 
     private function user(string $email, string $role): User

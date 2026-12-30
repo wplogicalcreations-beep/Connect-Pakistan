@@ -49,6 +49,8 @@
                         <td id="org-status-{{ $org->id }}" class="org-status">
                             @if($org->is_verified)
                                 <span class="badge bg-success p-2">Approved</span>
+                            @elseif($org->isPendingInvitation())
+                                <span class="badge bg-warning text-dark p-2">Invited</span>
                             @else
                                 <span class="badge bg-info p-2">Pending</span>
                             @endif
@@ -64,6 +66,7 @@
                                 @can('view_organization_users')
                                 <li><a class="dropdown-item" href="{{ route('organizations.show', $org->id) }}" ><i class="fa-regular fa-eye me-2"></i>View </a></li>
                                 @endcan
+                                @unless($org->isPendingInvitation())
                                 @can('edit_organization_users')
                                 <li><a class="dropdown-item" href="{{ route('organizations.edit', $org->id) }}"><img src="images/edit.svg"
                                                             class="me-2" alt="Edit-icon">Edit </a></li>
@@ -82,6 +85,7 @@
                                     </a>
                                 </li>
                                 @endcan
+                                @endunless
                                     @can('delete_organization_users')
                                     <li>
                                         <a class="dropdown-item" data-id="{{ $org->id }}" data-bs-toggle="modal"

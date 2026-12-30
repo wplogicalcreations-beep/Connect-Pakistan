@@ -35,8 +35,22 @@ class Organization extends Model
         'staff_certification',
         'ip',
         'step',
+        'invited_at',
         'is_verified'
     ];
+
+    protected $casts = ['invited_at' => 'datetime'];
+
+    /** Invited by the Embassy (CR-003), registration not completed yet. */
+    public function scopePendingInvitation($query)
+    {
+        return $query->whereNotNull('invited_at')->where('step', '<', 6);
+    }
+
+    public function isPendingInvitation(): bool
+    {
+        return $this->invited_at !== null && (int) $this->step < 6;
+    }
 
     public function products()
     {

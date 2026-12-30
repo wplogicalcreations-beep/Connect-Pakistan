@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Organization;
 
+use App\Models\Organization;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -13,6 +14,15 @@ class StoreCompanyIdentityRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /** An invited company completes the record the Embassy created, so what the Embassy entered stays (CR-003). */
+    protected function prepareForValidation(): void
+    {
+        $company = Organization::pendingInvitation()->find($this->input('organization_id'));
+        if ($company) {
+            $this->merge($company->only(['organization_type', 'name', 'ceo_email']));
+        }
     }
 
     /**

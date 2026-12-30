@@ -175,6 +175,12 @@ class User extends Authenticatable
         return self::query()->role($roles)->get();
     }
 
+    /** Companies that were invited but have not registered yet are not users or leads. */
+    public function scopeWithoutPendingInvitation($query)
+    {
+        return $query->whereDoesntHave('organization', fn ($company) => $company->pendingInvitation());
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

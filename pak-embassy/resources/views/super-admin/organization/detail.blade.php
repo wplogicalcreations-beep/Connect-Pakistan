@@ -49,7 +49,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Status</p>
-                            <span class="badge bg-success text-white fw-normal rounded-pill">{{ $organization->is_verified == 1 ? "Active" : 'Pending' }}</span>
+                            <span class="badge bg-success text-white fw-normal rounded-pill">{{ $organization->is_verified == 1 ? "Active" : ($organization->isPendingInvitation() ? 'Invited' : 'Pending') }}</span>
                         </div>
                     </div>
                 </div>

@@ -20,7 +20,7 @@ class OrganizationService
         $sortBy = $request->sort_by ?? 'id';
         $sortOrder = strtolower((string) $request->sort_order) === 'asc' ? 'asc' : 'desc';
 
-        $organizations = Organization::where('step', 6)
+        $organizations = Organization::where(fn ($query) => $query->where('step', 6)->orWhere(fn ($invited) => $invited->pendingInvitation()))
         ->with(['images', 'products'])
         ->applyFilter($request)
         ->orderBy($sortBy, $sortOrder)

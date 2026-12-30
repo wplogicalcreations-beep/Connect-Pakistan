@@ -11,10 +11,30 @@ use App\Models\LovType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class OrganizationAuthService
 {
+    /** CR-003: the Embassy's company record, which the invited representative completes later. */
+    public function createInvitedCompany(array $data): Organization
+    {
+        return DB::transaction(function () use ($data) {
+            $login = $this->createOrUpdateOrganizationAdmin($data);
+
+            return $login->organization()->create([
+                'organization_type' => $data['organization_type'],
+                'name' => $data['name'],
+                'ceo_email' => $data['ceo_email'],
+                'has_ksa_registered_company' => null,
+                'has_company_certificate' => null,
+                'step' => 0,
+                'is_verified' => 0,
+                'invited_at' => now(),
+            ]);
+        });
+    }
+
     public function handleCompanyIdentityStep(array $data, $organization_id)
     {
         return DB::transaction(function () use ($data, $organization_id) {
@@ -94,6 +114,7 @@ class OrganizationAuthService
             return;
         }
 
+        $this->releaseDeletedCompanyEmail($email);
         if (User::withTrashed()->where('email', $email)->whereKeyNot($login->id)->exists()) {
             throw ValidationException::withMessages(['ceo_email' => 'This email is already used by another account.']);
         }
@@ -114,9 +135,24 @@ class OrganizationAuthService
         }
     }
 
+    /**
+     * Let the email of a deleted company be used again. The deleted login is only renamed,
+     * so the new company starts fresh with none of the old passcode or data.
+     */
+    private function releaseDeletedCompanyEmail(string $email): void
+    {
+        $old = User::onlyTrashed()->staff(false)->where('email', $email)
+            ->whereHas('roles', fn ($roles) => $roles->where('name', 'organization_admin'))
+            ->first();
+
+        $old?->update(['email' => Str::limit("deleted-{$old->id}-{$email}", 255, '')]);
+    }
+
     protected function createOrUpdateOrganizationAdmin(array $data)
     {
-        // Deleted accounts keep their email, so it cannot be used for a new one
+        $this->releaseDeletedCompanyEmail($data['ceo_email']);
+
+        // Other deleted accounts keep their email, so it cannot be used for a new one
         if (User::onlyTrashed()->where('email', $data['ceo_email'])->exists()) {
             throw ValidationException::withMessages(['ceo_email' => 'This email belongs to a deleted account. Please use another email.']);
         }
@@ -126,6 +162,12 @@ class OrganizationAuthService
             throw ValidationException::withMessages([
                 'ceo_email' => 'This email belongs to an Embassy staff account. Please use another email.',
             ]);
+        }
+
+        // Nor may it take over the account of an individual
+        $hasRole = fn (string $role) => fn ($roles) => $roles->where('name', $role);
+        if (User::where('email', $data['ceo_email'])->whereHas('roles', $hasRole('customer'))->whereDoesntHave('roles', $hasRole('organization_admin'))->exists()) {
+            throw ValidationException::withMessages(['ceo_email' => 'This email is already used by an individual. Please use another email.']);
         }
 
         $user = User::updateOrCreate(
@@ -338,6 +380,11 @@ class OrganizationAuthService
         $organization = Organization::with(['products', 'user.images'])->findOrFail($organizationId);
         if ($organization->step >= 6) {
             throw ValidationException::withMessages(['passcode' => 'This company is already registered. Please log in.']);
+        }
+
+        // An invited company may not reach the end without the one mandatory field (CR-003)
+        if ($organization->isPendingInvitation() && $organization->organization_type !== 'KSA' && blank($organization->secp_registration_number)) {
+            throw ValidationException::withMessages(['secp_registration_number' => 'Please enter your SECP registration number first.']);
         }
 
         $user = $organization->user;

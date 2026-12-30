@@ -11,13 +11,17 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Services\UserManagement\OrganizationService;
 use App\Services\OrganizationAuthService;
+use App\Http\Requests\Organization\InviteOrganizationRequest;
 use App\Http\Requests\Organization\UpdateOrganizationRequest;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class OrganizationController extends Controller
 {
+    private const STILL_INVITED = 'This company has been invited but has not completed its registration yet.';
+
     protected $organizationService;
     protected $organizationAuthService;
 
@@ -25,6 +29,14 @@ class OrganizationController extends Controller
     {
         $this->organizationService = $organizationService;
         $this->organizationAuthService = $organizationAuthService;
+    }
+
+    /** Until the company registers, staff cannot fill in, approve or decline it. */
+    private function refuseWhileInvited(Organization $organization): void
+    {
+        if ($organization->isPendingInvitation()) {
+            throw ValidationException::withMessages(['organization' => self::STILL_INVITED]);
+        }
     }
 
     private function renderOrganizationRows($organizations, $view = 'super-admin.organization.single-organization-row')
@@ -168,19 +180,22 @@ class OrganizationController extends Controller
         }
     }
 
-    public function invite(Request $request)
+    public function invite(InviteOrganizationRequest $request)
     {
         try {
-            $request->validate([
-                'email' => 'required|email|unique:users,email',
-            ]);
-
-            $this->organizationService->sendInvitation($request->email);
+            // If the email cannot be sent, the company is not created either and can be invited again
+            DB::transaction(function () use ($request) {
+                $company = $this->organizationAuthService->createInvitedCompany($request->validated());
+                $this->organizationService->sendInvitation($company->ceo_email);
+            });
 
             return response()->json([
                 'message' => 'Invitation sent successfully'
             ]);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
+            Log::error('Organization invite error: ' . $e->getMessage());
             return response()->json([
                 'message' => 'Failed to send invitation. Please try again.'
             ], 500);
@@ -243,6 +258,9 @@ class OrganizationController extends Controller
             if (!$organization) {
                 return redirect()->route('organizations.index')->with('error', 'Organization not found');
             }
+            if ($organization->isPendingInvitation()) {
+                return redirect()->route('organizations.index')->with('error', self::STILL_INVITED);
+            }
             
             $industryAreas = Lov::lovsByType(LovType::INDUSTRY_TYPE_KSA);
             $serviceDomains = Lov::lovsByType(LovType::SERVICE_DOMAIN);
@@ -277,6 +295,7 @@ class OrganizationController extends Controller
         DB::beginTransaction();
         try {
             $organization = Organization::findOrFail($id);
+            $this->refuseWhileInvited($organization);
             $step = $organization->step;
             $login = User::where('email', $organization->ceo_email)->first();
 
@@ -383,6 +402,7 @@ class OrganizationController extends Controller
                 'action' => 'required|string|in:approve,decline'
             ]);
 
+            $this->refuseWhileInvited(Organization::findOrFail($validated['org_id']));
             $this->organizationService->updateStatus($validated);
             DB::commit();
             
