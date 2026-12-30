@@ -49,7 +49,7 @@ class OrganizationAuthService
                     'representative_name',
                     'representative_contact',
                     'representative_email'
-                ])->toArray() + ['step' => '1']
+                ])->toArray() + ['step' => $this->furthestStep($organization, 1)]
             );
 
             if (isset($data['company_logo'])) {
@@ -58,6 +58,12 @@ class OrganizationAuthService
 
             return $organization;
         });
+    }
+
+    /** Going back to correct an earlier step must not undo the progress already made. */
+    private function furthestStep(?Organization $organization, int $step): int
+    {
+        return max((int) $organization?->step, $step);
     }
 
     protected function storeCompanyLogo(User $user, $logo)
@@ -142,7 +148,7 @@ class OrganizationAuthService
     {
         $organization = Organization::findOrFail($organizationId);
         $this->saveCompanyInfo($organization, $data);
-        $organization->update(['step' => '2']);
+        $organization->update(['step' => $this->furthestStep($organization, 2)]);
         $organization->industry_area = User::where('email', $organization->ceo_email)->firstOrFail()->company_industry()->get();
 
         return $organization;
@@ -179,7 +185,7 @@ class OrganizationAuthService
     {
         $organization = $this->saveProducts(Organization::findOrFail($organizationId), $data);
 
-        Organization::where('id', $organizationId)->update(['step' => '3']);
+        $organization->update(['step' => $this->furthestStep($organization, 3)]);
 
         return $organization;
     }
@@ -217,7 +223,7 @@ class OrganizationAuthService
     public function handleServiceInfoStep(array $data, int $organizationId)
     {
         $organization = Organization::findOrFail($organizationId);
-        $organization->update(['step' => 4]);
+        $organization->update(['step' => $this->furthestStep($organization, 4)]);
 
         return $this->saveServiceInfo($organization, $data);
     }
@@ -330,6 +336,10 @@ class OrganizationAuthService
     public function handlePasscodeStep(int $organizationId, string $passcode)
     {
         $organization = Organization::with(['products', 'user.images'])->findOrFail($organizationId);
+        if ($organization->step >= 6) {
+            throw ValidationException::withMessages(['passcode' => 'This company is already registered. Please log in.']);
+        }
+
         $user = $organization->user;
         $user->update([
             'passcode' => Hash::make($passcode),
@@ -358,8 +368,14 @@ class OrganizationAuthService
     public function handleAccountVerification($request)
     {
         $organization = Organization::findOrFail($request->organization_id);
-        $organization->update(['step' => 6, 'is_verified' => 1]);
         $user = User::where('email', $organization->ceo_email)->firstOrFail();
+
+        // Step 5 is only reached by accepting the disclaimer (CR-015); 6 is already registered
+        if ((int) $organization->step !== 5) {
+            throw ValidationException::withMessages(['disclaimer' => 'Please set your passcode and accept the disclaimer first.']);
+        }
+
+        $organization->update(['step' => 6, 'is_verified' => 1]);
         $user->update(['is_active' => 1,'step' => 6,]);
         Auth::login($user, true);
     }

@@ -34,6 +34,7 @@ class OptionalProductInformationTest extends TestCase
 
     public function test_sign_up_product_step_can_be_skipped(): void
     {
+        $this->company->update(['step' => 2]);
         foreach ([[], ['name' => [''], 'capabilities' => ['']], ['name' => ['  ', ''], 'capabilities' => ['', ' ']]] as $input) {
             $this->postJson('_test/products', $input + ['organization_id' => $this->company->id])->assertOk();
             $this->assertSame([], $this->products());
@@ -63,6 +64,7 @@ class OptionalProductInformationTest extends TestCase
 
     public function test_sign_up_service_step_can_be_skipped_and_cleared(): void
     {
+        $this->company->update(['step' => 2]);
         $domain = $this->lov('service-domain');
         $skill = Skill::where('type', 'business')->where('is_active', true)->firstOrFail();
 

@@ -61,7 +61,7 @@ class CompanyMandatoryFieldsTest extends TestCase
     {
         $id = $this->postJson('_test/Identity', $this->minimum())->assertOk()->json('organization.id');
         $this->postJson('_test/Info', ['organization_id' => $id])->assertOk()->assertJsonPath('industryArea', []);
-        $this->postJson('_test/Passcode', ['organization_id' => $id, 'passcode' => '482913', 'passcode_confirmation' => '482913'])
+        $this->postJson('_test/Passcode', ['organization_id' => $id, 'passcode' => '482913', 'passcode_confirmation' => '482913', 'disclaimer' => '1'])
             ->assertOk()->assertJsonPath('industryArea', []);
 
         $company = $this->company();

@@ -157,6 +157,9 @@ class OrganizationAuthController extends Controller
                 'serviceDomains' => $data['serviceDomains'],
                 'skills' => $data['skills'],
             ], 200);
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);
@@ -172,6 +175,9 @@ class OrganizationAuthController extends Controller
 
             DB::commit();
             return response()->json(['message' => 'Account verified successfully.'], 200);
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);

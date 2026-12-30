@@ -725,6 +725,11 @@ function validatePasscode() {
         isValid = false;
     }
 
+    if (!document.getElementById('disclaimer').checked) {
+        showErrorById('disclaimer_error', 'Please accept the disclaimer to complete the registration.');
+        isValid = false;
+    }
+
     return isValid;
 }
 
@@ -737,7 +742,7 @@ function showErrorById(errorId, message) {
 }
 
 function clearPasscodeErrors() {
-    const errorIds = ['passcode_error', 'passcode_confirmation_error', 'termsCheck_error'];
+    const errorIds = ['passcode_error', 'passcode_confirmation_error', 'termsCheck_error', 'disclaimer_error'];
     errorIds.forEach(id => {
         const errorElement = document.getElementById(id);
         if (errorElement) {
@@ -826,7 +831,8 @@ function showVerifiedModal() {
             });
         },
         error: function(xhr) {
-            showToast(xhr.responseJSON?.error || 'Something went wrong', 'error');
+            confirmBtn.disabled = false;
+            showToast(xhr.responseJSON?.error || xhr.responseJSON?.message || 'Something went wrong', 'error');
         }
     });
 }
@@ -1366,6 +1372,7 @@ function submitPasscode() {
                 resolve(true);
             },
             error: function (xhr) {
+                Object.entries(xhr.responseJSON?.errors || {}).forEach(([field, messages]) => showErrorById(`${field}_error`, messages[0]));
                 resolve(false);
             }
         });
