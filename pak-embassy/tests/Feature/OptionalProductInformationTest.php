@@ -141,7 +141,7 @@ class OptionalProductInformationTest extends TestCase
     {
         $this->actingAsStaff();
         $this->postJson(route('organizations.store'), ['organization_type' => 'PAK'])->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'ceo_email', 'company_type', 'no_of_staff', 'industry_area'])
+            ->assertJsonValidationErrors(['name', 'ceo_email', 'secp_registration_number'])
             ->assertJsonMissingValidationErrors(['product_name', 'product_capabilities', 'service_domains', 'skills', 'ip', 'staff_certification']);
     }
 

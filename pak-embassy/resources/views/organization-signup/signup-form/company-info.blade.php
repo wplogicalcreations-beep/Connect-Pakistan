@@ -18,32 +18,33 @@
 
                 <!-- Form -->
                 <form id="companyInfoForm" enctype="multipart/form-data">
+                    <p class="text-muted mb-4">This step is optional. You can leave it empty and complete it later.</p>
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="company_type" class="form-label">Company Type <span class="text-danger">*</span></label>
-                            <select class="form-select text-dark" id="company_type" name="company_type" required>
-                                <option value="" disabled selected hidden>Select an option</option>
+                            <label for="company_type" class="form-label">Company Type</label>
+                            <select class="form-select text-dark" id="company_type" name="company_type">
+                                <option value="">Select an option</option>
                                 <option value="product">Product</option>
                                 <option value="services">Services</option>
                                 <option value="both">Both</option>
                             </select>
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="years_of_experience" class="form-label">No. of Years of Experience <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="years_of_experience" name="years_of_experience" placeholder="Enter No. of Years of Experience" min="0" required>
+                            <label for="years_of_experience" class="form-label">No. of Years of Experience</label>
+                            <input type="number" class="form-control" id="years_of_experience" name="years_of_experience" placeholder="Enter No. of Years of Experience" min="0">
                         </div>
 
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="no_of_staff" class="form-label">No. of Staff <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="no_of_staff" name="no_of_staff" placeholder="Enter No. of Staff" required>
+                            <label for="no_of_staff" class="form-label">No. of Staff</label>
+                            <input type="text" class="form-control" id="no_of_staff" name="no_of_staff" placeholder="Enter No. of Staff">
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="has_company_certificate" class="form-label">Company Certificate (if any) <span class="text-danger">*</span></label>
-                            <select class="form-select text-dark" id="has_company_certificate" name="has_company_certificate" required>
-                                <option value="" disabled selected hidden>Select an option</option>
+                            <label for="has_company_certificate" class="form-label">Company Certificate (if any)</label>
+                            <select class="form-select text-dark" id="has_company_certificate" name="has_company_certificate">
+                                <option value="">Select an option</option>
                                 <option value="1">Yes</option>
                                 <option value="0">No</option>
                             </select>
@@ -52,9 +53,9 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="industry_area" class="form-label">Industry Area of Company in KSA <span class="text-danger">*</span></label>
-                            <select class="form-select text-dark" id="industry_area" name="industry_area" required>
-                                <option value="" disabled selected hidden>Select an option</option>
+                            <label for="industry_area" class="form-label">Industry Area of Company in KSA</label>
+                            <select class="form-select text-dark" id="industry_area" name="industry_area">
+                                <option value="">Select an option</option>
                                 @foreach($industryAreas as $industry)
                                     <option value="{{ $industry->id }}">{{ $industry->name }}</option>
                                 @endforeach

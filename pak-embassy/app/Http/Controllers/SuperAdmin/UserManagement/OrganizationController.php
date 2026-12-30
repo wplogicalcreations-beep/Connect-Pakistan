@@ -254,13 +254,15 @@ class OrganizationController extends Controller
             // Get organization's current service domains using work_domain() method
             $organizationServiceDomains = [];
             if ($organization->user) {
-                $organizationServiceDomains = $organization->user->work_domain()
+                $organizationServiceDomains = $organization->user->service_domains()
                     ->get()
                     ->pluck('id')
                     ->toArray();
             }
             
-            return view('super-admin.organization.edit', compact('organization', 'industryAreas', 'serviceDomains', 'skills', 'organizationSkills', 'organizationServiceDomains'));
+            $organizationIndustryId = $organization->user?->company_industry()->value('lovs.id');
+
+            return view('super-admin.organization.edit', compact('organization', 'organizationIndustryId', 'industryAreas', 'serviceDomains', 'skills', 'organizationSkills', 'organizationServiceDomains'));
         } catch (\Exception $e) {
             Log::error('Error loading organization for edit: ' . $e->getMessage(), [
                 'organization_id' => $id,
@@ -278,9 +280,11 @@ class OrganizationController extends Controller
             $step = $organization->step;
             $login = User::where('email', $organization->ceo_email)->first();
 
+            $this->organizationAuthService->changeLoginEmail($organization, $request->input('ceo_email'));
+
             // Update company identity
             $companyIdentityData = $request->only([
-                'name', 'website_url', 'secp_registration_number', 'pseb_registration_number',
+                'organization_type', 'name', 'website_url', 'secp_registration_number', 'pseb_registration_number',
                 'pasha_registration_number', 'ceo_name', 'ceo_contact', 'ceo_email',
                 'has_ksa_registered_company', 'saudi_entity_name', 'representative_name',
                 'representative_contact', 'representative_email'

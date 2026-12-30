@@ -195,6 +195,10 @@ class ViewController extends Controller
     {
         $user = User::find(Auth::id());
         $organization = $user->organization ?? Organization::where('ceo_email',$user->email)->first();
-        return view('company-dashboard.profile',compact('user','organization'));
+        $industryAreas = Lov::lovsByType(LovType::INDUSTRY_TYPE_KSA);
+        $serviceDomains = Lov::lovsByType(LovType::SERVICE_DOMAIN);
+        $skills = Skill::where('is_active', true)->where('type', 'business')->get();
+
+        return view('company-dashboard.profile', compact('user', 'organization', 'industryAreas', 'serviceDomains', 'skills'));
     }
 }

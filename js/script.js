@@ -29,38 +29,16 @@ function initializeOrganizationTypeToggle() {
         else el.removeAttribute('required');
     }
 
-    function toggleOptionalUI(key, isOptional) {
-        const req = document.querySelectorAll(`.${key}-required`);
-        const opt = document.querySelectorAll(`.${key}-optional`);
-        req.forEach(n => n.classList.toggle('d-none', isOptional));
-        opt.forEach(n => n.classList.toggle('d-none', !isOptional));
-    }
-
     function applyOrgType(type) {
         orgTypeInput.value = type;
         const isKsa = type === 'KSA';
         const pakOnlyFields = ['secp_registration_number', 'pseb_registration_number', 'pasha_registration_number', 'has_ksa_registered_company'];
 
-        // PAK: website/CEO email/name/logo optional (validate only if filled)
-        // KSA: all mandatory
-        setFieldRequired('website_url', isKsa);
-        setFieldRequired('ceo_name', isKsa);
-        setFieldRequired('ceo_email', true); // Always required
-        setFieldRequired('formFile', isKsa); // company_logo
-        pakOnlyFields.forEach((fieldId) => setFieldRequired(fieldId, !isKsa));
+        // SECP is the only mandatory profile field, and only for Pakistani companies (CR-012)
+        setFieldRequired('secp_registration_number', !isKsa);
 
         document.querySelectorAll('.org-pak-only').forEach((el) => {
             el.classList.toggle('d-none', isKsa);
-        });
-
-        toggleOptionalUI('website', !isKsa);
-        toggleOptionalUI('ceo-name', !isKsa);
-        toggleOptionalUI('company-logo', !isKsa);
-
-        // Clear errors for fields that just became optional
-        ['website_url', 'ceo_name', 'company_logo', ...pakOnlyFields].forEach((name) => {
-            const err = document.getElementById(`${name}_error`);
-            if (err && !isKsa) err.textContent = '';
         });
 
         if (isKsa) {
@@ -370,9 +348,11 @@ function initializePasscodeInputs() {
 }
 
 // Form validation
+// Required fields, plus the optional company fields whose format is checked when filled in
+const CHECKED_FIELDS = 'input[required], select[required], #companyIdentityForm input[name]:not([type="hidden"])';
+
 function initializeFormValidation() {
-    // Add validation to all required fields
-    const requiredFields = document.querySelectorAll('input[required], select[required]');
+    const requiredFields = document.querySelectorAll(CHECKED_FIELDS);
 
     requiredFields.forEach(field => {
         field.addEventListener('blur', function() {
@@ -685,7 +665,7 @@ function hasMistypedNumber(container) {
 function validateCurrentStep() {
 
     const currentStepElement = document.getElementById(`step${currentStep}`);
-    const requiredFields = currentStepElement.querySelectorAll('input[required], select[required]');
+    const requiredFields = currentStepElement.querySelectorAll(CHECKED_FIELDS);
     let isValid = true;
 
     requiredFields.forEach(field => {
@@ -1413,6 +1393,12 @@ document.addEventListener("input", function(e) {
     }
 });
 
+// Unanswered yes/no questions stay blank
+function yesNo(value) {
+    if (value === null || value === undefined) return '';
+    return Number(value) ? 'YES' : 'NO';
+}
+
 function populatePreview(data) {
     const org = data.organization;
     const serviceDomains = data.serviceDomains;
@@ -1423,14 +1409,14 @@ function populatePreview(data) {
     document.querySelector('.secp-no').textContent = org.secp_registration_number || '';
     document.querySelector('.pasha-no').textContent = org.pasha_registration_number || '';
     document.querySelector('.ceo-contact').textContent = org.ceo_contact || '';
-    document.querySelector('.reg-comp-ksa').textContent = org.has_ksa_registered_company ? 'YES' : 'NO';
+    document.querySelector('.reg-comp-ksa').textContent = yesNo(org.has_ksa_registered_company);
     document.querySelector('.company-rep-name').textContent = org.representative_name || '';
     document.querySelector('.company-rep-email').textContent = org.representative_email || '';
     document.querySelector('.website-url').textContent = org.website_url || '';
     document.querySelector('.pseb-no').textContent = org.pseb_registration_number || '';
     document.querySelector('.ceo-name').textContent = org.ceo_name || '';
     document.querySelector('.ceo-email').textContent = org.ceo_email || '';
-    document.querySelector('.ksa-entity-name').textContent = org.representative_name || '';
+    document.querySelector('.ksa-entity-name').textContent = org.saudi_entity_name || '';
     document.querySelector('.company-rep-contact').textContent = org.representative_contact || '';
 
     // Company logo
@@ -1445,12 +1431,12 @@ function populatePreview(data) {
     // 2. Company Information
     document.querySelector('.company-type').textContent = org.company_type || '';
     document.querySelector('.staff-count').textContent = org.no_of_staff || '';
-    if (industryArea && industryArea.length > 0) {
+    if (industryArea) {
         document.querySelector('.industry-area').textContent = industryArea.map(d => d.name).join(', ');
     }
     document.querySelector('.project-count').textContent = org.no_of_projects ?? '';
-    document.querySelector('.experience-years').textContent = org.years_of_experience ? org.years_of_experience + ' Years' : '';
-    document.querySelector('.has-certificate').textContent = org.has_certificate ? 'YES' : 'NO';
+    document.querySelector('.experience-years').textContent = (org.years_of_experience ?? '') === '' ? '' : org.years_of_experience + ' Years';
+    document.querySelector('.has-certificate').textContent = yesNo(org.has_company_certificate);
     document.querySelector('.reference-clients').textContent = org.reference || '';
     document.querySelector('.reference-projects').textContent = org.reference_project || '';
 
@@ -1539,7 +1525,7 @@ function previewCompanyIdentityModal(data) {
     $('#ceo_name-modal').val(org.ceo_name || '');
     $('#ceo_contact-modal').val(org.ceo_contact || '');
     $('#ceo_email-modal').val(org.ceo_email || '');
-    $('#has_ksa_registered_company-modal').val(org.has_ksa_registered_company ? 1 : 0);
+    $('#has_ksa_registered_company-modal').val(org.has_ksa_registered_company == null ? '' : Number(org.has_ksa_registered_company));
     $('#saudi_entity_name-modal').val(org.saudi_entity_name || '');
     $('#representative_name-modal').val(org.representative_name || '');
     $('#representative_contact-modal').val(org.representative_contact || '');
@@ -1557,6 +1543,7 @@ function previewCompanyIdentityModal(data) {
 function submitCompanyIdentityModal() {
     let form = $("#companyIdentityForm-modal")[0];
     let formData = new FormData(form);
+    formData.append("organization_type", document.getElementById('organization_type').value);
     formData.append("organization_id", organizationId);
     let updateBtn = document.getElementById("updateButtonStep1");
     $("#step1ErrorsModal").html('');
@@ -1612,10 +1599,10 @@ function previewCompanyInformationModal(data) {
     const industryArea = data.industryArea;
 
     $('#company_type-modal').val(org.company_type || '');
-    $('#years_of_experience-modal').val(org.years_of_experience || '');
+    $('#years_of_experience-modal').val(org.years_of_experience ?? '');
     $('#no_of_staff-modal').val(org.no_of_staff || '');
-    $('#has_company_certificate-modal').val(org.has_certificate ? 1 : 0);
-    $('#industry_area-modal').val(industryArea[0].id);
+    $('#has_company_certificate-modal').val(org.has_company_certificate == null ? '' : Number(org.has_company_certificate));
+    $('#industry_area-modal').val(industryArea?.[0]?.id ?? '');
     $('#reference-modal').val(org.reference || '');
     $('#no_of_projects-modal').val(org.no_of_projects ?? '');
     $('#reference_project-modal').val(org.reference_project || '');

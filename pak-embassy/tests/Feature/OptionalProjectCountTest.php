@@ -60,7 +60,7 @@ class OptionalProjectCountTest extends TestCase
         foreach (['-1', 'abc', '1.5', '99999999999'] as $bad) {
             $this->postJson('_test/company-info', ['no_of_projects' => $bad, 'organization_id' => $this->company->id] + $this->companyInfo())
                 ->assertUnprocessable()->assertJsonValidationErrors('no_of_projects');
-            $this->actingAs($this->owner)->postJson(route('company.projects.update'), ['no_of_projects' => $bad, 'reference_project' => ''])
+            $this->actingAs($this->owner)->postJson(route('company.information.update'), ['no_of_projects' => $bad, 'reference_project' => ''])
                 ->assertUnprocessable()->assertJsonValidationErrors('no_of_projects');
         }
         $this->assertSame(7, $this->savedCount());
@@ -68,22 +68,22 @@ class OptionalProjectCountTest extends TestCase
 
     public function test_company_can_update_its_project_information_later(): void
     {
-        $this->actingAs($this->owner)->get(route('company.profile'))->assertOk()->assertSee('editProjectsModal');
+        $this->actingAs($this->owner)->get(route('company.profile'))->assertOk()->assertSee('editInformationModal');
 
-        $this->postJson(route('company.projects.update'), ['no_of_projects' => '15', 'reference_project' => 'NEOM', 'name' => 'Hacked', 'is_verified' => 0])->assertOk();
+        $this->postJson(route('company.information.update'), ['no_of_projects' => '15', 'reference_project' => 'NEOM', 'name' => 'Hacked', 'is_verified' => 0])->assertOk();
         $company = $this->company->fresh();
         $this->assertEquals([15, 'NEOM', 'CR14 Company', 1, 6], [$company->no_of_projects, $company->reference_project, $company->name, $company->is_verified, $company->step]);
 
-        $this->postJson(route('company.projects.update'), ['no_of_projects' => '', 'reference_project' => ''])->assertOk();
+        $this->postJson(route('company.information.update'), ['no_of_projects' => '', 'reference_project' => ''])->assertOk();
         $this->assertNull($this->savedCount());
         $this->get(route('company.profile'))->assertOk();
     }
 
     public function test_only_company_accounts_can_use_it(): void
     {
-        $this->post(route('company.projects.update'), ['no_of_projects' => 1, 'reference_project' => ''])->assertRedirect();
+        $this->post(route('company.information.update'), ['no_of_projects' => 1, 'reference_project' => ''])->assertRedirect();
         $this->actingAsStaff();
-        $this->post(route('company.projects.update'), ['no_of_projects' => 1, 'reference_project' => ''])->assertRedirect();
+        $this->post(route('company.information.update'), ['no_of_projects' => 1, 'reference_project' => ''])->assertRedirect();
         $this->assertSame(7, $this->savedCount());
     }
 

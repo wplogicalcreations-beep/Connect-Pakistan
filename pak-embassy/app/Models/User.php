@@ -144,6 +144,18 @@ class User extends Authenticatable
         });
     }
 
+    /** Industry a company picked ("Industry Area of Company in KSA") */
+    public function company_industry()
+    {
+        return $this->lovs()->where('lovs.lov_type_id', LovType::idFromSlug(LovType::INDUSTRY_TYPE_KSA));
+    }
+
+    /** Service domains a company picked */
+    public function service_domains()
+    {
+        return $this->lovs()->where('lovs.lov_type_id', LovType::idFromSlug(LovType::SERVICE_DOMAIN));
+    }
+
     public function work_domain()
     {
         return $this->lovs()->wherePivot('lov_type_id', function ($query) {

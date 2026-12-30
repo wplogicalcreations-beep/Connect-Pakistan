@@ -60,7 +60,10 @@
     </div>
 
     <!-- Company Identity Section -->
-    <h5 class="section-title mt-5">1. Company Identity</h5>
+    <div class="d-flex justify-content-between align-items-center mt-5">
+        <h5 class="section-title mb-0">1. Company Identity</h5>
+        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#editIdentityModal">Edit Identity</button>
+    </div>
     <div class="card border-0 my-3 p-3 profilr-span">
         <div class="row">
             <!-- Left Side -->
@@ -75,7 +78,7 @@
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>PASHA Registration No.</span>
-                    <span class="fw-bold">{{$organization->pseb_registration_number ?? '--'}}</span>
+                    <span class="fw-bold">{{$organization->pasha_registration_number ?? '--'}}</span>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>CEO’s Contact No.</span>
@@ -83,7 +86,7 @@
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>Registered Company in KSA?</span>
-                    <span class="fw-bold">{{ $organization->has_ksa_registered_company == 1 ? 'Yes' : 'No' }}</span>
+                    <span class="fw-bold">{{ $organization->has_ksa_registered_company === null ? '--' : ($organization->has_ksa_registered_company ? 'Yes' : 'No') }}</span>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>Company Representative Name</span>
@@ -136,7 +139,7 @@
     <!-- 2. Company Information -->
     <div class="d-flex justify-content-between align-items-center mt-5">
         <h5 class="section-title mb-0">2. Company Information</h5>
-        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#editProjectsModal">Edit Projects</button>
+        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#editInformationModal">Edit Information</button>
     </div>
     <div class="card border-0 my-3 p-3 profilr-span">
         <div class="row">
@@ -144,20 +147,19 @@
             <div class="col-12 col-lg-6">
                 <div class="d-flex justify-content-between">
                     <span>Company Type</span>
-                    <span class="fw-bold">{{$organization->company_type}}</span>
+                    <span class="fw-bold">{{$organization->company_type ?? '--'}}</span>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>No. of Staff</span>
-                    <span class="fw-bold">{{$organization->no_of_staff}}</span>
+                    <span class="fw-bold">{{$organization->no_of_staff ?? '--'}}</span>
                 </div>
-                {{-- <div class="d-flex justify-content-between">--}}
-                {{-- <span>Industry Area</span>--}}
-                {{-- <span class="fw-bold">--}}
-                {{--</span>--}}
-                {{-- </div>--}}
+                <div class="d-flex justify-content-between">
+                    <span>Industry Area</span>
+                    <span class="fw-bold">{{ $user->company_industry->pluck('name')->join(', ') ?: '--' }}</span>
+                </div>
                 <div class="d-flex justify-content-between">
                     <span>No. of Projects</span>
-                    <span class="fw-bold">{{$organization->no_of_projects}}</span>
+                    <span class="fw-bold">{{$organization->no_of_projects ?? '--'}}</span>
                 </div>
             </div>
 
@@ -165,19 +167,19 @@
             <div class="col-12 col-lg-6">
                 <div class="d-flex justify-content-between">
                     <span>No. of Experience</span>
-                    <span class="fw-bold">{{$organization->years_of_experience}}</span>
+                    <span class="fw-bold">{{$organization->years_of_experience ?? '--'}}</span>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>Have Company Certificate?</span>
-                    <span class="fw-bold">{{ $organization->has_company_certificate == 1 ? 'Yes' : 'No' }}</span>
+                    <span class="fw-bold">{{ $organization->has_company_certificate === null ? '--' : ($organization->has_company_certificate ? 'Yes' : 'No') }}</span>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>Reference/Existing Clients</span>
-                    <span class="fw-bold">{{$organization->reference}}</span>
+                    <span class="fw-bold">{{$organization->reference ?? '--'}}</span>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>Reference Projects</span>
-                    <span class="fw-bold">{{$organization->reference_project}}</span>
+                    <span class="fw-bold">{{$organization->reference_project ?? '--'}}</span>
                 </div>
             </div>
         </div>
@@ -208,50 +210,25 @@
     </div>
 
     <!-- 4. Service Information -->
-    <h5 class="section-title mt-5">4. Service Information</h5>
+    <div class="d-flex justify-content-between align-items-center mt-5">
+        <h5 class="section-title mb-0">4. Service Information</h5>
+        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#editServicesModal">Edit Services</button>
+    </div>
     <div class="card border-0 my-3 p-3 profilr-span">
         <div class="row">
-            <?php
-
-            $work_domain = $user->lovs()
-                ->wherePivot('lov_type_id', \App\Models\LovType::WORK_DOMAIN)
-                ->get();
-            ?>
-
-            @foreach($work_domain as $workDomain)
-            <!-- Left Side -->
-
-
+            @foreach([
+                'Service Domain' => $user->service_domains->pluck('name')->join(', '),
+                'Service Skills' => $user->skills->pluck('name')->join(', '),
+                'IP on Implement Methodologies' => $organization->ip,
+                'Certifications of Staff' => $organization->staff_certification,
+            ] as $label => $value)
             <div class="col-12 col-lg-6">
-
                 <div class="d-flex justify-content-between">
-                    <span>Service Domain</span>
-                    <span class="fw-bold">{{$workDomain->name}}</span>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span>IP on Implement Methodologies</span>
-                    <span class="fw-bold">192.011.21.1</span>
+                    <span>{{ $label }}</span>
+                    <span class="fw-bold">{{ $value ?: '--' }}</span>
                 </div>
             </div>
             @endforeach
-
-            <!-- Right Side -->
-
-            <div class="col-12 col-lg-6">
-                <div class="d-flex justify-content-between">
-                    <span>Service Skills</span>
-                    <span class="fw-bold">
-                        @foreach($user->skills as $skill )
-                        {{$skill->name}},
-                        @endforeach
-                    </span>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span>Certifications of Staff</span>
-                    <span class="fw-bold">{{$organization->staff_certification}}</span>
-                </div>
-            </div>
-
         </div>
     </div>
 
@@ -396,7 +373,9 @@
             </div>
         </div>
     </div>
-    @include('company-dashboard.edit-projects-modal')
+    @include('company-dashboard.edit-identity-modal')
+    @include('company-dashboard.edit-information-modal')
+    @include('company-dashboard.edit-services-modal')
     @include('company-dashboard.edit-products-modal')
     @endsection
     @section('js-file')

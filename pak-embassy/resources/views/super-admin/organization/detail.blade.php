@@ -113,7 +113,7 @@
             <div class="col-md-6">
                 <div class="common-design">
                     <p>Employer Industry</p>
-                    <span class="form-label fw-bold">{{$organization?->user?->industry_area->first()?->name ?? '-'}}</span>
+                    <span class="form-label fw-bold">{{$organization?->user?->company_industry->first()?->name ?? '-'}}</span>
                 </div>
 
 

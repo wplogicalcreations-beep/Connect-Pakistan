@@ -30,9 +30,11 @@ class StoreCompanyIdentityRequest extends FormRequest
 
             'name' => ['required', 'string', 'max:255'],
 
-            // Optional for PAK, mandatory for KSA
-            'website_url' => [$isKsa ? 'required' : 'nullable', 'url', 'max:255'],
-            'ceo_name' => [$isKsa ? 'required' : 'nullable', 'string', 'max:255'],
+            // CR-012: only SECP is mandatory, and only for Pakistani companies.
+            // Name and email are what the Embassy registers the company with.
+            'secp_registration_number' => [$isKsa ? 'nullable' : 'required', 'string', 'max:255'],
+            'website_url' => ['nullable', 'url', 'max:255'],
+            'ceo_name' => ['nullable', 'string', 'max:255'],
             'ceo_email' => [
                 'required',
                 'email',
@@ -42,24 +44,15 @@ class StoreCompanyIdentityRequest extends FormRequest
                     ->whereNull('deleted_at'),
             ],
 
-            // Required only for PAK organizations
-            'secp_registration_number' => [$isKsa ? 'nullable' : 'required', 'string', 'max:255'],
-            'pseb_registration_number' => [$isKsa ? 'nullable' : 'required', 'string', 'max:255'],
-            'pasha_registration_number' => [$isKsa ? 'nullable' : 'required', 'string', 'max:255'],
-            'ceo_contact' => ['required', 'regex:/^9665\d{8}$/'],
-            'has_ksa_registered_company' => [$isKsa ? 'nullable' : 'required', 'boolean'],
-            'saudi_entity_name' => ['required', 'string', 'max:255'],
-            'representative_name' => ['required', 'string', 'max:255'],
-            'representative_contact' => ['required', 'regex:/^9665\d{8}$/'],
-            'representative_email' => ['required', 'email', 'max:255'],
-
-            // Optional upload for PAK, mandatory for KSA
-            'company_logo' => array_filter([
-                $isKsa ? 'required' : 'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,svg',
-                'max:2048',
-            ]),
+            'pseb_registration_number' => ['nullable', 'string', 'max:255'],
+            'pasha_registration_number' => ['nullable', 'string', 'max:255'],
+            'ceo_contact' => ['nullable', 'regex:/^9665\d{8}$/'],
+            'has_ksa_registered_company' => ['nullable', 'boolean'],
+            'saudi_entity_name' => ['nullable', 'string', 'max:255'],
+            'representative_name' => ['nullable', 'string', 'max:255'],
+            'representative_contact' => ['nullable', 'regex:/^9665\d{8}$/'],
+            'representative_email' => ['nullable', 'email', 'max:255'],
+            'company_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,svg', 'max:2048'],
         ];
     }
 }

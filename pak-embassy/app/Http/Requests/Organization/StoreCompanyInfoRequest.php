@@ -23,11 +23,12 @@ class StoreCompanyInfoRequest extends FormRequest
     {
         return [
             'organization_id' => ['required', 'integer', 'exists:organizations,id'],
-            'company_type' => ['required', 'in:product,services,both'],
-            'years_of_experience' => ['required', 'integer', 'min:0'],
-            'no_of_staff' => ['required', 'integer', 'min:1'],
-            'has_company_certificate' => ['required', 'boolean'],
-            'industry_area' => ['required'],
+            // All optional (CR-012)
+            'company_type' => ['nullable', 'in:product,services,both'],
+            'years_of_experience' => ['nullable', 'integer', 'min:0', 'max:1000'],
+            'no_of_staff' => ['nullable', 'integer', 'min:1', 'max:10000000'],
+            'has_company_certificate' => ['nullable', 'boolean'],
+            'industry_area' => ['nullable', 'integer', 'exists:lovs,id'],
             'reference' => ['nullable', 'string', 'max:255'],
             'no_of_projects' => ['nullable', 'integer', 'min:0', 'max:1000000'], // optional (CR-014)
             'reference_project' => ['nullable', 'string', 'max:255'],
