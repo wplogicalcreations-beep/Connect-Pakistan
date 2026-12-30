@@ -452,22 +452,22 @@ Route::middleware(['embassy_auth'])->group(function () {
 
     // --------------- knowledge  ---------------
     
-    Route::get('knowledge',[KnowledgeBaseController::class, 'index'])->name('knowledge.index');
-    Route::get('knowledge/create',[KnowledgeBaseController::class, 'create'])->name('knowledge.create');
-    Route::post('knowledge/store',[KnowledgeBaseController::class, 'store'])->name('knowledge.store');
-    Route::get('knowledge/{id}/edit',[KnowledgeBaseController::class, 'edit'])->name('knowledge.edit');
-    Route::post('knowledge/{id}/update',[KnowledgeBaseController::class, 'update'])->name('knowledge.update');
-    Route::post('knowledge/{id}/update-status',[KnowledgeBaseController::class, 'updateStatus'])->name('knowledge.update-status');
-    Route::post('knowledge/{id}/delete',[KnowledgeBaseController::class, 'destroy'])->name('knowledge.destroy');
-    Route::get('knowledge/{id}/show',[KnowledgeBaseController::class, 'show'])->name('knowledge.show');
+    Route::get('knowledge',[KnowledgeBaseController::class, 'index'])->name('knowledge.index')->middleware(['can:manage_knowledge_base', 'can:view_knowledge_base']);
+    Route::get('knowledge/create',[KnowledgeBaseController::class, 'create'])->name('knowledge.create')->middleware(['can:manage_knowledge_base', 'can:create_knowledge_base']);
+    Route::post('knowledge/store',[KnowledgeBaseController::class, 'store'])->name('knowledge.store')->middleware(['can:manage_knowledge_base', 'can:create_knowledge_base']);
+    Route::get('knowledge/{id}/edit',[KnowledgeBaseController::class, 'edit'])->name('knowledge.edit')->middleware(['can:manage_knowledge_base', 'can:edit_knowledge_base']);
+    Route::post('knowledge/{id}/update',[KnowledgeBaseController::class, 'update'])->name('knowledge.update')->middleware(['can:manage_knowledge_base', 'can:edit_knowledge_base']);
+    Route::post('knowledge/{id}/update-status',[KnowledgeBaseController::class, 'updateStatus'])->name('knowledge.update-status')->middleware(['can:manage_knowledge_base', 'can:edit_knowledge_base']);
+    Route::post('knowledge/{id}/delete',[KnowledgeBaseController::class, 'destroy'])->name('knowledge.destroy')->middleware(['can:manage_knowledge_base', 'can:delete_knowledge_base']);
+    Route::get('knowledge/{id}/show',[KnowledgeBaseController::class, 'show'])->name('knowledge.show')->middleware(['can:manage_knowledge_base', 'can:view_knowledge_base']);
 
     // --------------- knowledge ---------------
 
     // --------------- knowledge section  ---------------
     
-    Route::get('knowledge-section/create',[KnowledgeBaseSectionController::class, 'create'])->name('knowledge.section.create');
-    Route::post('knowledge-section/store',[KnowledgeBaseSectionController::class, 'store'])->name('knowledge.section.store');
-    Route::post('knowledge-section/{id}/update',[KnowledgeBaseSectionController::class, 'update'])->name('knowledge.section.update');
+    Route::get('knowledge-section/create',[KnowledgeBaseSectionController::class, 'create'])->name('knowledge.section.create')->middleware(['can:manage_knowledge_base', 'can:create_knowledge_base']);
+    Route::post('knowledge-section/store',[KnowledgeBaseSectionController::class, 'store'])->name('knowledge.section.store')->middleware(['can:manage_knowledge_base', 'can:create_knowledge_base']);
+    Route::post('knowledge-section/{id}/update',[KnowledgeBaseSectionController::class, 'update'])->name('knowledge.section.update')->middleware(['can:manage_knowledge_base', 'can:edit_knowledge_base']);
 
     // --------------- knowledge section ---------------
 });

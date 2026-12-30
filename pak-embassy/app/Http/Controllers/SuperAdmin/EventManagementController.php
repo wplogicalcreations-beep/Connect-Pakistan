@@ -257,6 +257,8 @@ class EventManagementController extends Controller
                 $query->whereIn('name', ['customer', 'organization_admin']);
             })
             ->where('is_active', true)
+            // Someone already assigned stays in the list, or editing the item would remove them
+            ->orWhereIn('id', $actionItems->pluck('assigned_to')->filter())
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
             

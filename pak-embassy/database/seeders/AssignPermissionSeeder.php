@@ -135,6 +135,13 @@ class AssignPermissionSeeder extends Seeder
                 IUserPermissions::DELETE_WORK_DOMAIN,
                 IUserPermissions::CREATE_WORK_DOMAIN,
             ],
+            IPermissionModules::KNOWLEDGE_BASE_MODULE => [
+                IUserPermissions::MANAGE_KNOWLEDGE_BASE,
+                IUserPermissions::VIEW_KNOWLEDGE_BASE,
+                IUserPermissions::CREATE_KNOWLEDGE_BASE,
+                IUserPermissions::EDIT_KNOWLEDGE_BASE,
+                IUserPermissions::DELETE_KNOWLEDGE_BASE,
+            ],
             IPermissionModules::HOME_PAGE_TEMPLATE_MODULE => [
                 IUserPermissions::MANAGE_HOME_PAGE_TEMPLATE,
                 IUserPermissions::VIEW_HOME_PAGE_TEMPLATE,

@@ -96,6 +96,12 @@ interface IUserPermissions
     public const DELETE_WORK_DOMAIN = 'delete_work_domain';
     public const CREATE_WORK_DOMAIN = 'create_work_domain';
 
+    public const MANAGE_KNOWLEDGE_BASE = 'manage_knowledge_base';
+    public const VIEW_KNOWLEDGE_BASE = 'view_knowledge_base';
+    public const CREATE_KNOWLEDGE_BASE = 'create_knowledge_base';
+    public const EDIT_KNOWLEDGE_BASE = 'edit_knowledge_base';
+    public const DELETE_KNOWLEDGE_BASE = 'delete_knowledge_base';
+
     public const MANAGE_HOME_PAGE_TEMPLATE = 'manage_home_page_template';
     public const VIEW_HOME_PAGE_TEMPLATE = 'view_home_page_template';
     public const EDIT_HOME_PAGE_TEMPLATE = 'edit_home_page_template';

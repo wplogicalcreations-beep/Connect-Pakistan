@@ -32,6 +32,7 @@
                             <x-toggle-button 
                                 :state="$knowledgeBase->status_id" 
                                 :url="route('knowledge.update-status', $knowledgeBase->id)" 
+                                :disabled="auth()->user()->cannot('edit_knowledge_base')"
                             />
                         </td>
                         <td>
@@ -48,11 +49,14 @@
                                             <img src="images/Bookings.svg" class="me-2" alt="View-icon">View 
                                         </a>
                                     </li>
+                                    @can('edit_knowledge_base')
                                     <li>
                                         <a class="dropdown-item" href="{{ route('knowledge.edit',['id' => $knowledgeBase->id]) }}">
                                             <img src="{{ asset('images/edit.svg') }}" class="me-2" alt="edit-icon">Edit
                                         </a>
                                     </li>
+                                    @endcan
+                                    @can('delete_knowledge_base')
                                     <li>
                                         <a class="dropdown-item open-delete-modal" href="#"
                                             data-bs-toggle="modal"
@@ -62,6 +66,7 @@
                                             <img src="{{ asset('images/delete-icon.svg') }}" class="me-2" alt="delete-icon">Delete
                                         </a>
                                     </li>
+                                    @endcan
                                 </ul>
                             </div>
                         </td>

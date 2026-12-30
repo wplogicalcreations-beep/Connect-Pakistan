@@ -84,6 +84,32 @@ class ActionItemLeadTest extends TestCase
         $this->assertSame(['Follow up', 'completed'], [$item->action, $item->status]);
     }
 
+    public function test_optional_fields_can_be_emptied_and_unsent_ones_stay(): void
+    {
+        $person = User::create(['name' => 'Assigned Person', 'email' => uniqid() . '@example.test', 'is_active' => 1]);
+        $person->assignRole('customer');
+        $item = $this->item('Call', false);
+        $item->update(['description' => 'd', 'comment' => 'c', 'due_date' => '2027-02-01', 'assigned_to' => $person->id]);
+
+        $this->send('put', "events/action-items/{$item->id}", ['status' => 'completed'])->assertOk();
+        $item->refresh();
+        $this->assertSame(['Call', 'completed', 'd', 'c', '2027-02-01', $person->id], [$item->action, $item->status, $item->description, $item->comment, $item->due_date->toDateString(), $item->assigned_to]);
+
+        // Deactivated later: still in the list, so the form keeps the person
+        $person->update(['is_active' => 0]);
+        $this->get($this->url())->assertOk()->assertSee("<option value=\"{$person->id}\">Assigned Person</option>", false);
+
+        // One at a time, as the form sends them: every field, some of them empty
+        $form = ['action' => 'Call', 'status' => 'completed', 'description' => 'd', 'comment' => 'c', 'due_date' => '2027-02-01', 'assigned_to' => $person->id, 'is_lead' => '0'];
+        foreach (['description', 'comment', 'due_date', 'assigned_to'] as $field) {
+            $form[$field] = '';
+            $this->send('put', "events/action-items/{$item->id}", $form)->assertOk();
+            $this->assertSame(array_filter([$form['description'], $form['comment'], $form['due_date'], $form['assigned_to']]),
+                array_filter([$item->refresh()->description, $item->comment, $item->due_date?->toDateString(), $item->assigned_to]));
+        }
+        $this->assertSame('Call', $item->action);
+    }
+
     public function test_listing_shows_and_filters_leads(): void
     {
         $this->item('Lead item', true, 'Big <b>buyer</b>');

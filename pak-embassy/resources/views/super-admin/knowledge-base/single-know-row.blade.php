@@ -6,6 +6,7 @@
         <x-toggle-button 
             :state="$knowledgeBase->status_id" 
             :url="route('knowledge.update-status', $knowledgeBase->id)" 
+            :disabled="auth()->user()->cannot('edit_knowledge_base')"
         />
     </td>
     <td>

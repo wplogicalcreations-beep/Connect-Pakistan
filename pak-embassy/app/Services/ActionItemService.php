@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ActionItem;
 use App\Models\Event;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 class ActionItemService
@@ -70,14 +71,9 @@ class ActionItemService
     public function update(ActionItem $actionItem, array $data)
     {
         try {
-            $actionItem->update([
-                'action' => $data['action'] ?? $actionItem->action,
-                'description' => $data['description'] ?? $actionItem->description,
-                'assigned_to' => $data['assigned_to'] ?? $actionItem->assigned_to,
-                'due_date' => $data['due_date'] ?? $actionItem->due_date,
-                'status' => $data['status'] ?? $actionItem->status,
-                'comment' => $data['comment'] ?? $actionItem->comment,
-            ] + $this->leadFields($data));
+            // A field that was sent empty is cleared; one that was not sent stays as it is
+            $fields = Arr::only($data, ['action', 'description', 'assigned_to', 'due_date', 'status', 'comment']);
+            $actionItem->update($fields + $this->leadFields($data));
 
             return $actionItem->fresh()->load('assignedUser');
         } catch (\Exception $e) {

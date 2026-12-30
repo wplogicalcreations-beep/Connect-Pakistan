@@ -25,9 +25,6 @@ class RolePermissionsTest extends TestCase
     /** Admin pages every signed-in staff member may use, whatever their role. */
     private const OPEN_TO_ALL_STAFF = [
         'dashboard', 'embassy/logout', 'logs', 'logs/unread-count', 'clear-all-cache', // shared
-        'knowledge', 'knowledge/create', 'knowledge/store', 'knowledge/{id}/edit', 'knowledge/{id}/update', // no permission exists
-        'knowledge/{id}/update-status', 'knowledge/{id}/delete', 'knowledge/{id}/show',
-        'knowledge-section/create', 'knowledge-section/store', 'knowledge-section/{id}/update',
         'lov/category/{category}', // checked in the controller, see the lookup tests
     ];
 
@@ -88,6 +85,8 @@ class RolePermissionsTest extends TestCase
             ['lov/category/individual', ['manage_levels', 'view_levels']],
             ['lov/category/embassy', ['manage_levels', 'view_levels']],
             ['skill', ['manage_skills', 'view_skills']],
+            ['knowledge', ['manage_knowledge_base', 'view_knowledge_base']],
+            ['knowledge/create', ['manage_knowledge_base', 'create_knowledge_base']],
             ['home-page-template', ['manage_home_page_template', 'view_home_page_template']],
             ['users-reports', ['manage_reports', 'view_user_registration_report']],
             ['jobs-reports', ['manage_reports', 'view_job_posting_report']],
@@ -125,7 +124,7 @@ class RolePermissionsTest extends TestCase
     public function test_every_menu_link_shown_can_be_opened(): void
     {
         foreach (self::sections() as [, $permissions]) {
-            $html = $this->actingAs($this->staff($permissions))->get('knowledge')->assertOk()->getContent();
+            $html = $this->actingAs($this->staff($permissions))->get('dashboard')->assertOk()->getContent();
             $menu = strstr(strstr($html, 'iq-sidebar-toggle'), '</nav>', true);
             preg_match_all('/href="(http[^"#]+)"/', preg_replace('/<!--.*?-->/s', '', $menu), $links);
             foreach (array_unique($links[1]) as $link) {
@@ -150,6 +149,32 @@ class RolePermissionsTest extends TestCase
 
         $this->actingAs($this->staff(['manage_users', 'view_user', 'delete_user']))->postJson("users/{$member->id}")->assertOk();
         $this->assertNull(User::find($member->id));
+    }
+
+    public function test_knowledge_base_buttons_and_actions_follow_the_permissions(): void
+    {
+        $article = \App\Models\KnowledgeBase::create(['page_name' => 'Visa guide', 'heading' => 'Visa', 'status_id' => 1]);
+        $links = ['create' => '+ Add New Knowledge', 'edit' => "knowledge/{$article->id}/edit", 'delete' => "knowledge/{$article->id}/delete"];
+        $calls = ['create' => ['knowledge/store'], 'edit' => ["knowledge/{$article->id}/update", "knowledge/{$article->id}/update-status"], 'delete' => ["knowledge/{$article->id}/delete"]];
+
+        $this->actingAs($this->staff(['manage_events', 'view_events']))->get('events')->assertOk()->assertDontSee('alt="Knowledge Base"', false);
+        foreach ([[], ['create'], ['edit'], ['delete']] as $granted) {
+            $permissions = array_map(fn ($action) => "{$action}_knowledge_base", ['manage', 'view', ...$granted]);
+            $page = $this->actingAs($this->staff($permissions))->get('knowledge')->assertOk()->assertSee('Visa guide')->assertSee('alt="Knowledge Base"', false);
+            $this->get("knowledge/{$article->id}/show")->assertOk();
+            foreach (array_diff(array_keys($links), $granted) as $refused) {
+                $page->assertDontSee($links[$refused], false);
+                foreach ($calls[$refused] as $url) {
+                    $this->postJson($url, ['status_id' => 0])->assertForbidden();
+                }
+            }
+            foreach ($granted as $action) {
+                $page->assertSee($links[$action], false);
+            }
+            $this->assertSame(!in_array('edit', $granted, true), (bool) preg_match('/toggle-switch"[^>]*\sdisabled/s', $page->getContent()));
+        }
+        $this->assertNotNull($article->fresh());
+        $this->postJson("knowledge/{$article->id}/delete")->assertOk(); // the last one may delete
     }
 
     public function test_lookup_lists_follow_their_own_permission(): void

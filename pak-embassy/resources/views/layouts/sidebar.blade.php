@@ -242,9 +242,11 @@
           @endif
 
           {{-- Knowledge Base --}}
+          @if($can('manage_knowledge_base', 'view_knowledge_base'))
           <li class="{{ request()->is('knowledge.*') ? 'active' : '' }}">
             <a href="{{ route('knowledge.index') }}" class="text-decoration-none"><img class="mr-2 radius-image sub-side" src="{{ asset('images/knwldge-base.svg') }}" alt="Knowledge Base">Knowledge Base</a>
           </li>
+          @endif
 
           {{-- Home Page Template --}}
           @if($can('manage_home_page_template', 'view_home_page_template'))
