@@ -24,6 +24,14 @@ class StorePasscodeRequest extends FormRequest
         return [
             'organization_id' => 'required|exists:organizations,id',
             'passcode' => 'required|digits:6|confirmed',
+            'disclaimer' => 'accepted',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'disclaimer.accepted' => 'Please accept the disclaimer to complete the registration.',
         ];
     }
 }

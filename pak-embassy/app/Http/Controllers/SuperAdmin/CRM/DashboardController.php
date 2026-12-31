@@ -53,7 +53,7 @@ class DashboardController extends Controller
                 $rows .= '<td class="td-name">' . e($actionItem->event->name ?? '-') . '</td>';
                 $rows .= '<td class="td-lead-type">' . e($actionItem->action ?? '-') . '</td>';
                 $rows .= '<td class="td-description">' . e($actionItem->description ?? '-') . '</td>';
-                $rows .= '<td class="td-assigned-to">' . e($actionItem->assignedUser?->name ?? '-') . '</td>';
+                $rows .= '<td class="td-assigned-to">' . e($actionItem->assignedUser?->display_name ?? '-') . '</td>';
                 $rows .= '<td class="td-due-date">' . ($actionItem->due_date ? \Carbon\Carbon::parse($actionItem->due_date)->format('d/m/Y') : '-') . '</td>';
                 $rows .= '<td class="td-status">' . e($actionItem->status ?? '-') . '</td>';
                 $rows .= '<td>' . e($actionItem->comment ?? '-') . '</td>';
@@ -139,7 +139,7 @@ class DashboardController extends Controller
     
     protected function getUsersCount(array $roles, bool $active = true): int
     {
-        $query = User::whereHas('roles', fn($q) => $q->whereIn('name', $roles));
+        $query = User::whereHas('roles', fn($q) => $q->whereIn('name', $roles))->withoutPendingInvitation();
         return $active ? $query->active()->count() : $query->where('is_active', 0)->count();
     }
 
@@ -287,9 +287,11 @@ class DashboardController extends Controller
         for ($month = 1; $month <= 12; $month++) {
             $orgsInMonth = Organization::whereYear('created_at', $year)
                 ->whereMonth('created_at', $month)
+                ->whereNot(fn ($q) => $q->pendingInvitation())
                 ->count();
 
             $customersInMonth = User::whereHas('roles', fn($q) => $q->where('name', 'customer'))
+                ->withoutPendingInvitation()
                 ->whereYear('created_at', $year)
                 ->whereMonth('created_at', $month)
                 ->get();

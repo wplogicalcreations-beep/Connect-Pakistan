@@ -13,7 +13,7 @@ class LeadsController extends Controller
         $perPage = $request->get('per_page', 10);
         $leadsQuery = User::whereHas('roles', function ($query) {
             $query->whereIn('name', ['customer', 'organization_admin']);
-        })->with('work_domain')->orderBy('id', 'desc');
+        })->withoutPendingInvitation()->with('work_domain')->orderBy('id', 'desc');
         if ($request->filled('from')) {
             $from = Carbon::createFromFormat('d-m-Y', $request->from)->startOfDay();
         }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Organization;
 use App\Services\OrganizationAuthService;
 use App\Http\Requests\Organization\StorePasscodeRequest;
 use App\Http\Requests\Organization\ChangePasscodeRequest;
@@ -12,7 +13,12 @@ use App\Http\Requests\Organization\StoreServiceInfoRequest;
 use App\Http\Requests\Organization\StoreProductsInfoRequest;
 use App\Http\Requests\Organization\StoreCompanyIdentityRequest;
 use App\Http\Requests\Organization\SignInRequest;
+use App\Http\Requests\Organization\UpdateCompanyProductsRequest;
+use App\Http\Requests\Organization\UpdateCompanyIdentityRequest;
+use App\Http\Requests\Organization\UpdateCompanyInfoRequest;
+use App\Http\Requests\Organization\UpdateCompanyServicesRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class OrganizationAuthController extends Controller
 {
@@ -41,6 +47,9 @@ class OrganizationAuthController extends Controller
                 'message' => 'Company identity saved successfully',
                 'organization' => $organization
             ], 200);
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);
@@ -77,6 +86,45 @@ class OrganizationAuthController extends Controller
         }
     }
 
+    /** A signed-in company adds, changes or removes its own products after sign-up. */
+    public function updateProducts(UpdateCompanyProductsRequest $request)
+    {
+        $organization = $this->ownOrganization($request);
+        DB::transaction(fn () => $this->organizationAuthService->saveProducts($organization, $request->validated()));
+
+        return response()->json(['message' => 'Product information updated successfully.']);
+    }
+
+    /** The remaining optional sections of the profile, changed by the company itself (CR-012). */
+    public function updateIdentity(UpdateCompanyIdentityRequest $request)
+    {
+        $organization = $this->ownOrganization($request);
+        DB::transaction(fn () => $this->organizationAuthService->updateOwnIdentity($organization, $request->user(), $request->validated()));
+
+        return response()->json(['message' => 'Company identity updated successfully.']);
+    }
+
+    public function updateInformation(UpdateCompanyInfoRequest $request)
+    {
+        $organization = $this->ownOrganization($request);
+        DB::transaction(fn () => $this->organizationAuthService->saveCompanyInfo($organization, $request->validated()));
+
+        return response()->json(['message' => 'Company information updated successfully.']);
+    }
+
+    public function updateServices(UpdateCompanyServicesRequest $request)
+    {
+        $organization = $this->ownOrganization($request);
+        DB::transaction(fn () => $this->organizationAuthService->saveServiceInfo($organization, $request->validated()));
+
+        return response()->json(['message' => 'Service information updated successfully.']);
+    }
+
+    private function ownOrganization(Request $request): Organization
+    {
+        return $request->user()->organization ?? Organization::where('ceo_email', $request->user()->email)->firstOrFail();
+    }
+
     public function storeServiceInfo(StoreServiceInfoRequest $request)
     {
         DB::beginTransaction();
@@ -109,6 +157,9 @@ class OrganizationAuthController extends Controller
                 'serviceDomains' => $data['serviceDomains'],
                 'skills' => $data['skills'],
             ], 200);
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);
@@ -124,6 +175,9 @@ class OrganizationAuthController extends Controller
 
             DB::commit();
             return response()->json(['message' => 'Account verified successfully.'], 200);
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);

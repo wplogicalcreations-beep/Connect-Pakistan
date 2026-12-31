@@ -10,7 +10,7 @@
                 : asset('images/Users.svg') }}" alt="Profile Picture" class="profile-img">
         <div class="flex-grow-1">
             <div class="d-flex justify-content-between">
-                <h5 class="mb-1">{{Auth::user()->name}}</h5>
+                <h5 class="mb-1">{{Auth::user()->display_name}}</h5>
                 {{-- <img src="{{ asset('user-dash-img/edit-button.svg')}}" alt="Edit button" data-bs-toggle="modal"--}}
                 {{-- data-bs-target="#editProfileModal" style="cursor: pointer;">--}}
             </div>
@@ -21,6 +21,9 @@
                 <span><img src="{{ asset('user-dash-img/mingcute_linkedin-line.svg') }}" alt="linkedin icon"> {{ Auth::user()->individualProfile->linkedin_url }}</span>
                 @endif
             </div>
+            @if(Auth::user()->individualProfile?->current_employer)
+            <div class="small-text mb-2">Company Name: {{ Auth::user()->individualProfile->current_employer }}</div>
+            @endif
             <p class="mb-2">
                 {{Auth::user()?->individualProfile?->bio ?? ''}}
             </p>

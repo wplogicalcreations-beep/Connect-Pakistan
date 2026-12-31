@@ -22,10 +22,6 @@
                                         <strong data-field="name"></strong>
                                     </div>
                                     <div class="preview-common-design">
-                                        <span>Iqama ID</span>
-                                        <strong data-field="iqama_id"></strong>
-                                    </div>
-                                    <div class="preview-common-design">
                                         <span>Email</span>
                                         <strong data-field="email"></strong>
                                     </div>
@@ -40,10 +36,6 @@
                                 </div>
 
                                 <div class="col-md-6 mb-2">
-                                    <div class="preview-common-design">
-                                        <span>Passport No.</span>
-                                        <strong data-field="passport_no"></strong>
-                                    </div>
                                     <div class="preview-common-design">
                                         <span>Mobile No.</span>
                                         <strong data-field="mobile_no"></strong>

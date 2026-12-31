@@ -15,6 +15,7 @@
         <form id="addOrganizationForm" enctype="multipart/form-data" novalidate>
             @csrf
             
+            <p class="text-muted mb-4">Only the fields marked <span class="text-danger">*</span> are required.</p>
             <!-- 1- Company Identity -->
             <h5 class="section-title mt-4 mb-3">1- Company Identity</h5>
             <div class="row g-3">
@@ -30,56 +31,56 @@
                     <label for="name">Organization Name <span class="text-danger">*</span></label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="website_url" name="website_url" placeholder="Website URL" required>
-                    <label for="website_url">Website URL <span class="text-danger website-required">*</span><span class="text-muted website-optional d-none"> (Optional)</span></label>
+                    <input type="text" class="form-control" id="website_url" name="website_url" placeholder="Website URL">
+                    <label for="website_url">Website URL</label>
                 </div>
                 <div class="col-md-6 form-floating org-pak-only">
                     <input type="text" class="form-control" id="secp_registration_number" name="secp_registration_number" placeholder="SECP Registration No" required>
                     <label for="secp_registration_number">SECP Registration No <span class="text-danger">*</span></label>
                 </div>
                 <div class="col-md-6 form-floating org-pak-only">
-                    <input type="text" class="form-control" id="pseb_registration_number" name="pseb_registration_number" placeholder="PSEB Registration No" required>
-                    <label for="pseb_registration_number">PSEB Registration No <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="pseb_registration_number" name="pseb_registration_number" placeholder="PSEB Registration No">
+                    <label for="pseb_registration_number">PSEB Registration No</label>
                 </div>
                 <div class="col-md-6 form-floating org-pak-only">
-                    <input type="text" class="form-control" id="pasha_registration_number" name="pasha_registration_number" placeholder="PASHA Registration No" required>
-                    <label for="pasha_registration_number">PASHA Registration No <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="pasha_registration_number" name="pasha_registration_number" placeholder="PASHA Registration No">
+                    <label for="pasha_registration_number">PASHA Registration No</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="ceo_name" name="ceo_name" placeholder="Name of CEO" required>
-                    <label for="ceo_name">Name of CEO <span class="text-danger ceo-name-required">*</span><span class="text-muted ceo-name-optional d-none"> (Optional)</span></label>
+                    <input type="text" class="form-control" id="ceo_name" name="ceo_name" placeholder="Name of CEO">
+                    <label for="ceo_name">Name of CEO</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="ceo_contact" name="ceo_contact" placeholder="Contact of CEO" required>
-                    <label for="ceo_contact">Contact of CEO <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="ceo_contact" name="ceo_contact" placeholder="Contact of CEO">
+                    <label for="ceo_contact">Contact of CEO</label>
                 </div>
                 <div class="col-md-6 form-floating">
                     <input type="email" class="form-control" id="ceo_email" name="ceo_email" placeholder="Email of CEO" required>
                     <label for="ceo_email">Email of CEO <span class="text-danger">*</span></label>
                 </div>
                 <div class="col-md-6 form-floating org-pak-only">
-                    <select class="form-select" id="has_ksa_registered_company" name="has_ksa_registered_company" required>
-                        <option value="" disabled selected>Select an option</option>
+                    <select class="form-select" id="has_ksa_registered_company" name="has_ksa_registered_company">
+                        <option value="">Select an option</option>
                         <option value="1">Yes</option>
                         <option value="0">No</option>
                     </select>
-                    <label for="has_ksa_registered_company">Do you have a registered company in KSA? <span class="text-danger">*</span></label>
+                    <label for="has_ksa_registered_company">Do you have a registered company in KSA?</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="saudi_entity_name" name="saudi_entity_name" placeholder="Name of Saudi Entity" required>
-                    <label for="saudi_entity_name">Name of Saudi Entity <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="saudi_entity_name" name="saudi_entity_name" placeholder="Name of Saudi Entity">
+                    <label for="saudi_entity_name">Name of Saudi Entity</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="representative_name" name="representative_name" placeholder="Company Representative Name" required>
-                    <label for="representative_name">Company Representative Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="representative_name" name="representative_name" placeholder="Company Representative Name">
+                    <label for="representative_name">Company Representative Name</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="representative_contact" name="representative_contact" placeholder="Representative Contact No" required>
-                    <label for="representative_contact">Representative Contact No <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="representative_contact" name="representative_contact" placeholder="Representative Contact No">
+                    <label for="representative_contact">Representative Contact No</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="email" class="form-control" id="representative_email" name="representative_email" placeholder="Email of Representative" required>
-                    <label for="representative_email">Email of Representative <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="representative_email" name="representative_email" placeholder="Email of Representative">
+                    <label for="representative_email">Email of Representative</label>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="logoFileName">Company Logo</label>
@@ -88,8 +89,6 @@
                         <input type="text" id="logoFileName" class="form-control" placeholder="Select Logo" readonly>
                         <input type="file" id="company_logo" name="company_logo" class="d-none" aria-label="Company Logo" accept="image/*" onchange="updateLogoFileName()">
                     </div>
-                    <small class="text-danger company-logo-required">*</small>
-                    <small class="text-muted company-logo-optional d-none">(Optional)</small>
                 </div>
             </div>
 
@@ -97,45 +96,46 @@
             <h5 class="section-title mt-5 mb-3">2- Company Information</h5>
             <div class="row g-3">
                 <div class="col-md-6 form-floating">
-                    <select class="form-select" id="company_type" name="company_type" required>
-                        <option value="" disabled selected>Select an option</option>
+                    <select class="form-select" id="company_type" name="company_type">
+                        <option value="">Select an option</option>
                         <option value="product">Product</option>
                         <option value="services">Services</option>
+                        <option value="both">Both</option>
                     </select>
-                    <label for="company_type">Company Type <span class="text-danger">*</span></label>
+                    <label for="company_type">Company Type</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="number" class="form-control" id="years_of_experience" name="years_of_experience" placeholder="No. of Years of Experience" min="0" required>
-                    <label for="years_of_experience">No. of Years of Experience <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="years_of_experience" name="years_of_experience" placeholder="No. of Years of Experience" min="0">
+                    <label for="years_of_experience">No. of Years of Experience</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="number" class="form-control" id="no_of_staff" name="no_of_staff" placeholder="No. of Staff" min="1" required>
-                    <label for="no_of_staff">No. of Staff <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="no_of_staff" name="no_of_staff" placeholder="No. of Staff" min="1">
+                    <label for="no_of_staff">No. of Staff</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <select class="form-select" id="has_company_certificate" name="has_company_certificate" required>
-                        <option value="" disabled selected>Select an option</option>
+                    <select class="form-select" id="has_company_certificate" name="has_company_certificate">
+                        <option value="">Select an option</option>
                         <option value="1">Yes</option>
                         <option value="0">No</option>
                     </select>
-                    <label for="has_company_certificate">Company Certificate (if any) <span class="text-danger">*</span></label>
+                    <label for="has_company_certificate">Company Certificate (if any)</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <select class="form-select" id="industry_area" name="industry_area" required>
-                        <option value="" disabled selected>Select an option</option>
+                    <select class="form-select" id="industry_area" name="industry_area">
+                        <option value="">Select an option</option>
                         @foreach($industryAreas as $industry)
                             <option value="{{ $industry->id }}">{{ $industry->name }}</option>
                         @endforeach
                     </select>
-                    <label for="industry_area">Industry Area of Company in KSA <span class="text-danger">*</span></label>
+                    <label for="industry_area">Industry Area of Company in KSA</label>
                 </div>
                 <div class="col-md-6 form-floating">
                     <input type="text" class="form-control" id="reference" name="reference" placeholder="Reference/Existing Clients (Optional)">
                     <label for="reference">Reference/Existing Clients (Optional)</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="number" class="form-control" id="no_of_projects" name="no_of_projects" placeholder="No. of Projects" min="0" required>
-                    <label for="no_of_projects">No. of Projects <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="no_of_projects" name="no_of_projects" placeholder="No. of Projects (Optional)" min="0">
+                    <label for="no_of_projects">No. of Projects (Optional)</label>
                 </div>
                 <div class="col-md-6 form-floating">
                     <input type="text" class="form-control" id="reference_project" name="reference_project" placeholder="Reference Projects (Optional)">
@@ -144,16 +144,16 @@
             </div>
 
             <!-- 3- Product Information -->
-            <h5 class="section-title mt-5 mb-3">3- Product Information</h5>
+            <h5 class="section-title mt-5 mb-3">3- Product Information (Optional)</h5>
             <div id="products-container">
                 <div class="row g-3 product-row mb-3">
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_name_0" name="product_name[]" placeholder="Product Name">
-                        <label for="product_name_0">Product Name <span class="text-danger">*</span></label>
+                        <label for="product_name_0">Product Name</label>
                     </div>
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_capabilities_0" name="product_capabilities[]" placeholder="Product Capabilities">
-                        <label for="product_capabilities_0">Product Capabilities <span class="text-danger">*</span></label>
+                        <label for="product_capabilities_0">Product Capabilities</label>
                     </div>
                 </div>
             </div>
@@ -162,10 +162,10 @@
             </div>
 
             <!-- 4- Service Information -->
-            <h5 class="section-title mt-5 mb-3">4- Service Information</h5>
+            <h5 class="section-title mt-5 mb-3">4- Service Information (Optional)</h5>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label" for="serviceDomainsBtn">Services Domain <span class="text-danger">*</span></label>
+                    <label class="form-label" for="serviceDomainsBtn">Services Domain</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start" id="serviceDomainsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             Select service domain
@@ -181,7 +181,7 @@
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="skillsBtn">Services Skills Involved <span class="text-danger">*</span></label>
+                    <label class="form-label" for="skillsBtn">Services Skills Involved</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start" id="skillsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             Select skills
@@ -197,12 +197,12 @@
                     </div>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="ip" name="ip" placeholder="Any IP on Implement Methodologies" required>
-                    <label for="ip">Any IP on Implement Methodologies <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="ip" name="ip" placeholder="Any IP on Implement Methodologies">
+                    <label for="ip">Any IP on Implement Methodologies</label>
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control" id="staff_certification" name="staff_certification" placeholder="Certifications of Staff in Various Domains" required>
-                    <label for="staff_certification">Certifications of Staff in Various Domains <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="staff_certification" name="staff_certification" placeholder="Certifications of Staff in Various Domains">
+                    <label for="staff_certification">Certifications of Staff in Various Domains</label>
                 </div>
             </div>
 
@@ -225,16 +225,8 @@
             const isKsa = orgType === 'KSA';
             const pakOnlyFields = ['secp_registration_number', 'pseb_registration_number', 'pasha_registration_number', 'has_ksa_registered_company'];
 
-            // Required toggles
-            $('#website_url').prop('required', isKsa);
-            $('#ceo_name').prop('required', isKsa);
-            $('#company_logo').prop('required', isKsa);
-            $('#ceo_email').prop('required', true); // always required
-            pakOnlyFields.forEach((fieldId) => {
-                $(`#${fieldId}`).prop('required', !isKsa);
-            });
-
-            // Show/hide PAK-only fields
+            // SECP is the only mandatory profile field, and only for Pakistani companies (CR-012)
+            $('#secp_registration_number').prop('required', !isKsa);
             $('.org-pak-only').toggleClass('d-none', isKsa);
 
             // When switched to KSA, clear hidden fields so payload does not keep old values
@@ -251,13 +243,6 @@
                 });
             }
 
-            // Optional labels
-            $('.website-required').toggleClass('d-none', !isKsa);
-            $('.website-optional').toggleClass('d-none', isKsa);
-            $('.ceo-name-required').toggleClass('d-none', !isKsa);
-            $('.ceo-name-optional').toggleClass('d-none', isKsa);
-            $('.company-logo-required').toggleClass('d-none', !isKsa);
-            $('.company-logo-optional').toggleClass('d-none', isKsa);
         }
 
         function updateLogoFileName() {
@@ -278,11 +263,11 @@
                 <div class="row g-3 product-row mb-3">
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_name_${productCount}" name="product_name[]" placeholder="Product Name">
-                        <label for="product_name_${productCount}">Product Name <span class="text-danger">*</span></label>
+                        <label for="product_name_${productCount}">Product Name</label>
                     </div>
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_capabilities_${productCount}" name="product_capabilities[]" placeholder="Product Capabilities">
-                        <label for="product_capabilities_${productCount}">Product Capabilities <span class="text-danger">*</span></label>
+                        <label for="product_capabilities_${productCount}">Product Capabilities</label>
                     </div>
                     <div class="col-12 text-end">
                         <button type="button" class="btn btn-sm btn-danger remove-product-btn">Remove</button>
@@ -339,6 +324,12 @@
 
         $('#addOrganizationForm').on('submit', function(e) {
             e.preventDefault();
+            // A mistyped number (e.g. "12-") reads as empty; stop instead of losing it
+            const mistyped = $(this).find('input[type="number"]').get().find(input => input.validity.badInput);
+            if (mistyped) {
+                mistyped.reportValidity();
+                return;
+            }
             const formData = new FormData(this);
 
             $.ajax({
@@ -370,6 +361,7 @@
                         // Display errors under respective fields
                         $.each(errors, function(field, messages) {
                             const errorMessage = Array.isArray(messages) ? messages[0] : messages;
+                            field = field.replace(/\.\d+$/, ''); // product_name.1 -> product_name
                             
                             // Handle array fields like product_name.*, service_domains.*, skills.*
                             if (field.includes('.*')) {

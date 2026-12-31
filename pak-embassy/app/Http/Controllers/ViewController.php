@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SuperAdmin\CoworkingSpaceService;
 use App\Models\Lov;
 use App\Models\LovType;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\OrganizationAuthService;
 use Illuminate\Http\Request;
 use App\Models\Skill;
 use Illuminate\Support\Facades\Auth;
@@ -35,7 +37,7 @@ class ViewController extends Controller
 
     public function createCoWorkingSpace(Request $request)
     {
-        return view('super-admin.co-working-space.create');
+        return view('super-admin.co-working-space.create', ['facilities' => app(CoworkingSpaceService::class)->facilities()]);
     }
 
     public function login(Request $request)
@@ -60,7 +62,10 @@ class ViewController extends Controller
         $serviceDomains = Lov::lovsByType(LovType::SERVICE_DOMAIN);
         $skills = Skill::where('is_active', true)->where('type', 'business')->get();
 
-        return view('organization-signup.index', compact('industryAreas', 'serviceDomains', 'skills'));
+        // What the Embassy entered, plus anything saved on an earlier visit
+        $saved = app(OrganizationAuthService::class)->getOrganizationData($request->attributes->get('invitee')->organization->id);
+
+        return view('organization-signup.index', compact('industryAreas', 'serviceDomains', 'skills', 'saved'));
     }
 
     public function diasporaSignup(Request $request)
@@ -195,6 +200,10 @@ class ViewController extends Controller
     {
         $user = User::find(Auth::id());
         $organization = $user->organization ?? Organization::where('ceo_email',$user->email)->first();
-        return view('company-dashboard.profile',compact('user','organization'));
+        $industryAreas = Lov::lovsByType(LovType::INDUSTRY_TYPE_KSA);
+        $serviceDomains = Lov::lovsByType(LovType::SERVICE_DOMAIN);
+        $skills = Skill::where('is_active', true)->where('type', 'business')->get();
+
+        return view('company-dashboard.profile', compact('user', 'organization', 'industryAreas', 'serviceDomains', 'skills'));
     }
 }

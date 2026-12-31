@@ -62,53 +62,16 @@
                     <div class="step-content" data-step="2">
                         <h5 class="fw-bold">What are you looking for?</h5>
                         <div class="row g-2 justify-content-center">
-                            @if($space->space_type == 'Hot Desk')
+                            @php
+                                $spaceType = $space->space_type ?: 'Coworking Space';
+                            @endphp
                             <div class="col-6 col-md-4 col-lg-3 d-flex align-items-start position-relative">
-                                <input type="radio" name="space_type" value="hot_desk" id="hotdesk" class="form-check-input me-2 posi-abs" required>
-                                <label for="hotdesk" class="selectable-image mb-0">
-                                    <img src="{{ asset('user-dash-img/step-image.png')}}" class="img-fluid" alt="Co-WorkSpace">
-                                    <div class="caption">Hot Desk</div>
+                                <input type="radio" name="space_type" value="{{ Str::slug($spaceType, '_') }}" id="bookedSpaceType" class="form-check-input me-2 posi-abs" required>
+                                <label for="bookedSpaceType" class="selectable-image mb-0">
+                                    <img src="{{ asset('user-dash-img/step-image.png')}}" class="img-fluid" alt="{{ $spaceType }}">
+                                    <div class="caption">{{ $spaceType }}</div>
                                 </label>
                             </div>
-                            @elseif($space->space_type == 'Dedicated Desk')
-                            <div class="col-6 col-md-4 col-lg-3 d-flex align-items-start position-relative">
-                                <input type="radio" name="space_type" value="dedicated_desk" id="dedicateddesk" class="form-check-input me-2 posi-abs">
-                                <label for="dedicateddesk" class="selectable-image mb-0">
-                                    <img src="{{ asset('user-dash-img/step-image.png')}}" class="img-fluid" alt="Private Office">
-                                    <div class="caption">Dedicated Desk</div>
-                                </label>
-                            </div>
-                            @elseif($space->space_type == 'Meeting Room')
-                            <div class="col-6 col-md-4 col-lg-3 d-flex align-items-start position-relative">
-                                <input type="radio" name="space_type" value="meeting_room" id="meetingroom" class="form-check-input me-2 posi-abs">
-                                <label for="meetingroom" class="selectable-image mb-0">
-                                    <img src="{{ asset('user-dash-img/step-image.png')}}" class="img-fluid" alt="Meeting Room">
-                                    <div class="caption">Meeting Room</div>
-                                </label>
-                            </div>
-                            @else
-                            <div class="col-6 col-md-4 col-lg-3 d-flex align-items-start position-relative">
-                                <input type="radio" name="space_type" value="hot_desk" id="hotdesk" class="form-check-input me-2 posi-abs" required>
-                                <label for="hotdesk" class="selectable-image mb-0">
-                                    <img src="{{ asset('user-dash-img/step-image.png')}}" class="img-fluid" alt="Co-WorkSpace">
-                                    <div class="caption">Hot Desk</div>
-                                </label>
-                            </div>
-                            <div class="col-6 col-md-4 col-lg-3 d-flex align-items-start position-relative">
-                                <input type="radio" name="space_type" value="dedicated_desk" id="dedicateddesk" class="form-check-input me-2 posi-abs">
-                                <label for="dedicateddesk" class="selectable-image mb-0">
-                                    <img src="{{ asset('user-dash-img/step-image.png')}}" class="img-fluid" alt="Private Office">
-                                    <div class="caption">Dedicated Desk</div>
-                                </label>
-                            </div>
-                            <div class="col-6 col-md-4 col-lg-3 d-flex align-items-start position-relative">
-                                <input type="radio" name="space_type" value="meeting_room" id="meetingroom" class="form-check-input me-2 posi-abs">
-                                <label for="meetingroom" class="selectable-image mb-0">
-                                    <img src="{{ asset('user-dash-img/step-image.png')}}" class="img-fluid" alt="Meeting Room">
-                                    <div class="caption">Meeting Room</div>
-                                </label>
-                            </div>
-                            @endif
 
                         </div>
                         <div class="text-danger small mt-2" id="space_type_error"></div>
@@ -117,20 +80,71 @@
                     <!-- Step 3 -->
                     <div class="step-content" data-step="3">
                         <h5 class="fw-bold">How long do you need it for?</h5>
-                        <div class="radio-box-group">
-                            <input type="radio" id="duration1" name="duration" value="0-3" required>
-                            <label for="duration1" class="radio-box">0–3 months</label>
-
-                            <input type="radio" id="duration2" name="duration" value="3-6">
-                            <label for="duration2" class="radio-box">3–6 months</label>
-
-                            <input type="radio" id="duration3" name="duration" value="6-12">
-                            <label for="duration3" class="radio-box">6–12 months</label>
-
-                            <input type="radio" id="duration4" name="duration" value="12+">
-                            <label for="duration4" class="radio-box">12+ months</label>
+                        @php
+                            $bookingPrices = $space->bookingPrices();
+                            $today = \App\Models\BookingRequest::localNow()->format('Y-m-d');
+                            $times = collect(range(0, 47))->map(fn ($half) => sprintf('%02d:%02d', intdiv($half, 2), $half % 2 * 30));
+                        @endphp
+                        <div class="d-flex gap-2 mb-2 justify-content-center">
+                            @foreach($bookingPrices as $type => $price)
+                            <input type="radio" class="btn-check" name="duration_type" value="{{ $type }}" id="duration_{{ $type }}" data-price="{{ $price }}" autocomplete="off" @checked(count($bookingPrices) === 1)>
+                            <label class="btn btn-outline-success" style="width: auto" for="duration_{{ $type }}">{{ ucfirst($type) }}{{ $price === null ? '' : ' (' . \App\Models\CoworkingSpace::formatPrice($price) . ' / ' . \App\Models\BookingRequest::DURATION_TYPES[$type] . ')' }}</label>
+                            @endforeach
                         </div>
-                        <div class="text-danger small mt-2" id="duration_error"></div>
+                        <div class="text-danger small mb-2" id="duration_type_error"></div>
+                        <div class="row g-3 mx-5">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="date" class="form-control" id="bookingStartDate" name="start_date" placeholder="Booking Start Date" min="{{ $today }}" required>
+                                    <label class="ps-1" for="bookingStartDate">Booking Start Date</label>
+                                </div>
+                                <div class="text-danger small mt-1 text-start" id="bookingStartDate_error"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="date" class="form-control" id="bookingEndDate" name="end_date" placeholder="Booking End Date" min="{{ $today }}" required>
+                                    <label class="ps-1" for="bookingEndDate">Booking End Date</label>
+                                </div>
+                                <div class="text-danger small mt-1 text-start" id="bookingEndDate_error"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="bookingStartTime" name="start_time" required>
+                                        <option value="">Select</option>
+                                        @foreach($times as $time)
+                                        <option value="{{ $time }}">{{ date('g:i A', strtotime($time)) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label class="ps-1" for="bookingStartTime">Start Time</label>
+                                </div>
+                                <div class="text-danger small mt-1 text-start" id="bookingStartTime_error"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="bookingEndTime" name="end_time" required>
+                                        <option value="">Select</option>
+                                        @foreach($times as $time)
+                                        <option value="{{ $time }}">{{ date('g:i A', strtotime($time)) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label class="ps-1" for="bookingEndTime">End Time</label>
+                                </div>
+                                <div class="text-danger small mt-1 text-start" id="bookingEndTime_error"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="bookingDuration" placeholder="Duration" value="-" readonly tabindex="-1">
+                                    <label class="ps-1" for="bookingDuration">Duration</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="bookingPrice" placeholder="Estimated Price" value="-" readonly tabindex="-1">
+                                    <label class="ps-1" for="bookingPrice">Estimated Price</label>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted mt-2 mb-0">Times are in Saudi Arabia time. By days, the first and the last day are both counted.</p>
                     </div>
 
                     <!-- Step 4 -->
@@ -169,13 +183,6 @@
 
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="date" class="form-control" id="startDate" name="estimated_start_date" placeholder="Estimated Start Date" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required>
-                                    <label class="ps-1" for="startDate">Estimated Start Date</label>
-                                </div>
-                                <div class="text-danger small mt-1 text-start" id="startDate_error"></div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-floating">
                                     <input type="text" class="form-control" id="company" name="company_name" placeholder="Company Name (Optional)">
                                     <label class="ps-1" for="company">Company Name (Optional)</label>
                                 </div>
@@ -197,7 +204,7 @@
                     <div class="step-content" data-step="5">
                         <h5 class="fw-bold">Co-WorkSpace Enquiry</h5>
                         <div class="finish-tick-mark mx-auto my-3"></div>
-                        <p>Your co-workspace enquiry has been submitted!</p>
+                        <p>Your booking request has been submitted! It is pending until the Embassy approves it.</p>
                         <div class="row justify-content-center">
                             <div class="col-md-4">
                                 <div class="bg-light px-3 py-3 text-start rounded">

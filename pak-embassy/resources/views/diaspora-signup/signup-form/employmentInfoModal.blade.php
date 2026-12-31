@@ -17,7 +17,7 @@
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-modal-level_id" class="form-label">Level</label>
                             <select id="ds-modal-level_id" name="level_id" class="form-select text-dark">
-                                <option class="text-mute" disabled selected value="">Select Level</option>
+                                <option class="text-mute" selected value="">Select Level</option>
                                 @foreach($levels as $level)
                                 <option class="text-dark" value="{{ $level->id }}">{{ $level->name }}</option>
                                 @endforeach
@@ -28,7 +28,7 @@
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-modal-influence_ability_id" class="form-label">Influence Ability</label>
                             <select id="ds-modal-influence_ability_id" name="influence_ability_id" class="form-select text-dark">
-                                <option class="text-mute" disabled selected value="">Select Influence Ability</option>
+                                <option class="text-mute" selected value="">Select Influence Ability</option>
                                 @foreach($influence_abilities as $influence_ability)
                                 <option class="text-dark" value="{{ $influence_ability->id }}">{{ $influence_ability->name }}</option>
                                 @endforeach

@@ -14,7 +14,7 @@
 @endsection
 @section("js-file")
     <script src="{{asset('js/jquery/ckeditor.js')}}"></script>
-    <script src="{{ asset('js/SuperAdmin/events-management.js') }}"></script>
+    <script src="{{ asset('js/SuperAdmin/events-management.js') }}?v=2"></script>
     <script>
         document.querySelector('.btn[data-bs-target="#exampleModalToggle2"]')?.addEventListener('click', function () {
             const modalElement = document.getElementById('exampleModalToggle2');

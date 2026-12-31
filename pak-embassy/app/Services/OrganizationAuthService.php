@@ -4,18 +4,51 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Image;
-use App\Models\Product;
+use App\Models\Skill;
 use App\Models\Organization;
+use App\Models\Lov;
 use App\Models\LovType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class OrganizationAuthService
 {
+    /** CR-003: the Embassy's company record, which the invited representative completes later. */
+    public function createInvitedCompany(array $data): Organization
+    {
+        return DB::transaction(function () use ($data) {
+            $login = $this->createOrUpdateOrganizationAdmin($data);
+
+            return $login->organization()->create([
+                'organization_type' => $data['organization_type'],
+                'name' => $data['name'],
+                'ceo_email' => $data['ceo_email'],
+                'has_ksa_registered_company' => null,
+                'has_company_certificate' => null,
+                'step' => 0,
+                'is_verified' => 0,
+                'invited_at' => now(),
+            ]);
+        });
+    }
+
     public function handleCompanyIdentityStep(array $data, $organization_id)
     {
         return DB::transaction(function () use ($data, $organization_id) {
+
+            // Unanswered must be saved as unknown; the column would otherwise default to "Yes"
+            $data += ['has_ksa_registered_company' => null];
+
+            // A corrected email must stay with the same company. Once registered, only staff can change it.
+            $organization = $organization_id ? Organization::find($organization_id) : null;
+            if ($organization && strcasecmp((string) $organization->ceo_email, $data['ceo_email']) !== 0) {
+                if ($organization->step >= 6) {
+                    throw ValidationException::withMessages(['ceo_email' => 'The email of a registered company cannot be changed here.']);
+                }
+                $this->changeLoginEmail($organization, $data['ceo_email']);
+            }
 
             $user = $this->createOrUpdateOrganizationAdmin($data);
             $organization = $user->organization()->updateOrCreate(
@@ -35,7 +68,7 @@ class OrganizationAuthService
                     'representative_name',
                     'representative_contact',
                     'representative_email'
-                ])->toArray() + ['step' => '1']
+                ])->toArray() + ['step' => $this->furthestStep($organization, 1)]
             );
 
             if (isset($data['company_logo'])) {
@@ -44,6 +77,12 @@ class OrganizationAuthService
 
             return $organization;
         });
+    }
+
+    /** Going back to correct an earlier step must not undo the progress already made. */
+    private function furthestStep(?Organization $organization, int $step): int
+    {
+        return max((int) $organization?->step, $step);
     }
 
     protected function storeCompanyLogo(User $user, $logo)
@@ -63,13 +102,65 @@ class OrganizationAuthService
         }
     }
 
+    /**
+     * Move a company's login to a new email, so the edit keeps the same account and
+     * company instead of starting new ones.
+     */
+    public function changeLoginEmail(Organization $organization, string $email): void
+    {
+        $login = $organization->user ?? User::where('email', $organization->ceo_email)->first();
+        if (!$login) {
+            return;
+        }
+
+        User::releaseDeletedEmail($email);
+        if (User::withTrashed()->where('email', $email)->whereKeyNot($login->id)->exists()) {
+            throw ValidationException::withMessages(['ceo_email' => 'This email is already used by another account.']);
+        }
+
+        $login->update(['email' => $email]);
+        $organization->update(['user_id' => $login->id, 'ceo_email' => $email]);
+    }
+
+    /** Optional identity details the company changes itself after registration. */
+    public function updateOwnIdentity(Organization $organization, User $login, array $data): void
+    {
+        $organization->update(collect($data)->except('company_logo')->all());
+
+        $login->update(['name' => $organization->ceo_name ?? $organization->name, 'phone' => $organization->ceo_contact]);
+
+        if (isset($data['company_logo'])) {
+            $this->storeCompanyLogo($login, $data['company_logo']);
+        }
+    }
+
     protected function createOrUpdateOrganizationAdmin(array $data)
     {
+        User::releaseDeletedEmail($data['ceo_email']);
+
+        // Other deleted accounts keep their email, so it cannot be used for a new one
+        if (User::onlyTrashed()->where('email', $data['ceo_email'])->exists()) {
+            throw ValidationException::withMessages(['ceo_email' => 'This email belongs to a deleted account. Please use another email.']);
+        }
+
+        // The account with this email is overwritten below, so it must never be a staff login
+        if (User::staff()->where('email', $data['ceo_email'])->exists()) {
+            throw ValidationException::withMessages([
+                'ceo_email' => 'This email belongs to an Embassy staff account. Please use another email.',
+            ]);
+        }
+
+        // Nor may it take over the account of an individual
+        $hasRole = fn (string $role) => fn ($roles) => $roles->where('name', $role);
+        if (User::where('email', $data['ceo_email'])->whereHas('roles', $hasRole('customer'))->whereDoesntHave('roles', $hasRole('organization_admin'))->exists()) {
+            throw ValidationException::withMessages(['ceo_email' => 'This email is already used by an individual. Please use another email.']);
+        }
+
         $user = User::updateOrCreate(
             ['email' => $data['ceo_email']],
             [
-                'name' => $data['ceo_name'],
-                'phone' => $data['ceo_contact'],
+                'name' => $data['ceo_name'] ?? $data['name'],
+                'phone' => $data['ceo_contact'] ?? null,
                 'is_active' => 0,
             ]
         );
@@ -83,95 +174,76 @@ class OrganizationAuthService
 
     public function handleCompanyInfoStep(array $data, int $organizationId)
     {
-        $organization = Organization::updateOrCreate(
-            ['id' => $organizationId],
-            [
-                'company_type' => $data['company_type'],
-                'years_of_experience' => $data['years_of_experience'],
-                'no_of_staff' => $data['no_of_staff'],
-                'has_company_certificate' => $data['has_company_certificate'],
-                'reference' => $data['reference'] ?? null,
-                'no_of_projects' => $data['no_of_projects'],
-                'reference_project' => $data['reference_project'] ?? null,
-                'step' => '2',
-            ]
-        );
-
-        $user = User::where('email', $organization->ceo_email)->first();
-        if ($user && isset($data['industry_area']) && !empty($data['industry_area'])) {
-            // Ensure industry_area is an integer
-            $industryAreaId = is_array($data['industry_area']) ? (int) ($data['industry_area'][0] ?? 0) : (int) $data['industry_area'];
-            
-            if ($industryAreaId > 0) {
-                DB::table('user_attributes')->updateOrInsert(
-                    [
-                        'user_id' => $user->id,
-                        'attribute_type' => \App\Models\Lov::class,
-                    ],
-                    [
-                        'attribute_id' => $industryAreaId,
-                        'updated_at' => now(),
-                        'created_at' => now(),
-                    ]
-                );
-            }
-        }
-
-        $industryArea = $user->lovs()
-            ->where('lovs.lov_type_id', LovType::idFromSlug('industry-type-ksa'))
-            ->get();
-        $organization->industry_area = $industryArea;
+        $organization = Organization::findOrFail($organizationId);
+        $this->saveCompanyInfo($organization, $data);
+        $organization->update(['step' => $this->furthestStep($organization, 2)]);
+        $organization->industry_area = User::where('email', $organization->ceo_email)->firstOrFail()->company_industry()->get();
 
         return $organization;
     }
 
+    /** Every field is optional; whatever is left empty is saved as empty. */
+    public function saveCompanyInfo(Organization $organization, array $data): void
+    {
+        $organization->update([
+            'company_type' => $data['company_type'] ?? null,
+            'years_of_experience' => $data['years_of_experience'] ?? null,
+            'no_of_staff' => $data['no_of_staff'] ?? null,
+            'has_company_certificate' => $data['has_company_certificate'] ?? null,
+            'reference' => $data['reference'] ?? null,
+            'no_of_projects' => $data['no_of_projects'] ?? null,
+            'reference_project' => $data['reference_project'] ?? null,
+        ]);
+
+        $user = User::where('email', $organization->ceo_email)->firstOrFail();
+        $industryTypeId = LovType::idFromSlug(LovType::INDUSTRY_TYPE_KSA);
+
+        DB::table('user_attributes')
+            ->where('user_id', $user->id)
+            ->where('attribute_type', Lov::class)
+            ->whereIn('attribute_id', Lov::where('lov_type_id', $industryTypeId)->select('id'))
+            ->delete();
+
+        if (!empty($data['industry_area'])) {
+            $user->lovs()->attach((int) $data['industry_area'], ['lov_type_id' => $industryTypeId, 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
     public function handleProductsInfoStep(array $data, int $organizationId)
     {
-        $organization = Organization::findOrFail($organizationId);
-        
-        // Get existing product IDs for this organization
-        $existingProductIds = $organization->products->pluck('id')->toArray();
-        
-        // Track which product IDs are being updated
-        $updatedProductIds = [];
-        
-        // Process each product from the form
-        foreach ($data['name'] as $index => $productName) {
-            $productId = isset($data['product_id'][$index]) && !empty($data['product_id'][$index]) 
-                ? $data['product_id'][$index] 
-                : null;
-            
-            $capabilities = $data['capabilities'][$index] ?? '';
-            
-            if ($productId) {
-                // Update existing product by ID
-                Product::where('id', $productId)
-                    ->where('organization_id', $organizationId)
-                    ->update([
-                        'name' => $productName,
-                        'capabilities' => $capabilities,
-                    ]);
-                $updatedProductIds[] = $productId;
-            } else {
-                // Create new product
-                $newProduct = Product::create([
-                    'organization_id' => $organizationId,
-                    'name' => $productName,
-                    'capabilities' => $capabilities,
-                ]);
-                $updatedProductIds[] = $newProduct->id;
+        $organization = $this->saveProducts(Organization::findOrFail($organizationId), $data);
+
+        $organization->update(['step' => $this->furthestStep($organization, 3)]);
+
+        return $organization;
+    }
+
+    /**
+     * Make the company's products match the submitted rows. Rows without a name are
+     * ignored, and saved products that are no longer in the rows are removed.
+     */
+    public function saveProducts(Organization $organization, array $data)
+    {
+        $existing = $organization->products()->get()->keyBy('id');
+        $keptIds = [];
+
+        foreach ($data['name'] ?? [] as $index => $name) {
+            if (blank($name)) {
+                continue;
             }
+
+            $values = ['name' => $name, 'capabilities' => $data['capabilities'][$index] ?? ''];
+            $product = $existing->get($data['product_id'][$index] ?? null);
+
+            if ($product) {
+                $product->update($values);
+            } else {
+                $product = $organization->products()->create($values);
+            }
+            $keptIds[] = $product->id;
         }
-        
-        // Delete products that were removed from the form
-        $productsToDelete = array_diff($existingProductIds, $updatedProductIds);
-        if (!empty($productsToDelete)) {
-            Product::where('organization_id', $organizationId)
-                ->whereIn('id', $productsToDelete)
-                ->delete();
-        }
-        
-        Organization::where('id', $organizationId)->update(['step' => '3']);
+
+        $organization->products()->whereNotIn('id', $keptIds)->delete();
 
         return $organization->load('products');
     }
@@ -179,10 +251,16 @@ class OrganizationAuthService
     public function handleServiceInfoStep(array $data, int $organizationId)
     {
         $organization = Organization::findOrFail($organizationId);
+        $organization->update(['step' => $this->furthestStep($organization, 4)]);
+
+        return $this->saveServiceInfo($organization, $data);
+    }
+
+    public function saveServiceInfo(Organization $organization, array $data)
+    {
         $organization->update([
             'ip'                  => $data['ip'] ?? '',
             'staff_certification' => $data['staff_certification'] ?? '',
-            'step'                => 4,
         ]);
         $user = User::where('email', $organization->ceo_email)->firstOrFail();
         
@@ -226,6 +304,14 @@ class OrganizationAuthService
             $skills = array_map('intval', array_filter($skills));
         }
         
+        // Remove skills that were unticked (only those the form offers)
+        DB::table('user_attributes')
+            ->where('user_id', $user->id)
+            ->where('attribute_type', \App\Models\Skill::class)
+            ->whereIn('attribute_id', Skill::where('is_active', true)->where('type', 'business')->select('id'))
+            ->whereNotIn('attribute_id', $skills)
+            ->delete();
+
         foreach ($skills as $skillId) {
             if (!empty($skillId) && $skillId > 0) {
                 DB::table('user_attributes')->updateOrInsert(
@@ -278,6 +364,15 @@ class OrganizationAuthService
     public function handlePasscodeStep(int $organizationId, string $passcode)
     {
         $organization = Organization::with(['products', 'user.images'])->findOrFail($organizationId);
+        if ($organization->step >= 6) {
+            throw ValidationException::withMessages(['passcode' => 'This company is already registered. Please log in.']);
+        }
+
+        // An invited company may not reach the end without the one mandatory field (CR-003)
+        if ($organization->isPendingInvitation() && $organization->organization_type !== 'KSA' && blank($organization->secp_registration_number)) {
+            throw ValidationException::withMessages(['secp_registration_number' => 'Please enter your SECP registration number first.']);
+        }
+
         $user = $organization->user;
         $user->update([
             'passcode' => Hash::make($passcode),
@@ -306,9 +401,17 @@ class OrganizationAuthService
     public function handleAccountVerification($request)
     {
         $organization = Organization::findOrFail($request->organization_id);
-        $organization->update(['step' => 6, 'is_verified' => 1]);
         $user = User::where('email', $organization->ceo_email)->firstOrFail();
+
+        // Step 5 is only reached by accepting the disclaimer (CR-015); 6 is already registered
+        if ((int) $organization->step !== 5) {
+            throw ValidationException::withMessages(['disclaimer' => 'Please set your passcode and accept the disclaimer first.']);
+        }
+
+        $organization->update(['step' => 6, 'is_verified' => 1]);
         $user->update(['is_active' => 1,'step' => 6,]);
+        $user->acceptDisclaimer();
+        InvitationService::complete($user);
         Auth::login($user, true);
     }
 

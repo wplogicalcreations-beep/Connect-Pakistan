@@ -29,38 +29,16 @@ function initializeOrganizationTypeToggle() {
         else el.removeAttribute('required');
     }
 
-    function toggleOptionalUI(key, isOptional) {
-        const req = document.querySelectorAll(`.${key}-required`);
-        const opt = document.querySelectorAll(`.${key}-optional`);
-        req.forEach(n => n.classList.toggle('d-none', isOptional));
-        opt.forEach(n => n.classList.toggle('d-none', !isOptional));
-    }
-
     function applyOrgType(type) {
         orgTypeInput.value = type;
         const isKsa = type === 'KSA';
         const pakOnlyFields = ['secp_registration_number', 'pseb_registration_number', 'pasha_registration_number', 'has_ksa_registered_company'];
 
-        // PAK: website/CEO email/name/logo optional (validate only if filled)
-        // KSA: all mandatory
-        setFieldRequired('website_url', isKsa);
-        setFieldRequired('ceo_name', isKsa);
-        setFieldRequired('ceo_email', true); // Always required
-        setFieldRequired('formFile', isKsa); // company_logo
-        pakOnlyFields.forEach((fieldId) => setFieldRequired(fieldId, !isKsa));
+        // SECP is the only mandatory profile field, and only for Pakistani companies (CR-012)
+        setFieldRequired('secp_registration_number', !isKsa);
 
         document.querySelectorAll('.org-pak-only').forEach((el) => {
             el.classList.toggle('d-none', isKsa);
-        });
-
-        toggleOptionalUI('website', !isKsa);
-        toggleOptionalUI('ceo-name', !isKsa);
-        toggleOptionalUI('company-logo', !isKsa);
-
-        // Clear errors for fields that just became optional
-        ['website_url', 'ceo_name', 'company_logo', ...pakOnlyFields].forEach((name) => {
-            const err = document.getElementById(`${name}_error`);
-            if (err && !isKsa) err.textContent = '';
         });
 
         if (isKsa) {
@@ -370,9 +348,11 @@ function initializePasscodeInputs() {
 }
 
 // Form validation
+// Required fields, plus the optional company fields whose format is checked when filled in
+const CHECKED_FIELDS = 'input[required], select[required], #companyIdentityForm input[name]:not([type="hidden"])';
+
 function initializeFormValidation() {
-    // Add validation to all required fields
-    const requiredFields = document.querySelectorAll('input[required], select[required]');
+    const requiredFields = document.querySelectorAll(CHECKED_FIELDS);
 
     requiredFields.forEach(field => {
         field.addEventListener('blur', function() {
@@ -674,10 +654,18 @@ function checkStep1ButtonState() {
     }
 }
 
+// A mistyped number (e.g. "12-") reads as empty, so optional number fields must be
+// checked here or the entry would be lost without a word
+function hasMistypedNumber(container) {
+    const field = [...container.querySelectorAll('input[type="number"]')].find(input => input.validity.badInput);
+    if (field) field.reportValidity();
+    return Boolean(field);
+}
+
 function validateCurrentStep() {
 
     const currentStepElement = document.getElementById(`step${currentStep}`);
-    const requiredFields = currentStepElement.querySelectorAll('input[required], select[required]');
+    const requiredFields = currentStepElement.querySelectorAll(CHECKED_FIELDS);
     let isValid = true;
 
     requiredFields.forEach(field => {
@@ -685,6 +673,10 @@ function validateCurrentStep() {
             isValid = false;
         }
     });
+
+    if (isValid && hasMistypedNumber(currentStepElement)) {
+        isValid = false;
+    }
 
     // Special validation for passcode step
     if (currentStep === 5) {
@@ -733,6 +725,11 @@ function validatePasscode() {
         isValid = false;
     }
 
+    if (!document.getElementById('disclaimer').checked) {
+        showErrorById('disclaimer_error', 'Please accept the disclaimer to complete the registration.');
+        isValid = false;
+    }
+
     return isValid;
 }
 
@@ -745,7 +742,7 @@ function showErrorById(errorId, message) {
 }
 
 function clearPasscodeErrors() {
-    const errorIds = ['passcode_error', 'passcode_confirmation_error', 'termsCheck_error'];
+    const errorIds = ['passcode_error', 'passcode_confirmation_error', 'termsCheck_error', 'disclaimer_error'];
     errorIds.forEach(id => {
         const errorElement = document.getElementById(id);
         if (errorElement) {
@@ -777,29 +774,29 @@ function showPreview() {
     }
 }
 
-function showAuthModal() {
-    // Get email from CEO email field
-    const emailInput = document.querySelector('#ceo_email');
-    let email = '';
-    if (emailInput) {
-        email = emailInput.value;
-    }
-    
-    // Display email in modal
-    if (email) {
-        $('#authModalEmail').text(email);
-    }
-    
-    const authModal = new bootstrap.Modal(document.getElementById('authModal'));
-    authModal.show();
-
-    // Focus on first OTP input
-    setTimeout(() => {
-        const firstOtpInput = document.querySelector('#authModal .passcode-digit');
-        if (firstOtpInput) {
-            firstOtpInput.focus();
+// Last step of company sign-up. The emailed invitation link already proved the address (CR-002).
+function completeCompanyRegistration(button) {
+    button.disabled = true;
+    $.ajax({
+        url: accountVerificationUrl,
+        type: "POST",
+        data: { organization_id: organizationId },
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function() {
+            Swal.fire({
+                title: 'Success!',
+                text: 'Organization has been registered successfully.',
+                icon: 'success',
+                confirmButtonText: 'OK'
+            }).then(() => { window.location.href = dashboardUrl; });
+        },
+        error: function(xhr) {
+            button.disabled = false;
+            showToast(xhr.responseJSON?.error || xhr.responseJSON?.message || 'Something went wrong', 'error');
         }
-    }, 500);
+    });
 }
 
 function showVerifiedModal() {
@@ -834,7 +831,8 @@ function showVerifiedModal() {
             });
         },
         error: function(xhr) {
-            showToast(xhr.responseJSON?.error || 'Something went wrong', 'error');
+            confirmBtn.disabled = false;
+            showToast(xhr.responseJSON?.error || xhr.responseJSON?.message || 'Something went wrong', 'error');
         }
     });
 }
@@ -1311,6 +1309,9 @@ function submitProductInfo() {
                 resolve(true);
             },
             error: function (xhr) {
+                // Product rows share one field name, so their message is shown under the form
+                const errors = xhr.status === 422 ? xhr.responseJSON?.errors : null;
+                if (errors) $("#step3Errors").empty().append($('<div class="text-danger"></div>').text(Object.values(errors)[0][0]));
                 handleAjaxError(xhr, nextBtn, resolve);
             }
         });
@@ -1371,6 +1372,7 @@ function submitPasscode() {
                 resolve(true);
             },
             error: function (xhr) {
+                Object.entries(xhr.responseJSON?.errors || {}).forEach(([field, messages]) => showErrorById(`${field}_error`, messages[0]));
                 resolve(false);
             }
         });
@@ -1398,6 +1400,12 @@ document.addEventListener("input", function(e) {
     }
 });
 
+// Unanswered yes/no questions stay blank
+function yesNo(value) {
+    if (value === null || value === undefined) return '';
+    return Number(value) ? 'YES' : 'NO';
+}
+
 function populatePreview(data) {
     const org = data.organization;
     const serviceDomains = data.serviceDomains;
@@ -1408,14 +1416,14 @@ function populatePreview(data) {
     document.querySelector('.secp-no').textContent = org.secp_registration_number || '';
     document.querySelector('.pasha-no').textContent = org.pasha_registration_number || '';
     document.querySelector('.ceo-contact').textContent = org.ceo_contact || '';
-    document.querySelector('.reg-comp-ksa').textContent = org.has_ksa_registered_company ? 'YES' : 'NO';
+    document.querySelector('.reg-comp-ksa').textContent = yesNo(org.has_ksa_registered_company);
     document.querySelector('.company-rep-name').textContent = org.representative_name || '';
     document.querySelector('.company-rep-email').textContent = org.representative_email || '';
     document.querySelector('.website-url').textContent = org.website_url || '';
     document.querySelector('.pseb-no').textContent = org.pseb_registration_number || '';
     document.querySelector('.ceo-name').textContent = org.ceo_name || '';
     document.querySelector('.ceo-email').textContent = org.ceo_email || '';
-    document.querySelector('.ksa-entity-name').textContent = org.representative_name || '';
+    document.querySelector('.ksa-entity-name').textContent = org.saudi_entity_name || '';
     document.querySelector('.company-rep-contact').textContent = org.representative_contact || '';
 
     // Company logo
@@ -1430,26 +1438,27 @@ function populatePreview(data) {
     // 2. Company Information
     document.querySelector('.company-type').textContent = org.company_type || '';
     document.querySelector('.staff-count').textContent = org.no_of_staff || '';
-    if (industryArea && industryArea.length > 0) {
+    if (industryArea) {
         document.querySelector('.industry-area').textContent = industryArea.map(d => d.name).join(', ');
     }
-    document.querySelector('.project-count').textContent = org.no_of_projects || '';
-    document.querySelector('.experience-years').textContent = org.years_of_experience ? org.years_of_experience + ' Years' : '';
-    document.querySelector('.has-certificate').textContent = org.has_certificate ? 'YES' : 'NO';
+    document.querySelector('.project-count').textContent = org.no_of_projects ?? '';
+    document.querySelector('.experience-years').textContent = (org.years_of_experience ?? '') === '' ? '' : org.years_of_experience + ' Years';
+    document.querySelector('.has-certificate').textContent = yesNo(org.has_company_certificate);
     document.querySelector('.reference-clients').textContent = org.reference || '';
     document.querySelector('.reference-projects').textContent = org.reference_project || '';
 
     // 3. Product Information (multiple)
-    if (org.products && org.products.length > 0) {
+    // (each response only carries some sections; an empty list means the section was cleared)
+    if (org.products) {
         document.querySelector('.product-names').textContent = org.products.map(p => p.name).join(', ');
-        document.querySelector('.product-capabilities').textContent = org.products.map(p => p.capabilities).join(', ');
+        document.querySelector('.product-capabilities').textContent = org.products.map(p => p.capabilities || '-').join(', ');
     }
 
     // 4. Service Information
-    if (serviceDomains && serviceDomains.length > 0) {
+    if (serviceDomains) {
         document.querySelector('.service-domains').textContent = serviceDomains.map(d => d.name).join(', ');
     }
-    if (skills && skills.length > 0) {
+    if (skills) {
         document.querySelector('.skills').textContent = skills.map(s => s.name).join(', ');
     }
     document.querySelector('.ip-implement').textContent = org.ip || '';
@@ -1523,7 +1532,7 @@ function previewCompanyIdentityModal(data) {
     $('#ceo_name-modal').val(org.ceo_name || '');
     $('#ceo_contact-modal').val(org.ceo_contact || '');
     $('#ceo_email-modal').val(org.ceo_email || '');
-    $('#has_ksa_registered_company-modal').val(org.has_ksa_registered_company ? 1 : 0);
+    $('#has_ksa_registered_company-modal').val(org.has_ksa_registered_company == null ? '' : Number(org.has_ksa_registered_company));
     $('#saudi_entity_name-modal').val(org.saudi_entity_name || '');
     $('#representative_name-modal').val(org.representative_name || '');
     $('#representative_contact-modal').val(org.representative_contact || '');
@@ -1541,6 +1550,7 @@ function previewCompanyIdentityModal(data) {
 function submitCompanyIdentityModal() {
     let form = $("#companyIdentityForm-modal")[0];
     let formData = new FormData(form);
+    formData.append("organization_type", document.getElementById('organization_type').value);
     formData.append("organization_id", organizationId);
     let updateBtn = document.getElementById("updateButtonStep1");
     $("#step1ErrorsModal").html('');
@@ -1596,17 +1606,18 @@ function previewCompanyInformationModal(data) {
     const industryArea = data.industryArea;
 
     $('#company_type-modal').val(org.company_type || '');
-    $('#years_of_experience-modal').val(org.years_of_experience || '');
+    $('#years_of_experience-modal').val(org.years_of_experience ?? '');
     $('#no_of_staff-modal').val(org.no_of_staff || '');
-    $('#has_company_certificate-modal').val(org.has_certificate ? 1 : 0);
-    $('#industry_area-modal').val(industryArea[0].id);
+    $('#has_company_certificate-modal').val(org.has_company_certificate == null ? '' : Number(org.has_company_certificate));
+    $('#industry_area-modal').val(industryArea?.[0]?.id ?? '');
     $('#reference-modal').val(org.reference || '');
-    $('#no_of_projects-modal').val(org.no_of_projects || '');
+    $('#no_of_projects-modal').val(org.no_of_projects ?? '');
     $('#reference_project-modal').val(org.reference_project || '');
 }
 
 function submitCompanyInformationModal() {
     let form = $("#companyInformationForm-modal")[0];
+    if (hasMistypedNumber(form)) return;
     let formData = new FormData(form);
     formData.append("organization_id", organizationId);
     let updateBtn = document.getElementById("updateButtonStep2");
@@ -1659,12 +1670,12 @@ function previewProductInformationModal(data) {
             <div class="row mb-3 product-row">
                 <input type="hidden" name="product_id[]" value="${product.id || ''}">
                 <div class="col-md-6 mb-4 position-relative">
-                    <label class="form-label">Product Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="name[]" placeholder="Enter Product Name" value="${product.name || ''}" required>
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-control" name="name[]" placeholder="Enter Product Name" value="${product.name || ''}">
                 </div>
                 <div class="col-md-6 mb-4 position-relative">
-                    <label class="form-label">Product Capabilities <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="capabilities[]" placeholder="Enter Product Capabilities" value="${product.capabilities || ''}" required>
+                    <label class="form-label">Product Capabilities</label>
+                    <input type="text" class="form-control" name="capabilities[]" placeholder="Enter Product Capabilities" value="${product.capabilities || ''}">
                 </div>
             </div>
         `;
@@ -1675,12 +1686,12 @@ function previewProductInformationModal(data) {
         const emptyRow = `
             <div class="row mb-3 product-row">
                 <div class="col-md-6 mb-4 position-relative">
-                    <label class="form-label">Product Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="name[]" placeholder="Enter Product Name" required>
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-control" name="name[]" placeholder="Enter Product Name">
                 </div>
                 <div class="col-md-6 mb-4 position-relative">
-                    <label class="form-label">Product Capabilities <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="capabilities[]" placeholder="Enter Product Capabilities" required>
+                    <label class="form-label">Product Capabilities</label>
+                    <input type="text" class="form-control" name="capabilities[]" placeholder="Enter Product Capabilities">
                 </div>
             </div>
         `;
@@ -2078,7 +2089,7 @@ window.nextStep = nextStep;
 window.prevStep = prevStep;
 window.prevStepIndividual =prevStepIndividual;
 window.showPreview = showPreview;
-window.showAuthModal = showAuthModal;
+window.completeCompanyRegistration = completeCompanyRegistration;
 window.showVerifiedModal = showVerifiedModal;
 window.addNewProduct = addNewProduct;
 window.removeProduct = removeProduct;

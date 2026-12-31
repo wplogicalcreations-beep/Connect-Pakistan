@@ -2,6 +2,7 @@
     <td>{{ $serialNumber }}</td>
     <td>{{ $event['name'] }}</td>
     <td>{{ $event['type'] }}</td>
+    <td>{{ $event['mode'] }}</td>
     <td>{{ $event['registered_users'] }}</td>
     <td>{{ $event['event_date'] ? \Carbon\Carbon::parse($event['event_date'])->format('d/m/Y') : '-' }}</td>
     <td>{{ $event['start_time'] ? \Carbon\Carbon::parse($event['start_time'])->format('h:i A') : '-' }}</td>

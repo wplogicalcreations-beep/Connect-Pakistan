@@ -25,7 +25,9 @@
                             </label>
                         </div>
                         <div class="chose-btn mt-2 d-flex justify-content-end align-items-center">
+                            @can('edit_general_settings')
                             <button type="submit" class="btn btn-common-bg">Update</button>
+                            @endcan
                         </div>
                     </form>
                 </div>
@@ -51,7 +53,9 @@
                         </div>
 
                         <div class="chose-btn mt-2 d-flex justify-content-end align-items-center">
+                            @can('edit_general_settings')
                             <button type="submit" class="btn btn-common-bg">Update</button>
+                            @endcan
                         </div>
                     </form>
                 </div>
@@ -105,7 +109,41 @@
                             </div>
 
                             <div class="upload-btns">
+                                @can('edit_general_settings')
                                 <button type="submit" class="btn btn-common-bg">Update</button>
+                                @endcan
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <hr class="my-5">
+
+            {{-- Invitations (CR-002) --}}
+            <div class="col-md-10">
+                <h4 class="fw-bold">Invitations</h4>
+                <div class="social-links-setting">
+                    <form action="{{ route('settings.general.store') }}" method="POST">
+                        @csrf
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating floating-custom">
+                                    <input type="number" class="form-control" name="invitation_valid_hours" min="1" max="720" required
+                                           value="{{ old('invitation_valid_hours', $settings->invitation_valid_hours ?? 48) }}"
+                                           id="invitationValidHours" placeholder="Hours">
+                                    <label for="invitationValidHours">Invitation link valid for (hours)</label>
+                                </div>
+                                @error('invitation_valid_hours')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
+                                <div class="text-muted small mt-1">1 to 720 hours. Applies to invitations sent or resent from now on.</div>
+                            </div>
+
+                            <div class="upload-btns">
+                                @can('edit_general_settings')
+                                <button type="submit" class="btn btn-common-bg">Update</button>
+                                @endcan
                             </div>
                         </div>
                     </form>

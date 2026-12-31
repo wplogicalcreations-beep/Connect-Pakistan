@@ -31,6 +31,7 @@
             </a>
 
             <ul class="dropdown-menu dropdown-menu-end">
+                @can('edit_role')
                 <li>
                     <a class="dropdown-item" href="#" 
                     data-bs-toggle="modal"
@@ -41,6 +42,8 @@
                         <img src="{{ asset('images/edit.svg') }}" class="me-2" alt="Edit-icon">Edit
                     </a>
                 </li>
+                @endcan
+                @can('delete_role')
                 <li>
                     <a class="dropdown-item" href="#" 
                     data-bs-toggle="modal"
@@ -49,6 +52,7 @@
                         <img src="{{ asset('images/delete-icon.svg') }}" class="me-2" alt="Delete-icon">Delete
                     </a>
                 </li>
+                @endcan
             </ul>
         </div>
     </td>

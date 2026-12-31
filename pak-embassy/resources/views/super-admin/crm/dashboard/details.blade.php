@@ -176,7 +176,7 @@
                                             {{-- <td class="td-lead-id">{{ $user->lead_id ?? 'N/A' }}</td> --}}
                                             <td class="td-lead-type">{{ $actionItem->action }}</td>
                                             <td class="td-email">{{ $actionItem->description }}</td>
-                                            <td class="td-phone">{{ $actionItem->assignedUser?->name }}</td>
+                                            <td class="td-phone">{{ $actionItem->assignedUser?->display_name }}</td>
                                             <td class="td-date">{{ $actionItem->due_date ? \Carbon\Carbon::parse($actionItem->due_date)->format('d/m/Y') : '-' }}</td>
                                             <td class="td-status">
                                             {{ $actionItem->status}}

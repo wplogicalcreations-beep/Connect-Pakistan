@@ -9,6 +9,7 @@
         <div class="row">
             <div class="col-12 col-md-9 ps-4">
                 <x-filter-search-box tableId="eventsTable" paginationContainer="pagination-container" />
+                <x-event-mode-filter />
             </div>
             <div class="col-12 col-md-3 text-end my-3 mt-md-0 d-flex gap-2 flex-wrap">
                 <x-export-buttons title="Events Report" filename="events-report" class="flex-fill" />
@@ -24,6 +25,8 @@
                                 <th>Event Name <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
                                 </th>
                                 <th>Event Type <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
+                                </th>
+                                <th>Event Mode <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
                                 </th>
                                 <th>Registered Users <img class="sort-arrow" src="images/sort-arrow.svg"
                                         alt="Sort Arrow">

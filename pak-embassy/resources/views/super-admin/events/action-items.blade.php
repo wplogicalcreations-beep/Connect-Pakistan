@@ -8,15 +8,27 @@
     </div>
     <div class="card border-0 py-3 px-2">
         <div class="row">
-            <div class="col-md-12 mb-3">
+            <div class="col-md-4 mb-3">
+                {{-- replace() keeps the filter out of the history, so Go Back still returns to the events list --}}
+                <select class="form-select ms-2" style="max-width: 220px;" autocomplete="off" aria-label="Filter by lead"
+                        onchange="window.location.replace(window.location.pathname + '?is_lead=' + this.value)">
+                    <option value="">All Action Items</option>
+                    <option value="1" @selected(request('is_lead') === '1')>Leads</option>
+                    <option value="0" @selected(request('is_lead') === '0')>Regular Action Items</option>
+                </select>
+            </div>
+            <div class="col-md-8 mb-3">
                 <div class="text-end">
-                    <x-export-buttons title="Action Items" :filename="'action-items-' . Str::slug($event->name)" on-page />
+                    <x-export-buttons title="Action Items" :filename="'action-items-' . Str::slug($event->name)" on-page
+                        :columns="\App\Models\ActionItem::EXPORT_COLUMNS" />
+                    @can('edit_events')
                     <a href="#" class="btn btn-success" 
                        data-bs-toggle="modal" 
                        data-bs-target="#addActionItemModal"
                        onclick="openAddActionItemModal({{ $event->id }})">
                         + Add New Action
                     </a>
+                    @endcan
                 </div>
             </div>
             <div class="col-md-12">
@@ -31,43 +43,35 @@
                                 <th>Due Date</th>
                                 <th>Status</th>
                                 <th>Comment</th>
+                                <th>Is Lead</th>
+                                <th>Lead Description</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="actionItemsTableBody">
                             @forelse($actionItems as $item)
-                                @php
-                                    $statusClass = $item->status === 'completed' ? 'bg-success' : 
-                                                   ($item->status === 'in_progress' ? 'bg-warning' : 
-                                                   ($item->status === 'cancelled' ? 'bg-danger' : 'bg-secondary'));
-                                    $statusLabel = $item->status === 'completed' ? 'Completed' : 
-                                                   ($item->status === 'in_progress' ? 'In Progress' : 
-                                                   ($item->status === 'cancelled' ? 'Cancelled' : 'Pending'));
-                                @endphp
                                 <tr id="action-item-row-{{ $item->id }}">
-                                    <td>{{ $event->name }}</td>
-                                    <td>{{ $item->action ?? '-' }}</td>
-                                    <td>{{ $item->description ?? '-' }}</td>
-                                    <td>{{ $item->assignedUser ? $item->assignedUser->name : '-' }}</td>
-                                    <td>{{ $item->due_date ? \Carbon\Carbon::parse($item->due_date)->format('d/m/Y') : '-' }}</td>
-                                    <td><span class="badge {{ $statusClass }}">{{ $statusLabel }}</span></td>
-                                    <td>{{ $item->comment ?? '---' }}</td>
+                                    @include('super-admin.events.action-item-cells')
                                     <td>
+                                        @can('edit_events')
                                         <button class="btn btn-sm btn-primary" 
                                                 onclick="openEditActionItemModal({{ $item->id }})"
                                                 data-bs-toggle="modal" 
                                                 data-bs-target="#editActionItemModal">
                                             Edit
                                         </button>
+                                        @endcan
+                                        @can('edit_events')
                                         <button class="btn btn-sm btn-danger" 
                                                 onclick="deleteActionItem({{ $item->id }}, {{ $event->id }})">
                                             Delete
                                         </button>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center">No action items found.</td>
+                                    <td colspan="10" class="text-center">No action items found.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -94,7 +98,7 @@
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <input type="text" class="form-control" id="edit-action" 
-                                           name="action" placeholder="Action" required>
+                                           name="action" placeholder="Action" maxlength="255" required>
                                     <label for="edit-action">Action</label>
                                 </div>
                             </div>
@@ -109,10 +113,7 @@
                                 <div class="form-floating">
                                     <select class="form-select" id="edit-assigned_to" 
                                             name="assigned_to" aria-label="Assigned To">
-                                        <option value="">Select User</option>
-                                        @foreach($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->name }}</option>
-                                        @endforeach
+                                        <x-assignee-options :groups="$assignees" />
                                     </select>
                                     <label for="edit-assigned_to">Assigned To</label>
                                 </div>
@@ -143,6 +144,7 @@
                                     <label for="edit-comment">Comment</label>
                                 </div>
                             </div>
+                            @include('super-admin.events.action-item-lead-fields', ['prefix' => 'edit-'])
                         </div>
                     </div>
                     <div class="modal-footer border-0">
@@ -169,7 +171,7 @@
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <input type="text" class="form-control" id="action" 
-                                           name="action" placeholder="Action" required>
+                                           name="action" placeholder="Action" maxlength="255" required>
                                     <label for="action">Action</label>
                                 </div>
                             </div>
@@ -184,10 +186,7 @@
                                 <div class="form-floating">
                                     <select class="form-select" id="assigned_to" 
                                             name="assigned_to" aria-label="Assigned To">
-                                        <option value="">Select User</option>
-                                        @foreach($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->name }}</option>
-                                        @endforeach
+                                        <x-assignee-options :groups="$assignees" />
                                     </select>
                                     <label for="assigned_to">Assigned To</label>
                                 </div>
@@ -218,6 +217,7 @@
                                     <label for="comment">Comment</label>
                                 </div>
                             </div>
+                            @include('super-admin.events.action-item-lead-fields', ['prefix' => ''])
                         </div>
                     </div>
                     <div class="modal-footer border-0">
@@ -248,9 +248,13 @@
             }
         });
 
+        // A double click would add the same action item twice
+        let addingActionItem = false;
+
         function submitActionItem(eventId) {
             const form = document.getElementById('addActionItemForm');
-            if (!form) return;
+            if (!form || addingActionItem) return;
+            addingActionItem = true;
 
             const formData = new FormData(form);
             const url = "{{ route('events.action-items.store', ['event' => $event->id]) }}";
@@ -272,13 +276,21 @@
                     // Reload the page to show the new action item
                     window.location.reload();
                 } else {
+                    addingActionItem = false;
                     showToast("Error creating action item: " + (data.error || 'Unknown error'));
                 }
             })
             .catch(err => {
+                addingActionItem = false;
                 console.error('Error submitting action item:', err);
                 showToast("Error creating action item.");
             });
+        }
+
+        // The description only applies to action items marked as a lead
+        function toggleLeadDescription(prefix) {
+            const isLead = document.getElementById(prefix + 'is_lead').checked;
+            document.getElementById(prefix + 'lead_description_wrapper').style.display = isLead ? '' : 'none';
         }
 
         // Store action items data for edit
@@ -296,6 +308,9 @@
             document.getElementById('edit-due_date').value = itemData.due_date || '';
             document.getElementById('edit-status').value = itemData.status || 'pending';
             document.getElementById('edit-comment').value = itemData.comment || '';
+            document.getElementById('edit-is_lead').checked = Boolean(itemData.is_lead);
+            document.getElementById('edit-lead_description').value = itemData.lead_description || '';
+            toggleLeadDescription('edit-');
         }
 
         // Handle edit form submission

@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\BookingRequest;
-use App\Models\CoworkingSpace;
 use App\Models\Event;
 use App\Models\JobApplication;
 use App\Models\JobApplicationDetail;
@@ -132,42 +130,6 @@ if (!function_exists('hasAppliedForJob')) {
         return JobApplication::where('user_id', $user->id)
             ->where('job_post_id', $job->id)
             ->exists();
-    }
-}
-
-if (!function_exists('hasRequestedBooking')) {
-    /**
-     * Check if a user has already requested a booking for a coworking space
-     *
-     * @param User|null $user
-     * @param CoworkingSpace|int $coworkingSpace
-     * @return bool
-     */
-    function hasRequestedBooking($user, $coworkingSpace): bool
-    {
-        if (!$user) {
-            return false;
-        }
-
-        $coworkingSpaceId = $coworkingSpace instanceof CoworkingSpace ? $coworkingSpace->id : $coworkingSpace;
-
-        return BookingRequest::where('user_id', $user->id)
-            ->where('coworking_space_id', $coworkingSpaceId)
-            ->exists();
-    }
-}
-
-if (!function_exists('hasActiveBookingRequest')) {
-    /**
-     * Check if a user has an active booking request (alias for hasRequestedBooking)
-     *
-     * @param User|null $user
-     * @param CoworkingSpace|int $coworkingSpace
-     * @return bool
-     */
-    function hasActiveBookingRequest($user, $coworkingSpace): bool
-    {
-        return hasRequestedBooking($user, $coworkingSpace);
     }
 }
 

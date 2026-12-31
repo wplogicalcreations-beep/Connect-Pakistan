@@ -8,7 +8,7 @@
     <title>Login</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" rel="stylesheet">
-    <link href="{{asset('css/styles.css')}}" rel="stylesheet">
+    <link href="{{asset('css/styles.css')}}?v=2" rel="stylesheet">
     <link rel="icon" href="{{ asset('img/embassy-logo.svg') }}" type="image/x-icon">
     <style>
         .card-design1, .card-design2 {
@@ -54,6 +54,10 @@
                                     <img src="img/embassy-logo.svg" alt="" class="mb-4">
                                     <h4>Hey Again!</h4>
                                 </div>
+
+                                @if (session('registration_closed'))
+                                    <div class="alert alert-info" role="alert">{{ session('registration_closed') }}</div>
+                                @endif
 
                                 <!-- Form -->
                                 {{-- <form id="passcodeFormSingle" class="passcodeForm">
@@ -168,7 +172,7 @@
 
                                 <div class="text-center mt-3">
                                     <a href="#" class="login-link" data-bs-toggle="modal"
-                                       data-bs-target="#joinAs">Do not have account? <span>Sign Up Now</span></a>
+                                       data-bs-target="#joinAs">Do not have account? <span>How to join</span></a>
                                 </div>
                             </div>
                         </div>

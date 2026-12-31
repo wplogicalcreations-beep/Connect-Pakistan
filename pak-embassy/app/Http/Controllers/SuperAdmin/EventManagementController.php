@@ -143,7 +143,10 @@ class EventManagementController extends Controller
             $this->eventService->store($validatedData, $request->selected_emails);
             DB::commit();
 
-            return redirect()->route('events.index')
+            // Matchmaking staff may create events without having the Events section.
+            $page = $request->user()->can(['manage_events', 'view_events']) ? 'events.index' : 'superadmin.dashboard';
+
+            return redirect()->route($page)
                 ->with('success', 'Event created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -249,13 +252,19 @@ class EventManagementController extends Controller
         try {
             $actionItems = $this->actionItemService->getActionItemsByEvent($event->id, $request);
             
-            // Fetch users for dropdown
-            $users = User::whereHas('roles', function($query) {
-                $query->whereIn('name', ['customer', 'organization_admin']);
-            })
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+            // Anyone active can be assigned: Embassy staff, individuals and companies.
+            // Someone already assigned stays in the list, or editing the item would remove them.
+            $people = User::with('organization:id,user_id,name')
+                ->where(fn ($query) => $query->where('is_active', true)->has('roles'))
+                ->orWhereIn('id', $actionItems->pluck('assigned_to')->filter())
+                ->get(['id', 'name', 'email'])
+                ->each(fn ($person) => $person->assignee_label = $this->assigneeLabel($person))
+                ->sortBy('assignee_label', SORT_NATURAL | SORT_FLAG_CASE);
+            $staffIds = User::staff()->pluck('id');
+            $assignees = [
+                'Embassy Staff' => $people->whereIn('id', $staffIds),
+                'Individuals and Companies' => $people->whereNotIn('id', $staffIds),
+            ];
             
             // Prepare action items data for JavaScript
             $actionItemsData = $actionItems->mapWithKeys(function($item) {
@@ -266,15 +275,44 @@ class EventManagementController extends Controller
                     'assigned_to' => $item->assigned_to,
                     'due_date' => $item->due_date ? \Carbon\Carbon::parse($item->due_date)->format('Y-m-d') : '',
                     'status' => $item->status,
-                    'comment' => $item->comment
+                    'comment' => $item->comment,
+                    'is_lead' => $item->is_lead,
+                    'lead_description' => $item->lead_description,
                 ]];
             });
             
             // Always return view for action items page
-            return view('super-admin.events.action-items', compact('event', 'actionItems', 'users', 'actionItemsData'));
+            return view('super-admin.events.action-items', compact('event', 'actionItems', 'assignees', 'actionItemsData'));
         } catch (\Exception $e) {
             Log::error('Failed to get action items: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Failed to load action items.');
+        }
+    }
+
+    /** Companies are looked up by their own name; the account carries the name of the CEO. */
+    private function assigneeLabel(User $person): string
+    {
+        $company = $person->organization?->name;
+
+        return !$company || $company === $person->name ? $person->display_name : "{$company} ({$person->display_name})";
+    }
+
+    /**
+     * Rows for the Excel export of action items, across the events shown by the current filters
+     */
+    public function exportActionItems(Request $request)
+    {
+        try {
+            $items = $this->actionItemService->getActionItemsForEvents($request);
+
+            return response()->json([
+                'success' => true,
+                'html' => $items->map(fn ($item) => '<tr>' . view('super-admin.events.action-item-cells', compact('item'))->render() . '</tr>')->implode(''),
+                'pagination' => view('components.pagination', ['items' => $items])->render(),
+            ]);
+        } catch (\Exception $e) {
+            report($e);
+            return response()->json(['success' => false, 'message' => 'Failed to export action items. Please try again.'], 500);
         }
     }
 
@@ -292,6 +330,8 @@ class EventManagementController extends Controller
                 'due_date' => 'nullable|date',
                 'status' => 'nullable|in:pending,in_progress,completed,cancelled',
                 'comment' => 'nullable|string',
+                'is_lead' => 'sometimes|boolean',
+                'lead_description' => 'nullable|string',
             ]);
 
             $validated['event_id'] = $event->id;
@@ -325,6 +365,8 @@ class EventManagementController extends Controller
                 'due_date' => 'nullable|date',
                 'status' => 'sometimes|in:pending,in_progress,completed,cancelled',
                 'comment' => 'nullable|string',
+                'is_lead' => 'sometimes|boolean',
+                'lead_description' => 'nullable|string',
             ]);
 
             $actionItem = $this->actionItemService->update($actionItem, $validated);

@@ -30,6 +30,7 @@ class GeneralSettingController extends Controller
             'facebook'   => 'nullable|string|max:255',
             'twitter'    => 'nullable|string|max:255',
             'instagram'  => 'nullable|string|max:255',
+            'invitation_valid_hours' => 'sometimes|required|integer|min:1|max:720',
         ]);
 
         $settings = GeneralSetting::firstOrNew();
@@ -64,6 +65,9 @@ class GeneralSettingController extends Controller
             $settings->facebook  = $data['facebook'] ?? '#';
             $settings->twitter   = $data['twitter'] ?? '#';
             $settings->instagram = $data['instagram'] ?? '#';
+        }
+        if (isset($data['invitation_valid_hours'])) {
+            $settings->invitation_valid_hours = $data['invitation_valid_hours'];
         }
         $settings->save();
 

@@ -8,7 +8,6 @@ use App\Models\LovType;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 
 class SkilledIndividualService
 {
@@ -22,24 +21,15 @@ class SkilledIndividualService
         return User::whereHas('roles', function ($query) {
                 $query->where('name', 'customer');
             })
-            ->where('step', 5)
+            ->where(fn ($query) => $query->where('step', 5)->orWhereHas('invitation', fn ($invitation) => $invitation->pending()))
             ->with([
                 'work_domain',
                 'skills:id,name',
-                'level'
+                'level',
+                'invitation'
             ])
             ->applyFilter($request)
-            ->select(['id', 'name', 'is_active', 'created_at']);
-    }
-
-    public function sendInvitation(string $email)
-    {
-        Mail::raw("You are invited to join as a Skilled Individual User. Click the link to register.", function ($message) use ($email) {
-            $message->to($email)
-                ->subject("Invitation to Join Platform");
-        });
-
-        return true;
+            ->select(['id', 'name', 'email', 'is_active', 'created_at']);
     }
 
     public function getSkilledIndividual($user_id)
@@ -49,9 +39,15 @@ class SkilledIndividualService
             ->first();
     }
 
+    /** Only individuals: staff and company accounts must not be changed through these screens. */
+    public function findIndividual($id): User
+    {
+        return User::staff(false)->whereHas('roles', fn ($query) => $query->where('name', 'customer'))->findOrFail($id);
+    }
+
     public function updateStatus($data)
     {
-        $user = User::findOrFail($data['user_id']);
+        $user = $this->findIndividual($data['user_id']);
         $user->is_active = $data['action'] === 'approve' ? 1 : 0;
         $user->save();
         return $user;
@@ -59,7 +55,7 @@ class SkilledIndividualService
 
     public function deleteSkilledIndividual($id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->findIndividual($id);
         $user->delete();
     }
 
@@ -93,7 +89,7 @@ class SkilledIndividualService
             }
             
             // Create individual profile
-            $profileData = $request->only(['passport_no', 'iqama_id', 'linkedin_url']);
+            $profileData = $request->only(['linkedin_url', 'current_employer']);
             
             // Handle additional skills
             if ($request->has('additional_skills') && is_array($request->additional_skills) && !empty($request->additional_skills)) {
@@ -148,7 +144,7 @@ class SkilledIndividualService
     public function update($request, $userId)
     {
         return DB::transaction(function () use ($request, $userId) {
-            $user = User::findOrFail($userId);
+            $user = $this->findIndividual($userId);
             
             // Update base user
             $userData = $request->only(['name', 'phone', 'email']);
@@ -165,7 +161,7 @@ class SkilledIndividualService
             }
             
             // Update individual profile
-            $profileData = $request->only(['passport_no', 'iqama_id', 'linkedin_url']);
+            $profileData = $request->only(['linkedin_url', 'current_employer']);
             
             // Handle additional skills - check if it's a JSON string or array
             if ($request->has('additional_skills')) {
@@ -231,10 +227,8 @@ class SkilledIndividualService
                 $user->lovs()->attach($request->work_domain_id, ['lov_type_id' => $workDomainTypeId]);
             }
             
-            // Sync Skills
-            if ($request->has('skills') && is_array($request->skills)) {
-                $user->skills()->sync($request->skills);
-            }
+            // Sync Skills (none ticked removes them all)
+            $user->skills()->sync($request->skills ?? []);
             
             return $user;
         });

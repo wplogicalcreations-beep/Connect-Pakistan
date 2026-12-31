@@ -12,7 +12,7 @@
                 <th class="sortable" data-sort="phone">Phone Number <img class="sort-arrow" src="images/sort-arrow.svg"
                                       alt="Sort Arrow">
                 </th>
-                <th class="sortable" data-sort="nid">NID <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
+                <th class="sortable" data-sort="staff-id">Staff ID <img class="sort-arrow" src="images/sort-arrow.svg" alt="Sort Arrow">
                 </th>
                 <th class="sortable" data-sort="department">Department <img class="sort-arrow" src="images/sort-arrow.svg"
                                     alt="Sort Arrow">
@@ -42,7 +42,7 @@
                         <td class="user-name">{{ $user->name }}</td>
                         <td class="user-email">{{ $user->email }}</td>
                         <td class="user-phone">{{ $user->phone }}</td>
-                        <td class="user-nid">{{ str_repeat('*', max(0, strlen($user->nid) - 4)) . substr($user->nid, -4) }}</td>
+                        <td class="user-staff-id">{{ $user->staff_id ?? "-" }}</td>
                         <td class="user-department">{{ $user?->department?->name ?? "-" }}</td>
                         <td class="user-role">{{ $user->roles->first()?->name }}</td>
                         <td>{{ $user->created_at->format('d/m/Y') }}</td>
@@ -59,6 +59,7 @@
                                 </a>
 
                                 <ul class="dropdown-menu dropdown-menu-end">
+                                    @can('edit_user')
                                     <li>
                                         <a class="dropdown-item" href="#"
                                             data-bs-toggle="modal"
@@ -67,12 +68,14 @@
                                             data-name="{{ $user->name }}"
                                             data-email="{{ $user->email }}"
                                             data-phone="{{ $user->phone }}"
-                                            data-nid="{{ $user->nid }}"
+                                            data-staff-id="{{ $user->staff_id }}"
                                             data-department="{{ $user->department_id }}"
                                             data-role="{{ $user->roles->first()?->name }}">
                                             <img src="{{ asset('images/edit.svg') }}" class="me-2" alt="edit-icon">Edit
                                         </a>
                                     </li>
+                                    @endcan
+                                    @can('delete_user')
                                     <li>
                                         <a class="dropdown-item" href="#"
                                             data-bs-toggle="modal"
@@ -81,6 +84,7 @@
                                             <img src="{{ asset('images/delete-icon.svg') }}" class="me-2" alt="delete-icon">Delete
                                         </a>
                                     </li>
+                                    @endcan
                                 </ul>
                             </div>
                         </td>

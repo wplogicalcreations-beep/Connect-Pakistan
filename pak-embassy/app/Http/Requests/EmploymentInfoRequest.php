@@ -24,8 +24,8 @@ class EmploymentInfoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'level_id'          => 'required|exists:lovs,id',
-            'influence_ability_id' => 'required|exists:lovs,id',
+            'level_id'          => 'nullable|exists:lovs,id',
+            'influence_ability_id' => 'nullable|exists:lovs,id',
             'user_id'   => 'required|exists:users,id'
         ];
     }

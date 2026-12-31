@@ -76,13 +76,13 @@
                 <div>
                     <div class="date-label">Start Date</div>
                     <div id="startDateLabel" class="fw-semibold">
-                        {{ \Carbon\Carbon::parse($data['booking']->estimated_start_date)->format('m/d/Y') }}
+                        {{ $data['booking']->starts_at?->format('m/d/Y H:i') ?? $data['booking']->estimated_start_date->format('m/d/Y') }}
                     </div>
                 </div>
                 <div class="text-end">
                     <div class="date-label">End Date</div>
                     <div id="endDateLabel" class="fw-semibold">
-                        {{ \Carbon\Carbon::parse($data['booking']->end_date)->format('m/d/Y') }}
+                        {{ \Carbon\Carbon::parse($data['booking']->end_date)->format($data['booking']->ends_at ? 'm/d/Y H:i' : 'm/d/Y') }}
                     </div>
                 </div>
             </div>

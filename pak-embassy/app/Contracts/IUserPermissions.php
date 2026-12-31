@@ -36,7 +36,10 @@ interface IUserPermissions
     public const MANAGE_CO_WORKSPACE = 'manage_co_workspace';
     public const VIEW_CO_WORKSPACE = 'view_co_workspace';
     public const CREATE_CO_WORKSPACE = 'create_co_workspace';
+    public const EDIT_CO_WORKSPACE = 'edit_co_workspace';
+    public const DELETE_CO_WORKSPACE = 'delete_co_workspace';
     public const VIEW_CO_WORKSPACE_REQUEST = 'view_co_workspace_request';
+    public const APPROVE_CO_WORKSPACE_REQUEST = 'approve_co_workspace_request';
 
     public const MANAGE_CRM_DASHBOARD = 'manage_crm_dashboard';
     public const VIEW_CRM_DASHBOARD = 'view_crm_dashboard';
@@ -92,6 +95,12 @@ interface IUserPermissions
     public const EDIT_WORK_DOMAIN = 'edit_work_domain';
     public const DELETE_WORK_DOMAIN = 'delete_work_domain';
     public const CREATE_WORK_DOMAIN = 'create_work_domain';
+
+    public const MANAGE_KNOWLEDGE_BASE = 'manage_knowledge_base';
+    public const VIEW_KNOWLEDGE_BASE = 'view_knowledge_base';
+    public const CREATE_KNOWLEDGE_BASE = 'create_knowledge_base';
+    public const EDIT_KNOWLEDGE_BASE = 'edit_knowledge_base';
+    public const DELETE_KNOWLEDGE_BASE = 'delete_knowledge_base';
 
     public const MANAGE_HOME_PAGE_TEMPLATE = 'manage_home_page_template';
     public const VIEW_HOME_PAGE_TEMPLATE = 'view_home_page_template';

@@ -5,6 +5,7 @@ namespace App\Services\SuperAdmin;
 use App\Models\CoworkingSpace;
 use App\Models\BookingRequest;
 use App\Models\Status;
+use Illuminate\Support\Facades\DB;
 
 class CoworkingSpaceService
 {
@@ -26,18 +27,32 @@ class CoworkingSpaceService
         } while (CoworkingSpace::where('space_id', $spaceId)->exists());
         $data['space_id'] = $spaceId;
         $space = CoworkingSpace::create($data);
-        if (isset($data['image'])) {
-            upload_image(
-                $space,
-                $data['image'],
-                'coworking-spaces',
-                'thumbnail',
-                true,
-                false
-            );
-        }
+        $this->savePictures($space, $data['images'] ?? []);
 
         return $space;
+    }
+
+    public function update(CoworkingSpace $space, array $data): void
+    {
+        $space->update($data);
+        $space->images()->whereIn('id', $data['remove_images'] ?? [])->delete();
+        $this->savePictures($space, $data['images'] ?? []);
+    }
+
+    // upload_image() keeps one picture per type, so several are saved here
+    private function savePictures(CoworkingSpace $space, array $files): void
+    {
+        foreach ($files as $file) {
+            $path = $file->storeAs('coworking-spaces', safe_upload_name($file), 'public');
+            $space->images()->create(['type' => 'picture', 'path' => $path]);
+        }
+    }
+
+    /** Contact details of each facility, taken from its newest space, to suggest in the form. */
+    public function facilities()
+    {
+        return CoworkingSpace::whereNotNull('facility_name')->latest('id')->get(['facility_name', 'phone', 'email', 'location'])
+            ->unique('facility_name')->sortBy('facility_name')->values();
     }
 
     public function getSpacesRequest($request)
@@ -53,30 +68,35 @@ class CoworkingSpaceService
 
     public function getSpaceRequestById($id)
     {
-        $requests = BookingRequest::where('id',$id)->with('coworkingSpace', 'status', 'coworkingSpace.bookingRequests')->orderBy('id', 'desc')->firstOrFail();
+        $requests = BookingRequest::where('id',$id)->with('coworkingSpace', 'status')->orderBy('id', 'desc')->firstOrFail();
 
         return $requests;
     }
 
-    public function acceptEnquiry($id)
+    /** False when the room is already taken for that time. */
+    public function acceptEnquiry($id): bool
     {
-        $request = BookingRequest::where('id',$id)->first();
-        $request->status_id = Status::getStatusIdBySlug(Status::APPROVED);
-        $request->save();
+        return DB::transaction(function () use ($id) {
+            $booking = BookingRequest::findOrFail($id);
+            // One approval at a time for each space, so that two overlapping bookings cannot both pass
+            $space = CoworkingSpace::withTrashed()->lockForUpdate()->find($booking->coworking_space_id);
+
+            if ($space->isExclusive() && $booking->approvedOverlaps()->isNotEmpty()) {
+                return false;
+            }
+
+            return $booking->update(['status_id' => Status::getStatusIdBySlug(Status::APPROVED)]);
+        });
     }
 
     public function rejectEnquiry($id)
     {
-        $request = BookingRequest::where('id',$id)->first();
-        $request->status_id = Status::getStatusIdBySlug(Status::REJECTED);
-        $request->save();
+        BookingRequest::findOrFail($id)->update(['status_id' => Status::getStatusIdBySlug(Status::REJECTED)]);
     }
 
     public function inReviewEnquiry($id)
     {
-        $request = BookingRequest::where('id',$id)->first();
-        $request->status_id = Status::getStatusIdBySlug(Status::IN_REVIEW);
-        $request->save();
+        BookingRequest::findOrFail($id)->update(['status_id' => Status::getStatusIdBySlug(Status::IN_REVIEW)]);
     }
 
     public function getRequestsBySpace($spaceId, $request)

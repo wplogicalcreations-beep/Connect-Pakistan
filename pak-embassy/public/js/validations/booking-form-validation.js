@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // Setup real-time validation for all form fields
 function setupRealTimeValidation() {
     const fields = [
-        'firstName', 'lastName', 'phone_number', 'email', 'startDate', 'company', 'termsCheck'
+        'firstName', 'lastName', 'phone_number', 'email', 'company', 'termsCheck'
     ];
     
     fields.forEach(fieldId => {
@@ -60,8 +60,7 @@ function setupRealTimeValidation() {
 function setupRadioButtonValidation() {
     const radioGroups = [
         { name: 'people_count', errorId: 'people_count_error' },
-        { name: 'space_type', errorId: 'space_type_error' },
-        { name: 'duration', errorId: 'duration_error' }
+        { name: 'space_type', errorId: 'space_type_error' }
     ];
     
     radioGroups.forEach(group => {
@@ -150,31 +149,6 @@ function validateField(fieldId) {
             }
             break;
             
-        case 'startDate':
-            console.log('Validating startDate:', fieldId, 'Value:', fieldValue);
-            if (!fieldValue.trim()) {
-                isValid = false;
-                errorMessage = 'Estimated start date is required';
-                console.log('Start date validation failed - empty');
-            } else {
-                const selectedDate = new Date(fieldValue);
-                const today = new Date();
-                today.setHours(0, 0, 0, 0); // Reset time to start of day
-                
-                console.log('Selected date:', selectedDate);
-                console.log('Today:', today);
-                console.log('Is selected date >= today?', selectedDate >= today);
-                
-                if (selectedDate < today) {
-                    isValid = false;
-                    errorMessage = 'Start date must be after today';
-                    console.log('Start date validation failed - date is in the past');
-                } else {
-                    console.log('Start date validation passed');
-                }
-            }
-            break;
-            
         case 'company':
             // Company is optional, but if provided, validate length
             if (fieldValue.trim() && fieldValue.trim().length > 255) {
@@ -233,9 +207,6 @@ function validateRadioGroup(groupName, errorId) {
                 case 'space_type':
                     errorMessage = 'Please select a space type';
                     break;
-                case 'duration':
-                    errorMessage = 'Please select duration';
-                    break;
             }
             errorElement.textContent = errorMessage;
         }
@@ -274,12 +245,12 @@ function setupStepValidation() {
                 break;
                 
             case 3:
-                isValid = validateRadioGroup('duration', 'duration_error');
+                isValid = validateBookingPeriod(); // space-booking.js
                 break;
                 
             case 4:
                 // Validate all required fields in step 4
-                const requiredFields = ['firstName', 'lastName', 'phone_number', 'email', 'startDate', 'termsCheck'];
+                const requiredFields = ['firstName', 'lastName', 'phone_number', 'email', 'termsCheck'];
                 requiredFields.forEach(fieldId => {
                     if (!validateField(fieldId)) {
                         isValid = false;
@@ -338,7 +309,7 @@ function clearFieldError(fieldId) {
 // Test function to validate all fields manually
 function testAllFields() {
     console.log('=== Testing all fields ===');
-    const fields = ['firstName', 'lastName', 'phone_number', 'email', 'startDate', 'company', 'termsCheck'];
+    const fields = ['firstName', 'lastName', 'phone_number', 'email', 'company', 'termsCheck'];
     
     fields.forEach(fieldId => {
         console.log('Testing field:', fieldId);
@@ -367,22 +338,6 @@ function testCheckbox() {
     }
 }
 
-// Test function specifically for start date
-function testStartDate() {
-    console.log('=== Testing Start Date ===');
-    const startDateField = document.getElementById('startDate');
-    const errorElement = document.getElementById('startDate_error');
-    
-    console.log('Start date field found:', !!startDateField);
-    console.log('Start date value:', startDateField ? startDateField.value : 'N/A');
-    console.log('Error element found:', !!errorElement);
-    
-    if (startDateField) {
-        validateField('startDate');
-    }
-}
-
 // Make test functions available globally
 window.testAllFields = testAllFields;
 window.testCheckbox = testCheckbox;
-window.testStartDate = testStartDate;

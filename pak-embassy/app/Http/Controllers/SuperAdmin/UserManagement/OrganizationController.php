@@ -10,21 +10,37 @@ use App\Models\Skill;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Services\UserManagement\OrganizationService;
+use App\Services\InvitationService;
 use App\Services\OrganizationAuthService;
+use App\Http\Requests\Organization\InviteOrganizationRequest;
 use App\Http\Requests\Organization\UpdateOrganizationRequest;
 use Exception;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class OrganizationController extends Controller
 {
+    private const STILL_INVITED = 'This company has been invited but has not completed its registration yet.';
+
     protected $organizationService;
     protected $organizationAuthService;
+    protected $invitationService;
 
-    public function __construct(OrganizationService $organizationService, OrganizationAuthService $organizationAuthService)
+    public function __construct(OrganizationService $organizationService, OrganizationAuthService $organizationAuthService, InvitationService $invitationService)
     {
+        $this->invitationService = $invitationService;
         $this->organizationService = $organizationService;
         $this->organizationAuthService = $organizationAuthService;
+    }
+
+    /** Until the company registers, staff cannot fill in, approve or decline it. */
+    private function refuseWhileInvited(Organization $organization): void
+    {
+        if ($organization->isPendingInvitation()) {
+            throw ValidationException::withMessages(['organization' => self::STILL_INVITED]);
+        }
     }
 
     private function renderOrganizationRows($organizations, $view = 'super-admin.organization.single-organization-row')
@@ -104,36 +120,10 @@ class OrganizationController extends Controller
             $this->organizationAuthService->handleCompanyInfoStep($companyInfoData, $organization->id);
 
             // Store products if provided
-            $productNames = $request->input('product_name', []);
-            $productCapabilities = $request->input('product_capabilities', []);
-            
-            // Ensure arrays and filter out empty values
-            if (!is_array($productNames)) {
-                $productNames = $productNames ? [$productNames] : [];
-            }
-            if (!is_array($productCapabilities)) {
-                $productCapabilities = $productCapabilities ? [$productCapabilities] : [];
-            }
-            
-            // Filter out empty product names
-            $productNames = array_filter($productNames, function($name) {
-                return !empty(trim($name));
-            });
-            
-            if (count($productNames) > 0) {
-                // Ensure capabilities array matches names array length
-                $capabilities = array_values($productCapabilities);
-                while (count($capabilities) < count($productNames)) {
-                    $capabilities[] = '';
-                }
-                $capabilities = array_slice($capabilities, 0, count($productNames));
-                
-                $productsData = [
-                    'name' => array_values($productNames),
-                    'capabilities' => $capabilities
-                ];
-                $this->organizationAuthService->handleProductsInfoStep($productsData, $organization->id);
-            }
+            $this->organizationAuthService->saveProducts($organization, [
+                'name' => $request->input('product_name') ?? [],
+                'capabilities' => $request->input('product_capabilities') ?? [],
+            ]);
 
             // Store service info if provided
             $serviceDomains = $request->input('service_domains', []);
@@ -194,22 +184,39 @@ class OrganizationController extends Controller
         }
     }
 
-    public function invite(Request $request)
+    public function invite(InviteOrganizationRequest $request)
     {
         try {
-            $request->validate([
-                'email' => 'required|email|unique:users,email',
-            ]);
-
-            $this->organizationService->sendInvitation($request->email);
+            // If the email cannot be sent, the company is not created either and can be invited again
+            DB::transaction(function () use ($request) {
+                $company = $this->organizationAuthService->createInvitedCompany($request->validated());
+                $this->invitationService->send($company->user);
+            });
 
             return response()->json([
                 'message' => 'Invitation sent successfully'
             ]);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
+            Log::error('Organization invite error: ' . $e->getMessage());
             return response()->json([
                 'message' => 'Failed to send invitation. Please try again.'
             ], 500);
+        }
+    }
+
+    public function resendInvitation($id)
+    {
+        try {
+            $this->invitationService->resend(Organization::findOrFail($id)->user()->firstOrFail());
+
+            return response()->json(['message' => 'Invitation sent again successfully']);
+        } catch (ValidationException | ModelNotFoundException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            Log::error('Organization invitation resend error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to send invitation. Please try again.'], 500);
         }
     }
 
@@ -269,6 +276,9 @@ class OrganizationController extends Controller
             if (!$organization) {
                 return redirect()->route('organizations.index')->with('error', 'Organization not found');
             }
+            if ($organization->isPendingInvitation()) {
+                return redirect()->route('organizations.index')->with('error', self::STILL_INVITED);
+            }
             
             $industryAreas = Lov::lovsByType(LovType::INDUSTRY_TYPE_KSA);
             $serviceDomains = Lov::lovsByType(LovType::SERVICE_DOMAIN);
@@ -280,13 +290,15 @@ class OrganizationController extends Controller
             // Get organization's current service domains using work_domain() method
             $organizationServiceDomains = [];
             if ($organization->user) {
-                $organizationServiceDomains = $organization->user->work_domain()
+                $organizationServiceDomains = $organization->user->service_domains()
                     ->get()
                     ->pluck('id')
                     ->toArray();
             }
             
-            return view('super-admin.organization.edit', compact('organization', 'industryAreas', 'serviceDomains', 'skills', 'organizationSkills', 'organizationServiceDomains'));
+            $organizationIndustryId = $organization->user?->company_industry()->value('lovs.id');
+
+            return view('super-admin.organization.edit', compact('organization', 'organizationIndustryId', 'industryAreas', 'serviceDomains', 'skills', 'organizationSkills', 'organizationServiceDomains'));
         } catch (\Exception $e) {
             Log::error('Error loading organization for edit: ' . $e->getMessage(), [
                 'organization_id' => $id,
@@ -301,10 +313,15 @@ class OrganizationController extends Controller
         DB::beginTransaction();
         try {
             $organization = Organization::findOrFail($id);
+            $this->refuseWhileInvited($organization);
+            $step = $organization->step;
+            $login = User::where('email', $organization->ceo_email)->first();
+
+            $this->organizationAuthService->changeLoginEmail($organization, $request->input('ceo_email'));
 
             // Update company identity
             $companyIdentityData = $request->only([
-                'name', 'website_url', 'secp_registration_number', 'pseb_registration_number',
+                'organization_type', 'name', 'website_url', 'secp_registration_number', 'pseb_registration_number',
                 'pasha_registration_number', 'ceo_name', 'ceo_contact', 'ceo_email',
                 'has_ksa_registered_company', 'saudi_entity_name', 'representative_name',
                 'representative_contact', 'representative_email'
@@ -323,37 +340,11 @@ class OrganizationController extends Controller
             $companyInfoData['organization_id'] = $organization->id;
             $this->organizationAuthService->handleCompanyInfoStep($companyInfoData, $organization->id);
 
-            // Update products if provided
-            $productNames = $request->input('product_name', []);
-            $productCapabilities = $request->input('product_capabilities', []);
-            
-            if (!is_array($productNames)) {
-                $productNames = $productNames ? [$productNames] : [];
-            }
-            if (!is_array($productCapabilities)) {
-                $productCapabilities = $productCapabilities ? [$productCapabilities] : [];
-            }
-            
-            $productNames = array_filter($productNames, function($name) {
-                return !empty(trim($name));
-            });
-            
-            // Delete existing products and create new ones
-            $organization->products()->delete();
-            
-            if (count($productNames) > 0) {
-                $capabilities = array_values($productCapabilities);
-                while (count($capabilities) < count($productNames)) {
-                    $capabilities[] = '';
-                }
-                $capabilities = array_slice($capabilities, 0, count($productNames));
-                
-                $productsData = [
-                    'name' => array_values($productNames),
-                    'capabilities' => $capabilities
-                ];
-                $this->organizationAuthService->handleProductsInfoStep($productsData, $organization->id);
-            }
+            // Update products: the form always sends every row, so they replace the saved ones
+            $this->organizationAuthService->saveProducts($organization, [
+                'name' => $request->input('product_name') ?? [],
+                'capabilities' => $request->input('product_capabilities') ?? [],
+            ]);
 
             // Update service info and skills
             $serviceDomains = $request->input('service_domains', []);
@@ -373,6 +364,12 @@ class OrganizationController extends Controller
                 'staff_certification' => $request->input('staff_certification', '')
             ];
             $this->organizationAuthService->handleServiceInfoStep($serviceInfoData, $organization->id);
+
+            // The sign-up steps above rewind the progress and switch the login off; an edit must not
+            Organization::whereKey($organization->id)->update(['step' => $step]);
+            if ($login) {
+                User::whereKey($login->id)->update(['is_active' => $login->is_active]);
+            }
 
             DB::commit();
             return response()->json(['message' => 'Organization updated successfully!']);
@@ -423,6 +420,7 @@ class OrganizationController extends Controller
                 'action' => 'required|string|in:approve,decline'
             ]);
 
+            $this->refuseWhileInvited(Organization::findOrFail($validated['org_id']));
             $this->organizationService->updateStatus($validated);
             DB::commit();
             

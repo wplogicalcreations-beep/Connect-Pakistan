@@ -1,33 +1,22 @@
 @forelse ($coworkingSpaces as $coworkingSpace)
 <div class="col-md-6 col-lg-4 col-sm-12 mb-2">
     <div class="card shadow-sm h-100">
-        @if($coworkingSpace->images && $coworkingSpace->images->first())
-        <img src="{{ asset('storage/' . $coworkingSpace->images->first()->path) }}"
+        <img src="{{ uploaded_image_url($coworkingSpace->images->first()?->path, 'user-dash-img/workSpace-two.png') }}"
             class="card-img-top"
-            alt="Olaya District">
-        @else
-        <img src="{{ asset('user-dash-img/workSpace-two.png') }}"
-            class="card-img-top"
-            alt="Olaya District">
-        @endif
+            alt="{{ $coworkingSpace->name }}">
         <div class="card-body px-0 mx-3 border-bottom">
             <div class="d-flex justify-content-between align-items-center">
                 <h6 class="fw-bold mb-0">{{$coworkingSpace->name}}</h6>
-                <div class="icon-div">
-                    <img src="{{ asset('user-dash-img/wifi.svg')}}" alt="Wifi">
-                    <img src="{{ asset('user-dash-img/aircondition.svg')}}" alt="Air condition">
-                    <img src="{{ asset('user-dash-img/garage.svg')}}" alt="garage">
-                </div>
             </div>
-            <p class="text-muted small mb-3">{{$coworkingSpace->location}}</p>
-            <p class="small text-muted">{{$coworkingSpace->space_overview}}</p>
+            <p class="text-muted small mb-2">{{ collect([$coworkingSpace->facility_name, $coworkingSpace->location])->filter()->join(' - ') }}</p>
+            <x-availability-badge :space="$coworkingSpace" class="mb-3"/>
+            <p class="small mb-2">{{ $coworkingSpace->space_type }}{{ $coworkingSpace->people ? " for {$coworkingSpace->people} people" : '' }}</p>
+            <p class="small text-muted">{{ $coworkingSpace->excerpt('space_overview') }}</p>
+            @if($coworkingSpace->space_amenities)
+            <p class="small text-muted"><strong>Amenities:</strong> {{ $coworkingSpace->excerpt('space_amenities') }}</p>
+            @endif
             <div class="d-flex align-items-center justify-content-between mt-2">
-                <span class="badge bg-light text-success border-success">Starts from SAR {{$coworkingSpace->starting_price}}/ {{$coworkingSpace->month_rentals}}
-                    months</span>
-                <div>
-                    <i class="bi bi-wifi me-2 text-success"></i>
-                    <i class="bi bi-person-workspace text-success"></i>
-                </div>
+                <span class="badge bg-light text-success border-success">{{ $coworkingSpace->price_label }}</span>
             </div>
         </div>
         <div class="card-footer bg-transparent border-0 text-center">

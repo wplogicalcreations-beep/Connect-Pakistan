@@ -82,6 +82,12 @@ class UserController extends Controller
                         'errors' => ['email' => ['The email has already been taken.']]
                     ], 422);
                 }
+                if (str_contains($e->getMessage(), 'users_staff_id_unique')) {
+                    return response()->json([
+                        'message' => 'The Staff ID has already been taken.',
+                        'errors' => ['staff_id' => ['The Staff ID has already been taken.']]
+                    ], 422);
+                }
                 if (str_contains($e->getMessage(), 'users_phone_unique')) {
                     return response()->json([
                         'message' => 'The phone number has already been taken.',
@@ -98,6 +104,8 @@ class UserController extends Controller
 
     public function update(UserRequest $request, $id)
     {
+        $this->userService->findStaffUser($id);
+
         // Validation is automatically handled by UserRequest
         // If validation fails, Laravel will return 422 with errors
         DB::beginTransaction();
@@ -111,7 +119,7 @@ class UserController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone,
-                'nid' => $user->nid, // Full NID for data attribute, will be masked in JS
+                'staff_id' => $user->staff_id,
                 'department_id' => $user->department_id,
                 'department_name' => $user->department?->name ?? 'N/A',
                 'role' => $user->roles->first()?->name ?? 'N/A',
@@ -127,6 +135,12 @@ class UserController extends Controller
                     return response()->json([
                         'message' => 'The email has already been taken.',
                         'errors' => ['email' => ['The email has already been taken.']]
+                    ], 422);
+                }
+                if (str_contains($e->getMessage(), 'users_staff_id_unique')) {
+                    return response()->json([
+                        'message' => 'The Staff ID has already been taken.',
+                        'errors' => ['staff_id' => ['The Staff ID has already been taken.']]
                     ], 422);
                 }
                 if (str_contains($e->getMessage(), 'users_phone_unique')) {
@@ -145,6 +159,8 @@ class UserController extends Controller
 
     public function destroy($id)
     {
+        $this->userService->findStaffUser($id);
+
         DB::beginTransaction();
         try {
             $this->userService->deleteUser($id);

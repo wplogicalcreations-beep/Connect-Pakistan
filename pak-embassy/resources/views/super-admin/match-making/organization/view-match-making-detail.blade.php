@@ -59,7 +59,9 @@
                     <div class="info-recommend-matches">
                         <div class="recommend-top">
                             <h3 class="my-4 fw-bold">Recommended Matches</h3>
+                            @can('create_events')
                             <button type="submit" class="btn btn-common-bg">+ Create Event</button>
+                            @endcan
                         </div>
 
                         <div id="myCarousel" class="carousel slide" data-bs-ride="carousel">
@@ -75,21 +77,21 @@
                                                 @if($recCeo && $recCeo->images->isNotEmpty())
                                                 <img src="{{ asset('storage/' . $recCeo->images->first()->path) }}"
                                                     class="d-block w-100"
-                                                    alt="{{ $rec->name }}">
+                                                    alt="{{ $rec->name ?: $rec->email }}">
                                                 @else
                                                 <img src="{{ asset('images/Users.svg') }}" class="d-block w-100" alt="Default">
                                                 @endif
-                                                <p>{{ $rec->name }}</p>
+                                                <p>{{ $rec->name ?: $rec->email }}</p>
                                                 <span class="badge bg-success"><i class="fa-solid fa-check text-light"></i></span>
                                                 @elseif($rec instanceof \App\Models\User)
                                                 @if($rec->images->isNotEmpty())
                                                 <img src="{{ asset('storage/' . $rec->images->first()->path) }}"
                                                     class="d-block w-100"
-                                                    alt="{{ $rec->name }}">
+                                                    alt="{{ $rec->name ?: $rec->email }}">
                                                 @else
                                                 <img src="{{ asset('images/Users.svg') }}" class="d-block w-100" alt="Default">
                                                 @endif
-                                                <p>{{ $rec->name }}</p>
+                                                <p>{{ $rec->name ?: $rec->email }}</p>
                                                 <span class="badge bg-success d-none"><i class="fa-solid fa-check text-light"></i></span>
                                                 @endif
                                                 <input type="hidden" name="selected_emails[]" value="" />

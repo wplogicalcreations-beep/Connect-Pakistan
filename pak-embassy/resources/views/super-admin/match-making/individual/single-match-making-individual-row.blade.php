@@ -1,6 +1,6 @@
 <tr>
     <td class="sr-number">{{ $serialNumber }}</td>
-    <td class="user-name">{{ $user->name }}</td>
+    <td class="user-name">{{ $user->display_name }}</td>
     <td class="user-email">{{ $user->email }}</td>
     <td class="user-phone">{{ $user->phone }}</td>
     <td class="user-lovs">

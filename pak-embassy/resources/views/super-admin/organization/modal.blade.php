@@ -153,18 +153,31 @@
             </div>
             <div class="modal-body p-3">
                 <h2 class="mb-3">Invite Organization</h2>
-                <p class="modal-para">Send an invitation to let others join as organizations on your platform.</p>
-                <form id="inviteOrganizationForm">
+                <p class="modal-para">Enter the company name and email. The company completes the rest of its profile itself.</p>
+                <form id="inviteForm">
                     @csrf
-                    <div class="mt-5">
+                    <div class="mt-4">
+                        <label for="inviteName" class="form-label">Company Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="inviteName" name="name" maxlength="255" placeholder="Company name" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mt-3">
                         <label for="inviteEmail" class="form-label">Email <span class="text-danger">*</span></label>
-                        <input type="email" class="form-control" id="inviteEmail" name="email" placeholder="xyz@hotmail.com" required>
+                        <input type="email" class="form-control" id="inviteEmail" name="ceo_email" maxlength="255" placeholder="xyz@hotmail.com" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mt-3">
+                        <label for="inviteType" class="form-label">Company Type</label>
+                        <select class="form-control" id="inviteType" name="organization_type" style="appearance: auto;">
+                            <option value="PAK" selected>Pakistani company</option>
+                            <option value="KSA">Saudi company</option>
+                        </select>
+                        <div class="invalid-feedback"></div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer border-0 text-end">
-                <button type="button" id="sendInviteBtn" class="btn btn-common-bg p-2 mb-3 "
-                        data-bs-dismiss="modal">Send Invite</button>
+                <button type="button" id="sendInviteBtn" class="btn btn-common-bg p-2 mb-3">Send Invite</button>
 
             </div>
         </div>

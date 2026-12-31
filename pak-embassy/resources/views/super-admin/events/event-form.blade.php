@@ -93,8 +93,9 @@
                                 <div class="form-floating floating-custom">
                                     <select class="form-select @error('event_mode') is-invalid @enderror" id="event-mode" name="event_mode" aria-label="Floating label select example">
                                         <option value="" disabled {{ old('event_mode') ? '' : 'selected' }}>Select Event Mode</option>
-                                        <option value="onsite" {{ old('event_mode') == 'onsite' ? 'selected' : '' }}>Onsite</option>
-                                        <option value="virtual" {{ old('event_mode') == 'virtual' ? 'selected' : '' }}>Virtual</option>
+                                        @foreach(\App\Models\Event::MODES as $value => $label)
+                                            <option value="{{ $value }}" {{ old('event_mode') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        @endforeach
                                     </select>
                                     <label for="event-mode">Event Mode <span class="text-danger">*</span></label>
                                     @error('event_mode')
@@ -236,7 +237,7 @@
                                         @endphp
                                         @if($user)
                                             <span class="badge bg-secondary d-inline-flex align-items-center" style="padding: 6px 12px; font-size: 0.875rem;">
-                                                {{ $user->name }}
+                                                {{ $user->display_name }}
                                                 <span class="remove-tag ms-2" style="cursor: pointer; font-weight: bold;">&times;</span>
                                                 <input type="hidden" name="individual[]" value="{{ $user->id }}">
                                             </span>
@@ -245,7 +246,7 @@
                                     <select class="form-select border-0 bg-transparent" id="individual-select" style="flex: 1; min-width: 150px; outline: none;">
                                         <option value="">Select Individual...</option>
                                         @foreach($individuals as $user)
-                                            <option value="{{ $user->id }}" data-name="{{ $user->name }}">{{ $user->name }}</option>
+                                            <option value="{{ $user->id }}" data-name="{{ $user->display_name }}">{{ $user->display_name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -554,15 +555,13 @@
         const meetingLinkWrapper = document.getElementById('meeting-link-wrapper');
 
         function toggleFields() {
-            if(eventMode.value === 'onsite' || eventMode.value === '') {
-                locationWrapper.style.display = 'block';
-                cityWrapper.style.display = 'block';
-                meetingLinkWrapper.style.display = 'none';
-            } else if(eventMode.value === 'virtual') {
-                locationWrapper.style.display = 'none';
-                cityWrapper.style.display = 'none';
-                meetingLinkWrapper.style.display = 'block';
-            }
+            // Hybrid events have both a venue and a meeting link
+            const hasVenue = eventMode.value !== 'virtual';
+            const hasLink = ['virtual', 'hybrid'].includes(eventMode.value);
+
+            locationWrapper.style.display = hasVenue ? 'block' : 'none';
+            cityWrapper.style.display = hasVenue ? 'block' : 'none';
+            meetingLinkWrapper.style.display = hasLink ? 'block' : 'none';
         }
 
         if(eventMode){ // safeguard

@@ -39,7 +39,7 @@
             @forelse($event->attendees as $attendee)
             <li>
                 @if($attendee->user)
-                    {{ $attendee->user->name }}
+                    {{ $attendee->user->name ?: 'Attendee' }}
                 @else
                     N/A
                 @endif
@@ -108,18 +108,22 @@
                 </p>
                 <p class="mb-3"><img class="pe-2" width="20" height="20" src="{{ asset('user-dash-img/event-note.svg')}}"
                         alt="event-icon">{{$event->event_type}}</p>
+                @if($event->mode_label)
+                <p class="mb-3"><strong>Event Mode:</strong> {{ $event->mode_label }}</p>
+                @endif
             </div>
 
             <!-- Location -->
             <h6 class="text-muted fw-bold mb-2">Location</h6>
-            @if($event->event_mode === 'virtual')
+            @if($event->isOnline())
             <p>
                 <i class="bi bi-link-45deg me-2 text-primary"></i>
                 <a href="{{ $event->meeting_link }}" target="_blank" class="text-decoration-none text-dark">
                     Join Meeting
                 </a>
             </p>
-            @else
+            @endif
+            @if($event->event_mode !== 'virtual')
             <p>
                 <i class="bi bi-geo-alt-fill me-2 text-success"></i>
                 <a href="https://www.google.com/maps/place/Al+Badeiah,+Riyadh+Saudi+Arabia" target="_blank"

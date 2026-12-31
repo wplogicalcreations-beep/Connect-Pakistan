@@ -65,7 +65,10 @@ class AssignPermissionSeeder extends Seeder
                 IUserPermissions::MANAGE_CO_WORKSPACE,
                 IUserPermissions::VIEW_CO_WORKSPACE,
                 IUserPermissions::CREATE_CO_WORKSPACE,
+                IUserPermissions::EDIT_CO_WORKSPACE,
+                IUserPermissions::DELETE_CO_WORKSPACE,
                 IUserPermissions::VIEW_CO_WORKSPACE_REQUEST,
+                IUserPermissions::APPROVE_CO_WORKSPACE_REQUEST,
             ],
             IPermissionModules::CRM_DASHBOARD_MODULE => [
                 IUserPermissions::MANAGE_CRM_DASHBOARD,
@@ -131,6 +134,13 @@ class AssignPermissionSeeder extends Seeder
                 IUserPermissions::EDIT_WORK_DOMAIN,
                 IUserPermissions::DELETE_WORK_DOMAIN,
                 IUserPermissions::CREATE_WORK_DOMAIN,
+            ],
+            IPermissionModules::KNOWLEDGE_BASE_MODULE => [
+                IUserPermissions::MANAGE_KNOWLEDGE_BASE,
+                IUserPermissions::VIEW_KNOWLEDGE_BASE,
+                IUserPermissions::CREATE_KNOWLEDGE_BASE,
+                IUserPermissions::EDIT_KNOWLEDGE_BASE,
+                IUserPermissions::DELETE_KNOWLEDGE_BASE,
             ],
             IPermissionModules::HOME_PAGE_TEMPLATE_MODULE => [
                 IUserPermissions::MANAGE_HOME_PAGE_TEMPLATE,

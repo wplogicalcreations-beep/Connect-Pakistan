@@ -11,16 +11,7 @@ function validateField(name, formId = null) {
     // validation cases...
     switch (name) {
         case "name":
-            if (!value) errorEl.textContent = "Full Name is required";
-            else if (value.length > 255) errorEl.textContent = "Full Name cannot exceed 255 characters";
-            break;
-        case "passport_no":
-            if (!value) errorEl.textContent = "Passport No is required";
-            else if (!/^[A-Z]{2}\d{7}$/.test(value)) errorEl.textContent = "Passport No must be 2 uppercase letters followed by 7 digits (e.g., AB1234567)";
-            break;
-        case "iqama_id":
-            if (!value) errorEl.textContent = "Iqama ID is required";
-            else if (!/^[2]\d{9}$/.test(value)) errorEl.textContent = "Iqama ID must start with 2 and be 10 digits";
+            if (value.length > 255) errorEl.textContent = "Full Name cannot exceed 255 characters";
             break;
         case "phone":
             if (!value) errorEl.textContent = "Mobile No is required";
@@ -44,24 +35,8 @@ function validateField(name, formId = null) {
                 else if (file.size > 2048 * 1024) errorEl.textContent = "Image must not exceed 2MB";
             }
             break;
-        case "level_id":
-            if (!value) errorEl.textContent = "Level is required";
-            break;
-        case "influence_ability_id":
-            if (!value) errorEl.textContent = "Influence Ability is required";
-            break;
 
-        // === Step 3 fields ===
-        case "industry_area_id":
-            if (!value) errorEl.textContent = "Industry Area is required";
-            break;
-        case "work_domain_id":
-            if (!value) errorEl.textContent = "Work Domain is required";
-            break;
-        case "skills":
-            let skillsSelected = document.querySelectorAll(`${formSelector} [name='skills[]']:checked`);
-            if (!skillsSelected.length) errorEl.textContent = "At least one skill is required";
-            break;
+        // Level, influence, industry, work domain and skills are optional (CR-005)
         case "additional_skills":
             let additional = document.querySelectorAll(`${formSelector} [name='additional_skills[]']`);
             additional.forEach(input => {
@@ -90,23 +65,14 @@ function validateField(name, formId = null) {
 
 // validate full step1 form
 function validateStep1(formId) {
-    let fields = ["name", "passport_no", "iqama_id", "phone", "email", "linkedin_url", "image"];
-    let ok = true;
-    fields.forEach(f => { if (!validateField(f, formId)) ok = false; });
-    return ok;
-}
-function validateStep2(formId) {
-    let fields = ["level_id", "influence_ability_id"]; // no user_id here
+    let fields = ["name", "phone", "email", "linkedin_url", "image"];
     let ok = true;
     fields.forEach(f => { if (!validateField(f, formId)) ok = false; });
     return ok;
 }
 
 function validateStep3(formId) {
-    let fields = ["industry_area_id", "work_domain_id", "skills", "additional_skills"];
-    let ok = true;
-    fields.forEach(f => { if (!validateField(f, formId)) ok = false; });
-    return ok;
+    return validateField("additional_skills", formId);
 }
 
 // Passcode validation function
@@ -119,6 +85,11 @@ function validatePasscode() {
     clearPasscodeErrors();
 
     let isValid = true;
+
+    if (!document.getElementById('ds-current_employer').value.trim()) {
+        showFieldError('current_employer_error', 'Company name is required. If you do not work for a company, type None.');
+        isValid = false;
+    }
 
     if (firstPasscode.length !== 6) {
         showFieldError('passcode_error', 'Please enter a 6-digit passcode');
@@ -149,6 +120,12 @@ function validatePasscode() {
         isValid = false;
     }
 
+    const disclaimer = document.getElementById('disclaimer');
+    if (!disclaimer?.checked) {
+        showFieldError('disclaimer_error', 'Please accept the disclaimer to complete your registration.');
+        isValid = false;
+    }
+
     return isValid;
 }
 
@@ -161,7 +138,7 @@ function showFieldError(errorId, message) {
 }
 
 function clearPasscodeErrors() {
-    const errorIds = ['passcode_error', 'passcode_confirmation_error', 'termsCheck_error'];
+    const errorIds = ['current_employer_error', 'passcode_error', 'passcode_confirmation_error', 'termsCheck_error', 'disclaimer_error'];
     errorIds.forEach(id => {
         const errorElement = document.getElementById(id);
         if (errorElement) {
@@ -179,14 +156,6 @@ document.addEventListener("DOMContentLoaded", function () {
             input.addEventListener("blur", () => validateField(input.name, formId));
             input.addEventListener("change", () => validateField(input.name, formId));
         });
-
-        // Auto-uppercase passport number input
-        const passportInput = form.querySelector("[name='passport_no']");
-        if (passportInput) {
-            passportInput.addEventListener("input", function(e) {
-                e.target.value = e.target.value.toUpperCase();
-            });
-        }
     });
 
     // =================== STEP 1 NEXT BUTTON (Disable until required filled + green hover only if no errors) ===================
@@ -194,7 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const step1NextBtn = document.getElementById("step1NextBtn");
 
     // Step-1 required fields
-    const step1Required = ["name", "passport_no", "iqama_id", "phone", "email", "linkedin_url"];
+    const step1Required = ["phone", "email", "linkedin_url"];
 
     function isFilled(value) {
         return (value ?? "").toString().trim().length > 0;
@@ -204,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!step1Form) return false;
 
         // any "error" div has text?
-        const errorIds = ["name_error", "passport_no_error", "iqama_id_error", "phone_error", "email_error", "linkedin_url_error", "image_error"];
+        const errorIds = ["name_error", "phone_error", "email_error", "linkedin_url_error", "image_error"];
         const hasErrorText = errorIds.some((id) => {
             const el = step1Form.querySelector("#" + id);
             return el && el.textContent && el.textContent.trim().length > 0;
@@ -243,7 +212,11 @@ document.addEventListener("DOMContentLoaded", function () {
         step1Required.forEach((name) => {
             const el = step1Form.querySelector(`[name="${name}"]`);
             if (!el) return;
-            el.addEventListener("input", updateStep1NextButtonState);
+            el.addEventListener("input", () => {
+                // A corrected mistake frees the button at once, not only after leaving the field
+                if (el.classList.contains("is-invalid")) validateField(name, "form-step1");
+                updateStep1NextButtonState();
+            });
             el.addEventListener("change", updateStep1NextButtonState);
             el.addEventListener("blur", () => {
                 // don't force-show errors early; just re-evaluate after blur validation runs
@@ -252,7 +225,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         // update after validations that happen on blur/change for optional fields too
-        ["linkedin_url", "image"].forEach((name) => {
+        ["name", "linkedin_url", "image"].forEach((name) => {
             const el = step1Form.querySelector(`[name="${name}"]`);
             if (!el) return;
             el.addEventListener("change", () => setTimeout(updateStep1NextButtonState, 0));
@@ -262,17 +235,17 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
+// A second click while a step is being saved would be refused, and after the last step sign the person out
+let savingStep = false;
+
 function nextStep(step, user_id = null) {
+    if (savingStep) return;
 
     if (step === 1 && !validateStep1("form-step1")) {
         return; // stop if frontend validation fails
     }
 
-    if (step === 2 && !validateStep2("form-step2")) {
-        return; // stop if frontend validation fails
-    }
-
-    if (step === 3 && !validateStep3("form-step2")) {
+    if (step === 3 && !validateStep3("form-step3")) {
         return; // stop if frontend validation fails
     }
 
@@ -300,7 +273,10 @@ function nextStep(step, user_id = null) {
         processData: false,  // <-- required for FormData
         contentType: false,  // <-- required for FormData
         beforeSend: function () {
-            // $(".submit_hold").attr("disabled", true);
+            savingStep = true;
+        },
+        complete: function () {
+            savingStep = false;
         },
         success: function (response) {
             if (response.user_id) {
@@ -314,24 +290,10 @@ function nextStep(step, user_id = null) {
                 fillStep3Form(response.userDetails)
             }
 
-            // ✅ If registration is completed, show auth modal
+            // The emailed invitation link already proved the address (CR-002)
             if (response.completed) {
-                // Get email from userDetails or form
-                let email = '';
-                if (response.userDetails && response.userDetails.email) {
-                    email = response.userDetails.email;
-                } else {
-                    // Fallback to form field
-                    const emailInput = document.querySelector('#form-step1 input[name="email"]');
-                    if (emailInput) {
-                        email = emailInput.value;
-                    }
-                }
-                // Display email in modal
-                if (email) {
-                    $('#authModalEmail').text(email);
-                }
-                $("#authModal").modal("show");
+                nextStep = () => {}; // registered: nothing is left to save
+                showVerifiedModal();
                 return; // don't call goToNextStep anymore
             }
 
@@ -586,10 +548,8 @@ document.addEventListener('DOMContentLoaded', function() {
 function fillPreview(user) {
     // Personal Info
     $("[data-field='name']").text(user.name || '');
-    $("[data-field='iqama_id']").text(user.individual_profile?.iqama_id || '');
     $("[data-field='email']").text(user.email || '');
     $("[data-field='phone']").text(user.phone || '');
-    $("[data-field='passport_no']").text(user.individual_profile?.passport_no || '');
     $("[data-field='mobile_no']").text(user.phone || '');
     $("[data-field='linkedin_url']").text(user.individual_profile?.linkedin_url || '');
 
@@ -664,8 +624,6 @@ function fillPreview(user) {
 function fillStep1Form(user) {
     // Fill text inputs
     $("#modal-form-step1 input[name='name']").val(user.name || '');
-    $("#modal-form-step1 input[name='passport_no']").val(user.individual_profile?.passport_no || '');
-    $("#modal-form-step1 input[name='iqama_id']").val(user.individual_profile?.iqama_id || '');
     $("#modal-form-step1 input[name='phone']").val(user.phone || '');
     $("#modal-form-step1 input[name='email']").val(user.email || '');
     $("#modal-form-step1 input[name='linkedin_url']").val(user.individual_profile?.linkedin_url || '');
@@ -807,11 +765,7 @@ function showVerifiedModal() {
         text: 'User has been registered successfully.',
         icon: 'success',
         confirmButtonText: 'OK'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            window.location.href = dashboardUrl;
-        }
-    });
+    }).then(() => { window.location.href = dashboardUrl; });
 }
 
 function showPersonalInfoModal() {
@@ -829,10 +783,6 @@ function showEmploymentAreaInfoModal() {
 
 function modalUpdations(step) {
     if (step === 1 && !validateStep1("modal-form-step1")) {
-        return; // stop if frontend validation fails
-    }
-
-    if (step === 2 && !validateStep2("modal-form-step2")) {
         return; // stop if frontend validation fails
     }
 

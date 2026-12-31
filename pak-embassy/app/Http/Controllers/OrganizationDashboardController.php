@@ -136,8 +136,10 @@ class OrganizationDashboardController extends Controller
 
     public function companyworkSpaceDetail(CoworkingSpace $space)
     {
+        abort_unless($space->is_active, 404);
+
         try {
-             $coworkingSpaces = CoworkingSpace::latest()->limit(3)->get();
+             $coworkingSpaces = $space->otherSpaces();
             return view('company-dashboard.work-space.work-space-detail', compact('space','coworkingSpaces'));
         } catch (Exception $exception) {
             Log::error($exception->getMessage());

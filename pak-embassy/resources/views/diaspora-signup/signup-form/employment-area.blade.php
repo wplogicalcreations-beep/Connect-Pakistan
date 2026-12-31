@@ -21,8 +21,8 @@
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-industry_area_id" class="form-label">Employer Industry</label>
-                            <select id="ds-industry_area_id" name="industry_area_id" class="form-select text-dark" required>
-                                <option class="text-mute" disabled selected value="">Select Industry Area</option>
+                            <select id="ds-industry_area_id" name="industry_area_id" class="form-select text-dark">
+                                <option class="text-mute" selected value="">Select Industry Area</option>
                                 @foreach($industry_areas as $industry_area)
                                 <option class="text-dark" value="{{ $industry_area->id }}">{{ $industry_area->name }}</option>
                                 @endforeach
@@ -31,8 +31,8 @@
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-work_domain_id" class="form-label">Work Domain</label>
-                            <select id="ds-work_domain_id" name="work_domain_id" class="form-select text-dark" required>
-                                <option class="text-mute" disabled selected value="">Select Work Domain</option>
+                            <select id="ds-work_domain_id" name="work_domain_id" class="form-select text-dark">
+                                <option class="text-mute" selected value="">Select Work Domain</option>
                                 @foreach($work_domains as $work_domain)
                                 <option class="text-dark" value="{{ $work_domain->id }}">{{ $work_domain->name }}</option>
                                 @endforeach
@@ -54,7 +54,7 @@
                                     <div class="form-check">
                                         <input class="form-check-input skill-checkbox"
                                             type="checkbox"
-                                            name="skills[]" required
+                                            name="skills[]"
                                             value="{{ $skill['id'] }}"
                                             id="emp{{ $skill['id'] }}">
                                         <label class="form-check-label" for="emp{{ $skill['id'] }}">

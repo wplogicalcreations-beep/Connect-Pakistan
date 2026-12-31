@@ -17,6 +17,7 @@
             <input type="hidden" name="_method" value="PUT">
             <input type="hidden" name="organization_id" value="{{ $organization->id }}">
             
+            <p class="text-muted mb-4">Only the fields marked <span class="text-danger">*</span> are required.</p>
             <!-- 1- Company Identity -->
             <h5 class="section-title mt-4 mb-3">1- Company Identity</h5>
             <div class="row g-3">
@@ -35,8 +36,8 @@
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('website_url') is-invalid @enderror" id="website_url" name="website_url" placeholder="Website URL" value="{{ old('website_url', $organization->website_url) }}" required>
-                    <label for="website_url">Website URL <span class="text-danger website-required">*</span><span class="text-muted website-optional d-none"> (Optional)</span></label>
+                    <input type="text" class="form-control @error('website_url') is-invalid @enderror" id="website_url" name="website_url" placeholder="Website URL" value="{{ old('website_url', $organization->website_url) }}">
+                    <label for="website_url">Website URL</label>
                     @error('website_url')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -49,29 +50,29 @@
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating org-pak-only">
-                    <input type="text" class="form-control @error('pseb_registration_number') is-invalid @enderror" id="pseb_registration_number" name="pseb_registration_number" placeholder="PSEB Registration No" value="{{ old('pseb_registration_number', $organization->pseb_registration_number) }}" required>
-                    <label for="pseb_registration_number">PSEB Registration No <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('pseb_registration_number') is-invalid @enderror" id="pseb_registration_number" name="pseb_registration_number" placeholder="PSEB Registration No" value="{{ old('pseb_registration_number', $organization->pseb_registration_number) }}">
+                    <label for="pseb_registration_number">PSEB Registration No</label>
                     @error('pseb_registration_number')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating org-pak-only">
-                    <input type="text" class="form-control @error('pasha_registration_number') is-invalid @enderror" id="pasha_registration_number" name="pasha_registration_number" placeholder="PASHA Registration No" value="{{ old('pasha_registration_number', $organization->pasha_registration_number) }}" required>
-                    <label for="pasha_registration_number">PASHA Registration No <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('pasha_registration_number') is-invalid @enderror" id="pasha_registration_number" name="pasha_registration_number" placeholder="PASHA Registration No" value="{{ old('pasha_registration_number', $organization->pasha_registration_number) }}">
+                    <label for="pasha_registration_number">PASHA Registration No</label>
                     @error('pasha_registration_number')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('ceo_name') is-invalid @enderror" id="ceo_name" name="ceo_name" placeholder="Name of CEO" value="{{ old('ceo_name', $organization->ceo_name) }}" required>
-                    <label for="ceo_name">Name of CEO <span class="text-danger ceo-name-required">*</span><span class="text-muted ceo-name-optional d-none"> (Optional)</span></label>
+                    <input type="text" class="form-control @error('ceo_name') is-invalid @enderror" id="ceo_name" name="ceo_name" placeholder="Name of CEO" value="{{ old('ceo_name', $organization->ceo_name) }}">
+                    <label for="ceo_name">Name of CEO</label>
                     @error('ceo_name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('ceo_contact') is-invalid @enderror" id="ceo_contact" name="ceo_contact" placeholder="Contact of CEO" value="{{ old('ceo_contact', $organization->ceo_contact) }}" required>
-                    <label for="ceo_contact">Contact of CEO <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('ceo_contact') is-invalid @enderror" id="ceo_contact" name="ceo_contact" placeholder="Contact of CEO" value="{{ old('ceo_contact', $organization->ceo_contact) }}">
+                    <label for="ceo_contact">Contact of CEO</label>
                     @error('ceo_contact')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -84,46 +85,46 @@
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating org-pak-only">
-                    <select class="form-select @error('has_ksa_registered_company') is-invalid @enderror" id="has_ksa_registered_company" name="has_ksa_registered_company" required>
-                        <option value="" disabled>Select an option</option>
-                        <option value="1" {{ old('has_ksa_registered_company', $organization->has_ksa_registered_company) == 1 ? 'selected' : '' }}>Yes</option>
-                        <option value="0" {{ old('has_ksa_registered_company', $organization->has_ksa_registered_company) == 0 ? 'selected' : '' }}>No</option>
+                    <select class="form-select @error('has_ksa_registered_company') is-invalid @enderror" id="has_ksa_registered_company" name="has_ksa_registered_company">
+                        <option value="">Select an option</option>
+                        <option value="1" {{ (string) old('has_ksa_registered_company', $organization->has_ksa_registered_company) === '1' ? 'selected' : '' }}>Yes</option>
+                        <option value="0" {{ (string) old('has_ksa_registered_company', $organization->has_ksa_registered_company) === '0' ? 'selected' : '' }}>No</option>
                     </select>
-                    <label for="has_ksa_registered_company">Do you have a registered company in KSA? <span class="text-danger">*</span></label>
+                    <label for="has_ksa_registered_company">Do you have a registered company in KSA?</label>
                     @error('has_ksa_registered_company')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('saudi_entity_name') is-invalid @enderror" id="saudi_entity_name" name="saudi_entity_name" placeholder="Name of Saudi Entity" value="{{ old('saudi_entity_name', $organization->saudi_entity_name) }}" required>
-                    <label for="saudi_entity_name">Name of Saudi Entity <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('saudi_entity_name') is-invalid @enderror" id="saudi_entity_name" name="saudi_entity_name" placeholder="Name of Saudi Entity" value="{{ old('saudi_entity_name', $organization->saudi_entity_name) }}">
+                    <label for="saudi_entity_name">Name of Saudi Entity</label>
                     @error('saudi_entity_name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('representative_name') is-invalid @enderror" id="representative_name" name="representative_name" placeholder="Company Representative Name" value="{{ old('representative_name', $organization->representative_name) }}" required>
-                    <label for="representative_name">Company Representative Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('representative_name') is-invalid @enderror" id="representative_name" name="representative_name" placeholder="Company Representative Name" value="{{ old('representative_name', $organization->representative_name) }}">
+                    <label for="representative_name">Company Representative Name</label>
                     @error('representative_name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('representative_contact') is-invalid @enderror" id="representative_contact" name="representative_contact" placeholder="Representative Contact No" value="{{ old('representative_contact', $organization->representative_contact) }}" required>
-                    <label for="representative_contact">Representative Contact No <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('representative_contact') is-invalid @enderror" id="representative_contact" name="representative_contact" placeholder="Representative Contact No" value="{{ old('representative_contact', $organization->representative_contact) }}">
+                    <label for="representative_contact">Representative Contact No</label>
                     @error('representative_contact')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="email" class="form-control @error('representative_email') is-invalid @enderror" id="representative_email" name="representative_email" placeholder="Email of Representative" value="{{ old('representative_email', $organization->representative_email) }}" required>
-                    <label for="representative_email">Email of Representative <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control @error('representative_email') is-invalid @enderror" id="representative_email" name="representative_email" placeholder="Email of Representative" value="{{ old('representative_email', $organization->representative_email) }}">
+                    <label for="representative_email">Email of Representative</label>
                     @error('representative_email')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="logoFileName">Company Logo <span class="text-danger company-logo-required">*</span><span class="text-muted company-logo-optional d-none"> (Optional)</span></label>
+                    <label class="form-label" for="logoFileName">Company Logo</label>
                     @if($organization->user && $organization->user->images->where('type', 'company_logo')->first())
                         <div class="mb-2">
                             <img id="existingCompanyLogo" src="{{ asset('storage/' . $organization->user->images->where('type', 'company_logo')->first()->path) }}" alt="Current Logo" style="max-height: 100px; border-radius: 5px;">
@@ -144,49 +145,50 @@
             <h5 class="section-title mt-5 mb-3">2- Company Information</h5>
             <div class="row g-3">
                 <div class="col-md-6 form-floating">
-                    <select class="form-select @error('company_type') is-invalid @enderror" id="company_type" name="company_type" required>
-                        <option value="" disabled>Select an option</option>
+                    <select class="form-select @error('company_type') is-invalid @enderror" id="company_type" name="company_type">
+                        <option value="">Select an option</option>
                         <option value="product" {{ old('company_type', $organization->company_type) == 'product' ? 'selected' : '' }}>Product</option>
                         <option value="services" {{ old('company_type', $organization->company_type) == 'services' ? 'selected' : '' }}>Services</option>
+                        <option value="both" {{ old('company_type', $organization->company_type) == 'both' ? 'selected' : '' }}>Both</option>
                     </select>
-                    <label for="company_type">Company Type <span class="text-danger">*</span></label>
+                    <label for="company_type">Company Type</label>
                     @error('company_type')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="number" class="form-control @error('years_of_experience') is-invalid @enderror" id="years_of_experience" name="years_of_experience" placeholder="No. of Years of Experience" min="0" value="{{ old('years_of_experience', $organization->years_of_experience) }}" required>
-                    <label for="years_of_experience">No. of Years of Experience <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control @error('years_of_experience') is-invalid @enderror" id="years_of_experience" name="years_of_experience" placeholder="No. of Years of Experience" min="0" value="{{ old('years_of_experience', $organization->years_of_experience) }}">
+                    <label for="years_of_experience">No. of Years of Experience</label>
                     @error('years_of_experience')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="number" class="form-control @error('no_of_staff') is-invalid @enderror" id="no_of_staff" name="no_of_staff" placeholder="No. of Staff" min="1" value="{{ old('no_of_staff', $organization->no_of_staff) }}" required>
-                    <label for="no_of_staff">No. of Staff <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control @error('no_of_staff') is-invalid @enderror" id="no_of_staff" name="no_of_staff" placeholder="No. of Staff" min="1" value="{{ old('no_of_staff', $organization->no_of_staff) }}">
+                    <label for="no_of_staff">No. of Staff</label>
                     @error('no_of_staff')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <select class="form-select @error('has_company_certificate') is-invalid @enderror" id="has_company_certificate" name="has_company_certificate" required>
-                        <option value="" disabled>Select an option</option>
-                        <option value="1" {{ old('has_company_certificate', $organization->has_company_certificate) == 1 ? 'selected' : '' }}>Yes</option>
-                        <option value="0" {{ old('has_company_certificate', $organization->has_company_certificate) == 0 ? 'selected' : '' }}>No</option>
+                    <select class="form-select @error('has_company_certificate') is-invalid @enderror" id="has_company_certificate" name="has_company_certificate">
+                        <option value="">Select an option</option>
+                        <option value="1" {{ (string) old('has_company_certificate', $organization->has_company_certificate) === '1' ? 'selected' : '' }}>Yes</option>
+                        <option value="0" {{ (string) old('has_company_certificate', $organization->has_company_certificate) === '0' ? 'selected' : '' }}>No</option>
                     </select>
-                    <label for="has_company_certificate">Company Certificate (if any) <span class="text-danger">*</span></label>
+                    <label for="has_company_certificate">Company Certificate (if any)</label>
                     @error('has_company_certificate')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <select class="form-select @error('industry_area') is-invalid @enderror" id="industry_area" name="industry_area" required>
-                        <option value="" disabled>Select an option</option>
+                    <select class="form-select @error('industry_area') is-invalid @enderror" id="industry_area" name="industry_area">
+                        <option value="">Select an option</option>
                         @foreach($industryAreas as $industry)
-                            <option value="{{ $industry->id }}" {{ old('industry_area', $organization->user && $organization->user->lovs->where('pivot.lov_type_id', 3)->first() ? $organization->user->lovs->where('pivot.lov_type_id', 3)->first()->id : '') == $industry->id ? 'selected' : '' }}>{{ $industry->name }}</option>
+                            <option value="{{ $industry->id }}" {{ old('industry_area', $organizationIndustryId) == $industry->id ? 'selected' : '' }}>{{ $industry->name }}</option>
                         @endforeach
                     </select>
-                    <label for="industry_area">Industry Area of Company in KSA <span class="text-danger">*</span></label>
+                    <label for="industry_area">Industry Area of Company in KSA</label>
                     @error('industry_area')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -199,8 +201,8 @@
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="number" class="form-control @error('no_of_projects') is-invalid @enderror" id="no_of_projects" name="no_of_projects" placeholder="No. of Projects" min="0" value="{{ old('no_of_projects', $organization->no_of_projects) }}" required>
-                    <label for="no_of_projects">No. of Projects <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control @error('no_of_projects') is-invalid @enderror" id="no_of_projects" name="no_of_projects" placeholder="No. of Projects" min="0" value="{{ old('no_of_projects', $organization->no_of_projects) }}">
+                    <label for="no_of_projects">No. of Projects (Optional)</label>
                     @error('no_of_projects')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -215,7 +217,7 @@
             </div>
 
             <!-- 3- Product Information -->
-            <h5 class="section-title mt-5 mb-3">3- Product Information</h5>
+            <h5 class="section-title mt-5 mb-3">3- Product Information (Optional)</h5>
             @error('product_name')
                 <div class="alert alert-danger">{{ $message }}</div>
             @enderror
@@ -234,11 +236,11 @@
                         <div class="row g-3 product-row mb-3">
                             <div class="col-md-6 form-floating">
                                 <input type="text" class="form-control" id="product_name_{{ $index }}" name="product_name[]" placeholder="Product Name" value="{{ $product->name }}">
-                                <label for="product_name_{{ $index }}">Product Name <span class="text-danger">*</span></label>
+                                <label for="product_name_{{ $index }}">Product Name</label>
                             </div>
                             <div class="col-md-6 form-floating">
                                 <input type="text" class="form-control" id="product_capabilities_{{ $index }}" name="product_capabilities[]" placeholder="Product Capabilities" value="{{ $product->capabilities }}">
-                                <label for="product_capabilities_{{ $index }}">Product Capabilities <span class="text-danger">*</span></label>
+                                <label for="product_capabilities_{{ $index }}">Product Capabilities</label>
                             </div>
                             @if($index > 0)
                             <div class="col-12 text-end">
@@ -251,11 +253,11 @@
                     <div class="row g-3 product-row mb-3">
                         <div class="col-md-6 form-floating">
                             <input type="text" class="form-control" id="product_name_0" name="product_name[]" placeholder="Product Name">
-                            <label for="product_name_0">Product Name <span class="text-danger">*</span></label>
+                            <label for="product_name_0">Product Name</label>
                         </div>
                         <div class="col-md-6 form-floating">
                             <input type="text" class="form-control" id="product_capabilities_0" name="product_capabilities[]" placeholder="Product Capabilities">
-                            <label for="product_capabilities_0">Product Capabilities <span class="text-danger">*</span></label>
+                            <label for="product_capabilities_0">Product Capabilities</label>
                         </div>
                     </div>
                 @endif
@@ -265,10 +267,10 @@
             </div>
 
             <!-- 4- Service Information -->
-            <h5 class="section-title mt-5 mb-3">4- Service Information</h5>
+            <h5 class="section-title mt-5 mb-3">4- Service Information (Optional)</h5>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label" for="serviceDomainsBtn">Services Domain <span class="text-danger">*</span></label>
+                    <label class="form-label" for="serviceDomainsBtn">Services Domain</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start @error('service_domains') is-invalid @enderror" id="serviceDomainsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             @php
@@ -296,7 +298,7 @@
                     @enderror
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="skillsBtn">Services Skills Involved <span class="text-danger">*</span></label>
+                    <label class="form-label" for="skillsBtn">Services Skills Involved</label>
                     <div class="dropdown">
                         <button type="button" class="btn form-select w-100 text-start @error('skills') is-invalid @enderror" id="skillsBtn" data-bs-toggle="dropdown" aria-expanded="false">
                             @php
@@ -321,15 +323,15 @@
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('ip') is-invalid @enderror" id="ip" name="ip" placeholder="Any IP on Implement Methodologies" value="{{ old('ip', $organization->ip) }}" required>
-                    <label for="ip">Any IP on Implement Methodologies <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('ip') is-invalid @enderror" id="ip" name="ip" placeholder="Any IP on Implement Methodologies" value="{{ old('ip', $organization->ip) }}">
+                    <label for="ip">Any IP on Implement Methodologies</label>
                     @error('ip')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6 form-floating">
-                    <input type="text" class="form-control @error('staff_certification') is-invalid @enderror" id="staff_certification" name="staff_certification" placeholder="Certifications of Staff in Various Domains" value="{{ old('staff_certification', $organization->staff_certification) }}" required>
-                    <label for="staff_certification">Certifications of Staff in Various Domains <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('staff_certification') is-invalid @enderror" id="staff_certification" name="staff_certification" placeholder="Certifications of Staff in Various Domains" value="{{ old('staff_certification', $organization->staff_certification) }}">
+                    <label for="staff_certification">Certifications of Staff in Various Domains</label>
                     @error('staff_certification')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -357,29 +359,16 @@
         }
     </style>
     <script>
-        let productCount = {{ $organization->products ? $organization->products->count() : 1 }};
+        let productCount = {{ max(1, $organization->products->count()) }};
 
         function setOrganizationTypeValidation() {
             const orgType = $('#organization_type').val();
             const isKsa = orgType === 'KSA';
             const pakOnlyFields = ['secp_registration_number', 'pseb_registration_number', 'pasha_registration_number', 'has_ksa_registered_company'];
 
-            $('#website_url').prop('required', isKsa);
-            $('#ceo_name').prop('required', isKsa);
-            $('#company_logo').prop('required', isKsa);
-            $('#ceo_email').prop('required', true);
-
-            pakOnlyFields.forEach((fieldId) => {
-                $(`#${fieldId}`).prop('required', !isKsa);
-            });
-
+            // SECP is the only mandatory profile field, and only for Pakistani companies (CR-012)
+            $('#secp_registration_number').prop('required', !isKsa);
             $('.org-pak-only').toggleClass('d-none', isKsa);
-            $('.website-required').toggleClass('d-none', !isKsa);
-            $('.website-optional').toggleClass('d-none', isKsa);
-            $('.ceo-name-required').toggleClass('d-none', !isKsa);
-            $('.ceo-name-optional').toggleClass('d-none', isKsa);
-            $('.company-logo-required').toggleClass('d-none', !isKsa);
-            $('.company-logo-optional').toggleClass('d-none', isKsa);
 
             // On KSA, clear hidden PAK-only fields to avoid stale payload values.
             if (isKsa) {
@@ -412,11 +401,11 @@
                 <div class="row g-3 product-row mb-3">
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_name_${productCount}" name="product_name[]" placeholder="Product Name">
-                        <label for="product_name_${productCount}">Product Name <span class="text-danger">*</span></label>
+                        <label for="product_name_${productCount}">Product Name</label>
                     </div>
                     <div class="col-md-6 form-floating">
                         <input type="text" class="form-control" id="product_capabilities_${productCount}" name="product_capabilities[]" placeholder="Product Capabilities">
-                        <label for="product_capabilities_${productCount}">Product Capabilities <span class="text-danger">*</span></label>
+                        <label for="product_capabilities_${productCount}">Product Capabilities</label>
                     </div>
                     <div class="col-12 text-end">
                         <button type="button" class="btn btn-sm btn-danger remove-product-btn">Remove</button>
@@ -462,38 +451,11 @@
             const requiredFields = {
                 'organization_type': 'Organization type is required.',
                 'name': 'Company name is required.',
-                'website_url': 'Website URL is required for KSA organizations.',
-                'ceo_name': 'CEO name is required for KSA organizations.',
-                'ceo_contact': 'CEO contact number is required.',
-                'ceo_email': 'CEO email is required.',
-                'saudi_entity_name': 'Saudi entity name is required.',
-                'representative_name': 'Representative name is required.',
-                'representative_contact': 'Representative contact number is required.',
-                'representative_email': 'Representative email is required.',
-                'company_type': 'Company type is required.',
-                'years_of_experience': 'Years of experience is required.',
-                'no_of_staff': 'Number of staff is required.',
-                'has_company_certificate': 'Please specify if the company has a certificate.',
-                'industry_area': 'Industry area is required.',
-                'no_of_projects': 'Number of projects is required.',
-                'ip': 'IP on Implement Methodologies is required.',
-                'staff_certification': 'Staff certification information is required.'
+                'ceo_email': 'CEO email is required.'
             };
 
-            const isKsa = $('#organization_type').val() === 'KSA';
-            if (!isKsa) {
-                delete requiredFields.website_url;
-                delete requiredFields.ceo_name;
+            if ($('#organization_type').val() !== 'KSA') {
                 requiredFields.secp_registration_number = 'SECP registration number is required.';
-                requiredFields.pseb_registration_number = 'PSEB registration number is required.';
-                requiredFields.pasha_registration_number = 'PASHA registration number is required.';
-                requiredFields.has_ksa_registered_company = 'Please specify if the company is registered in KSA.';
-            } else {
-                const hasExistingLogo = $('#existingCompanyLogo').length > 0;
-                requiredFields.company_logo = 'Company logo is required for KSA organizations.';
-                if (hasExistingLogo && !$('#company_logo').val()) {
-                    delete requiredFields.company_logo;
-                }
             }
             
             // Validate regular required fields
@@ -556,64 +518,6 @@
                     }
                 }
             });
-            
-            // Validate product fields
-            const productNames = $('[name="product_name[]"]').filter(function() {
-                return $(this).val() && $(this).val().trim() !== '';
-            });
-            
-            if (productNames.length === 0) {
-                isValid = false;
-                errors['product_name'] = ['At least one product name is required.'];
-                const container = $('#products-container');
-                if (container.length && !container.find('.alert-danger').length) {
-                    container.prepend(`<div class="alert alert-danger mb-3">At least one product name is required.</div>`);
-                }
-            }
-            
-            // Validate product capabilities
-            const productCapabilities = $('[name="product_capabilities[]"]').filter(function() {
-                return $(this).val() && $(this).val().trim() !== '';
-            });
-            
-            if (productCapabilities.length === 0) {
-                isValid = false;
-                errors['product_capabilities'] = ['At least one product capability is required.'];
-                const container = $('#products-container');
-                if (container.find('.alert-danger').length === 0) {
-                    container.prepend(`<div class="alert alert-danger mb-3">At least one product capability is required.</div>`);
-                }
-            }
-            
-            // Validate service domains
-            const serviceDomains = $('[name="service_domains[]"]:checked');
-            if (serviceDomains.length === 0) {
-                isValid = false;
-                errors['service_domains'] = ['At least one service domain must be selected.'];
-                const dropdown = $('#serviceDomainsBtn');
-                if (dropdown.length) {
-                    dropdown.addClass('is-invalid');
-                    const parent = dropdown.closest('.col-md-6');
-                    if (!parent.find('.text-danger.small').length) {
-                        parent.append(`<div class="text-danger small mt-1">At least one service domain must be selected.</div>`);
-                    }
-                }
-            }
-            
-            // Validate skills
-            const skills = $('[name="skills[]"]:checked');
-            if (skills.length === 0) {
-                isValid = false;
-                errors['skills'] = ['At least one skill must be selected.'];
-                const dropdown = $('#skillsBtn');
-                if (dropdown.length) {
-                    dropdown.addClass('is-invalid');
-                    const parent = dropdown.closest('.col-md-6');
-                    if (!parent.find('.text-danger.small').length) {
-                        parent.append(`<div class="text-danger small mt-1">At least one skill must be selected.</div>`);
-                    }
-                }
-            }
             
             return isValid;
         }
@@ -714,7 +618,13 @@
 
         $('#editOrganizationForm').on('submit', function(e) {
             e.preventDefault();
-            
+            // A mistyped number (e.g. "12-") reads as empty; stop instead of losing it
+            const mistyped = $(this).find('input[type="number"]').get().find(input => input.validity.badInput);
+            if (mistyped) {
+                mistyped.reportValidity();
+                return;
+            }
+
             // Run frontend validation
             if (!validateForm()) {
                 // Scroll to first error
@@ -765,6 +675,7 @@
                         // Display errors under respective fields
                         $.each(errors, function(field, messages) {
                             const errorMessage = Array.isArray(messages) ? messages[0] : messages;
+                            field = field.replace(/\.\d+$/, ''); // product_name.1 -> product_name
                             console.log(`Processing error for field: ${field}, message: ${errorMessage}`); // Debug log
                             
                             // Handle array fields like product_name.*, service_domains.*, skills.*

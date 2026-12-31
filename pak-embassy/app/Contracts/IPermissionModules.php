@@ -22,6 +22,7 @@ interface IPermissionModules
     public const INFLUENCE_ABILITY_MODULE = 'influence_ability_module';
     public const INDUSTRY_AREA_MODULE = 'industry_area_module';
     public const WORD_DOMAIN_MODULE = 'work_domain_module';
+    public const KNOWLEDGE_BASE_MODULE = 'knowledge_base_module';
     public const HOME_PAGE_TEMPLATE_MODULE = 'home_page_template_module';
     public const REPORTS_MODULE = 'reports_module';
     public const GENERAL_SETTINGS_MODULE = 'general_settings_module';

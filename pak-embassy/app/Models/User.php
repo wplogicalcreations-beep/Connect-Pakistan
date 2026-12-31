@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use Illuminate\Support\Str;
 use Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
+use App\Contracts\IRole;
 use App\Models\Department;
 use App\Models\Role;
 use App\Models\Certificate;
@@ -33,6 +35,15 @@ class User extends Authenticatable
         // });
     }
 
+    /** Embassy staff: anyone with a role other than individual or organization, Super Admin included. */
+    public function scopeStaff($query, bool $staff = true)
+    {
+        return $query->{$staff ? 'whereHas' : 'whereDoesntHave'}(
+            'roles',
+            fn ($roles) => $roles->whereNotIn('name', [IRole::CUSTOMER, IRole::ORGANIZATION_ADMIN])
+        );
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -45,6 +56,7 @@ class User extends Authenticatable
         'password',
         'passcode',
         'nid',
+        'staff_id',
         'department_id',
         'step',
         'is_active',
@@ -71,7 +83,19 @@ class User extends Authenticatable
         return [
             'passcode' => 'hashed',
             'password' => 'hashed',
+            'disclaimer_accepted_at' => 'datetime',
         ];
+    }
+
+    /** Individuals and companies accept the disclaimer once; staff never do. */
+    public function mustAcceptDisclaimer(): bool
+    {
+        return $this->disclaimer_accepted_at === null && $this->hasRole([IRole::CUSTOMER, IRole::ORGANIZATION_ADMIN]);
+    }
+
+    public function acceptDisclaimer(): void
+    {
+        $this->forceFill(['disclaimer_accepted_at' => now()])->save();
     }
 
     public function individualProfile()
@@ -133,6 +157,18 @@ class User extends Authenticatable
         });
     }
 
+    /** Industry a company picked ("Industry Area of Company in KSA") */
+    public function company_industry()
+    {
+        return $this->lovs()->where('lovs.lov_type_id', LovType::idFromSlug(LovType::INDUSTRY_TYPE_KSA));
+    }
+
+    /** Service domains a company picked */
+    public function service_domains()
+    {
+        return $this->lovs()->where('lovs.lov_type_id', LovType::idFromSlug(LovType::SERVICE_DOMAIN));
+    }
+
     public function work_domain()
     {
         return $this->lovs()->wherePivot('lov_type_id', function ($query) {
@@ -150,6 +186,33 @@ class User extends Authenticatable
     public static function getByRoles(array $roles)
     {
         return self::query()->role($roles)->get();
+    }
+
+    /** People and companies that were invited but have not registered yet are not users or leads. */
+    public function scopeWithoutPendingInvitation($query)
+    {
+        return $query->whereDoesntHave('invitation', fn ($invitation) => $invitation->pending());
+    }
+
+    public function invitation()
+    {
+        return $this->hasOne(Invitation::class);
+    }
+
+    public function isPendingInvitation(): bool
+    {
+        return $this->invitation !== null && $this->invitation->completed_at === null;
+    }
+
+    /**
+     * Let the email of a deleted individual or company be used again. The deleted account is
+     * only renamed, so the new one starts fresh with none of the old passcode or data.
+     */
+    public static function releaseDeletedEmail(string $email): void
+    {
+        $old = self::onlyTrashed()->staff(false)->has('roles')->where('email', $email)->first();
+
+        $old?->update(['email' => Str::limit("deleted-{$old->id}-{$email}", 255, '')]);
     }
 
     public function scopeActive($query)
@@ -191,15 +254,21 @@ class User extends Authenticatable
     }
 
 
+    /** The name is optional for individuals (CR-005); staff see the email where there is none. */
+    public function getDisplayNameAttribute()
+    {
+        return $this->name ?: $this->email;
+    }
+
     public function getFirstNameAttribute()
     {
-        return explode(' ', $this->name)[0] ?? '';
+        return explode(' ', (string) $this->name)[0] ?? '';
     }
 
     // Accessor for last name
     public function getLastNameAttribute()
     {
-        $parts = explode(' ', $this->name);
+        $parts = explode(' ', (string) $this->name);
         array_shift($parts); // remove first part
         return implode(' ', $parts) ?: '';
     }
@@ -244,7 +313,9 @@ class User extends Authenticatable
     public function latestActiveBookingRequest()
     {
         return $this->hasOne(BookingRequest::class)
-            ->whereDate('estimated_start_date', '<=', now())
+            ->whereRelation('status', 'slug', Status::APPROVED)
+            ->whereDate('estimated_start_date', '<=', BookingRequest::localNow())
+            ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>=', BookingRequest::localNow()))
             ->orderBy('estimated_start_date', 'desc');
     }
 
@@ -252,7 +323,9 @@ class User extends Authenticatable
     {
         // Filter by name (partial match)
         if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->name . '%');
+            // Lists show the email in the name column for people without a name
+            $query->where(fn ($person) => $person->where('name', 'like', '%' . $request->name . '%')
+                ->orWhere(fn ($unnamed) => $unnamed->whereNull('name')->where('email', 'like', '%' . $request->name . '%')));
         }
 
         // Filter by phone (partial match)

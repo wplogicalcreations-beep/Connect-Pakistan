@@ -18,12 +18,14 @@
                     <div class="col-6">
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Name:</p>
-                            <span>{{ $skilledIndividual->name }}</span>
+                            <span>{{ $skilledIndividual->name ?: '-' }}</span>
                         </div>
+                        @if ($skilledIndividual->individualProfile?->passport_no)
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Passport Number</p>
-                            <span>{{ $skilledIndividual->individualProfile?->passport_no }}</span>
+                            <span>{{ $skilledIndividual->individualProfile->passport_no }}</span>
                         </div>
+                        @endif
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Contact Number</p>
                             <span>{{ $skilledIndividual->phone }}</span>
@@ -34,10 +36,12 @@
                         </div>
                     </div>
                     <div class="col-6">
+                        @if ($skilledIndividual->individualProfile?->iqama_id)
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Iqama ID</p>
-                            <span>{{ $skilledIndividual->individualProfile?->passport_no }}</span>
+                            <span>{{ $skilledIndividual->individualProfile->iqama_id }}</span>
                         </div>
+                        @endif
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Email ID</p>
                             <span>{{ $skilledIndividual->email }}</span>
@@ -48,7 +52,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
                             <p>Account Status</p>
-                            <span class="badge bg-success text-white fw-normal rounded-pill">{{ $skilledIndividual->is_active == 1 ? "Active" : 'Pending' }}</span>
+                            <span class="badge bg-success text-white fw-normal rounded-pill">{{ $skilledIndividual->is_active == 1 ? "Active" : ($skilledIndividual->isPendingInvitation() ? 'Invited' : 'Pending') }}</span>
                         </div>
                     </div>
                 </div>
@@ -75,6 +79,12 @@
             Employment Information
         </h5>
         <div class="row g-3">
+            <div class="col-md-6">
+                <div class="common-design">
+                    <p>Company Name</p>
+                    <span class="form-label fw-bold">{{ $skilledIndividual->individualProfile?->current_employer ?? '-' }}</span>
+                </div>
+            </div>
             <div class="col-md-6">
                     <div class="common-design">
                         <p>Current Employer</p>
@@ -121,6 +131,9 @@
 
             <h5 class="work-domain-skill">Work Domain <span>(Enable/Disable for Matchmaking)</span></h5>
 
+            @if($skilledIndividual->work_domain->isEmpty())
+            <p class="mb-0">-</p>
+            @else
             <div class="col-md-6">
                 <div class="common-design">
                     <p>{{ $skilledIndividual->work_domain?->first()?->name }}</p>
@@ -133,6 +146,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
 
             <h5 class="work-domain-skill">Skills</h5>
@@ -145,6 +159,8 @@
                 </div>
             </div>
             @endforeach
+            @else
+            <p class="mb-0">-</p>
             @endif
         </div>
     </div>

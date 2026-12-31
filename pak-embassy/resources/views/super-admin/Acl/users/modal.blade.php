@@ -217,7 +217,7 @@
                             <div class="form-floating">
                                 <input type="text" class="form-control" id="pageName" name="name" placeholder="Enter Name"
                                     value="" required>
-                                <label for="pageName">Name</label>
+                                <label for="pageName">Full Name</label>
                             </div>
                             <div id="name_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>
@@ -225,7 +225,7 @@
                             <div class="form-floating">
                                 <input type="text" class="form-control" id="email" name="email" placeholder="Enter Email"
                                     value="" required>
-                                <label for="email">Email</label>
+                                <label for="email">Email Address</label>
                             </div>
                             <div id="email_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>
@@ -247,28 +247,28 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating">
-                                <input type="tel" class="form-control" id="phone-no" name="phone" placeholder="Enter Phone No." value="" required>
-                                <label for="phone-no">Phone No.</label>
+                                <input type="text" class="form-control" id="staff-id" name="staff_id" placeholder="Enter Staff ID" maxlength="50"
+                                    value="" required>
+                                <label for="staff-id">Staff ID</label>
+                            </div>
+                            <div id="staff_id_error" class="text-danger small mt-1" style="display: none;"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="tel" class="form-control" id="phone-no" name="phone" placeholder="Enter Phone No." value="">
+                                <label for="phone-no">Phone No. (optional)</label>
                             </div>
                             <div id="phone_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating">
-                                <input type="text" class="form-control" id="nid" name="nid" placeholder="Enter NID"
-                                    value="" required>
-                                <label for="nid">NID</label>
-                            </div>
-                            <div id="nid_error" class="text-danger small mt-1" style="display: none;"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <select class="form-select" id="assign-department" name="department_id" aria-label="Floating label select example" required>
-                                    <option value="" selected disabled>Select Department</option>
+                                <select class="form-select" id="assign-department" name="department_id" aria-label="Floating label select example">
+                                    <option value="" selected>No department</option>
                                     @foreach($departments as $department)
                                         <option value="{{ $department->id }}">{{ $department->name }}</option>
                                     @endforeach
                                 </select>
-                                <label for="assign-department">Assign Department</label>
+                                <label for="assign-department">Assign Department (optional)</label>
                             </div>
                             <div id="department_id_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>
@@ -317,7 +317,7 @@
                             <div class="form-floating">
                                 <input type="text" class="form-control" id="edit-pageName" name="name" placeholder="Enter Name"
                                     value="" required>
-                                <label for="edit-pageName">Name</label>
+                                <label for="edit-pageName">Full Name</label>
                             </div>
                             <div id="edit_name_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>
@@ -325,34 +325,34 @@
                             <div class="form-floating">
                                 <input type="text" class="form-control" id="edit-email" name="email" placeholder="Enter Email"
                                     value="" readonly>
-                                <label for="edit-email">Email</label>
+                                <label for="edit-email">Email Address</label>
                             </div>
                             <div id="edit_email_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating">
-                                <input type="tel" class="form-control" id="edit-phone-no" name="phone" placeholder="Enter Phone No." value="" required>
-                                <label for="edit-phone-no">Phone No.</label>
+                                <input type="text" class="form-control" id="edit-staff-id" name="staff_id" placeholder="Enter Staff ID" maxlength="50"
+                                    value="">
+                                <label for="edit-staff-id">Staff ID</label>
+                            </div>
+                            <div id="edit_staff_id_error" class="text-danger small mt-1" style="display: none;"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="tel" class="form-control" id="edit-phone-no" name="phone" placeholder="Enter Phone No." value="">
+                                <label for="edit-phone-no">Phone No. (optional)</label>
                             </div>
                             <div id="edit_phone_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating">
-                                <input type="text" class="form-control" id="edit-nid" name="nid" placeholder="Enter NID"
-                                    value="" required>
-                                <label for="edit-nid">NID</label>
-                            </div>
-                            <div id="edit_nid_error" class="text-danger small mt-1" style="display: none;"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <select class="form-select" id="edit-assign-department" name="department_id" aria-label="Floating label select example" required>
-                                    <option value="" selected disabled>Select Department</option>
+                                <select class="form-select" id="edit-assign-department" name="department_id" aria-label="Floating label select example">
+                                    <option value="" selected>No department</option>
                                     @foreach($departments as $department)
                                         <option value="{{ $department->id }}">{{ $department->name }}</option>
                                     @endforeach
                                 </select>
-                                <label for="edit-assign-department">Assign Department</label>
+                                <label for="edit-assign-department">Assign Department (optional)</label>
                             </div>
                             <div id="edit_department_id_error" class="text-danger small mt-1" style="display: none;"></div>
                         </div>

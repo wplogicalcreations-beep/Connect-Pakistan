@@ -24,6 +24,10 @@ function getClassForColumn(column) {
         case 'request-phone': return 'request-space-phone';
         case 'request-people': return 'request-space-people-count';
         case 'request-starting-date': return 'request-space-start-date';
+        case 'request-end':
+        case 'request-duration':
+        case 'request-price':
+        case 'request-company': return column;
         case 'request-status': return 'request-space-status';
         default: return '';
     }

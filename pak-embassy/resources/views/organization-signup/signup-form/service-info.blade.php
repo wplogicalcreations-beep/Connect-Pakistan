@@ -18,10 +18,11 @@
 
                 <!-- Form -->
                 <form id="serviceInfoForm" enctype="multipart/form-data">
+                    <p class="text-muted mb-4">This step is optional. You can leave it empty.</p>
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
                             <div class="dropdown service-domain-dropdown">
-                                <label for="dropdownMenuLink" class="form-label">Service Domain <span class="text-danger">*</span></label>
+                                <label for="dropdownMenuLink" class="form-label">Service Domain</label>
 
 
                                 <button type="button" class="dropbtn3 btn form-select w-100 text-start"
@@ -51,7 +52,7 @@
 
 
                             <div class="dropdown service-domain-dropdown">
-                                <label for="dropdownMenuLink2" class="form-label">Service Skills Involved <span class="text-danger">*</span></label>
+                                <label for="dropdownMenuLink2" class="form-label">Service Skills Involved</label>
 
 
                                 <button type="button" class="dropbtn3 btn form-select w-100 text-start"
@@ -80,12 +81,12 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="ip" class="form-label">Any Pre-Implement Methodologies <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="ip" name="ip" placeholder="Enter methodologies" required>
+                            <label for="ip" class="form-label">Any Pre-Implement Methodologies</label>
+                            <input type="text" class="form-control" id="ip" name="ip" placeholder="Enter methodologies">
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="staff_certification" class="form-label">Certifications of Staff in Various Domains <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="staff_certification" name="staff_certification" placeholder="Enter certifications" required>
+                            <label for="staff_certification" class="form-label">Certifications of Staff in Various Domains</label>
+                            <input type="text" class="form-control" id="staff_certification" name="staff_certification" placeholder="Enter certifications">
                         </div>
                     </div>
 

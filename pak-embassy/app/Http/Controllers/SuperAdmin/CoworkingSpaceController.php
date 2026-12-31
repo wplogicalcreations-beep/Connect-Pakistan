@@ -99,6 +99,33 @@ class CoworkingSpaceController extends Controller
         }
     }
 
+    public function edit(CoworkingSpace $space)
+    {
+        return view('super-admin.co-working-space.edit', ['space' => $space, 'facilities' => $this->coworkingSpaceService->facilities()]);
+    }
+
+    public function update(StoreCoworkingSpaceRequest $request, CoworkingSpace $space)
+    {
+        DB::transaction(fn () => $this->coworkingSpaceService->update($space, $request->validated()));
+
+        return redirect()->route('co-working-space.index')->with('success', "{$space->name} has been updated.");
+    }
+
+    public function destroy(CoworkingSpace $space)
+    {
+        $space->delete();
+
+        return redirect()->back()->with('success', "{$space->name} has been deleted.");
+    }
+
+    /** CR-016: whether the space can be booked; does not touch the Active / Pending status. */
+    public function updateAvailability(Request $request, CoworkingSpace $space)
+    {
+        $space->update($request->validate(['is_available' => 'required|boolean']));
+
+        return redirect()->back()->with('success', "{$space->name} is now " . ($space->is_available ? 'Available.' : 'Not Available.'));
+    }
+
     private function renderRequestRows($requests, $view = 'super-admin.co-working-space.single-space-request-row')
     {
         $rows = '';
@@ -131,7 +158,7 @@ class CoworkingSpaceController extends Controller
                 ])->render();
             }
         } else {
-            $rows .= '<tr id="no-record-row"><td colspan="9" class="text-center">No record found</td></tr>';
+            $rows .= '<tr id="no-record-row"><td colspan="16" class="text-center">No record found</td></tr>';
         }
 
         return $rows;
@@ -158,7 +185,9 @@ class CoworkingSpaceController extends Controller
 
     public function acceptEnquiry($id)
     {
-        $this->coworkingSpaceService->acceptEnquiry($id);
+        if (!$this->coworkingSpaceService->acceptEnquiry($id)) {
+            return redirect()->back()->with('error', 'Not accepted: this space already has an approved booking for this time.');
+        }
 
         return redirect()->back()->with('success', 'Enquiry accepted successfully!');
     }

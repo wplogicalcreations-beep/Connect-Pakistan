@@ -23,8 +23,10 @@ function getClassForColumn(column) {
         case 'space-email': return 'space-email';
         case 'space-phone': return 'space-phone';
         case 'space-price': return 'space-price';
-        case 'space-rental': return 'space-rental';
+        case 'space-facility': return 'space-facility';
+        case 'space-type': return 'space-type';
         case 'space-people': return 'space-people';
+        case 'space-availability': return 'space-availability';
         default: return '';
     }
 }

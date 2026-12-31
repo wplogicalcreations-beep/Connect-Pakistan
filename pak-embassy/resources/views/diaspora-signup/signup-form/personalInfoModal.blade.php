@@ -15,21 +15,9 @@
              @csrf
           <div class="row g-3">
             <div class="col-md-6 mb-3">
-              <label for="ds-modal-name" class="form-label">Full Name <span class="text-danger">*</span></label>
-              <input id="ds-modal-name" type="text" name="name" class="form-control" placeholder="Enter full name" required>
+              <label for="ds-modal-name" class="form-label">Full Name</label>
+              <input id="ds-modal-name" type="text" name="name" class="form-control" placeholder="Enter full name">
               <div id="name_error" class="text-danger small"></div>
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label for="ds-modal-passport_no" class="form-label">Passport No. <span class="text-danger">*</span></label>
-              <input id="ds-modal-passport_no" type="text" name="passport_no" class="form-control" placeholder="Enter passport number" required>
-              <div id="passport_no_error" class="text-danger small"></div>
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label for="ds-modal-iqama_id" class="form-label">Iqama ID <span class="text-danger">*</span></label>
-              <input id="ds-modal-iqama_id" type="text" name="iqama_id" class="form-control" placeholder="Enter Iqama ID" required>
-              <div id="iqama_id_error" class="text-danger small"></div>
             </div>
 
             <div class="col-md-6 mb-3">
@@ -40,7 +28,7 @@
 
             <div class="col-md-6 mb-3">
               <label for="ds-modal-email" class="form-label">Email ID <span class="text-danger">*</span></label>
-              <input id="ds-modal-email" type="email" name="email" class="form-control" placeholder="Enter email" required>
+              <input id="ds-modal-email" type="email" name="email" class="form-control" placeholder="Enter email" required readonly>
               <div id="email_error" class="text-danger small"></div>
             </div>
 

@@ -43,7 +43,7 @@ class ReportsManagementService
         $result = $users->through(function ($user) {
             $userData = [
                 'id' => $user->id,
-                'name' => $user->name,
+                'name' => $user->display_name,
                 'email' => $user->email,
                 'phone' => $user->phone ?? null,
                 'status' => $user->status ?? 'active',
@@ -108,7 +108,8 @@ class ReportsManagementService
         $events = Event::withCount('users as registrations_count')
             ->applyFilter($request)
             ->orderBy($sortBy, $sortOrder)
-            ->paginate($records);
+            ->paginate($records)
+            ->withQueryString();
 
         // Transform the paginated collection
         $events->getCollection()->transform(function ($event) {
@@ -116,6 +117,7 @@ class ReportsManagementService
                 'id' => $event->id,
                 'name' => $event->name ?? '-',
                 'type' => $event->event_type ?? '-',
+                'mode' => $event->mode_label ?? '-',
                 'registered_users' => $event->registrations_count ?? 0,
                 'event_date' => $event->start_date ?? null,
                 'start_time' => $event->start_time ?? null,
@@ -147,8 +149,8 @@ class ReportsManagementService
                 'assignee_name' => $assignment->name ?? '-',
                 'assignee_type' => $assignment->space_type ?? '-',
                 'head_count' => $assignment->people ?? 0,
-                'space_name' => $assignment->name ?? '-',
-                'rental' => $assignment->month_rentals ?? '-',
+                'space_name' => $assignment->full_name,
+                'rental' => $assignment->price_label,
                 'location' => $assignment->location ?? '-',
                 'duration' => $assignment->duration ?? '-',
                 'phone' => $assignment->phone ?? '-',
@@ -229,7 +231,7 @@ class ReportsManagementService
                 $percent = (int) round(($score / $maxPossible) * 100);
 
                 $matches->push([
-                    'individual_name' => $customer->name,
+                    'individual_name' => $customer->display_name,
                     'company_name'    => $org->name,
                     'skill_match'     => $percent . '%',
                     'industry'        => $customerIndustry ?? '-',

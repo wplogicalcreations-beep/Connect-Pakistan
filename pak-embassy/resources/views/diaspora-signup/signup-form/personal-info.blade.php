@@ -18,23 +18,9 @@
                      @csrf
                     <div class="row g-3">
                         <div class="col-md-6 mb-4 position-relative">
-                            <label for="ds-name" class="form-label">Full Name <span class="text-danger">*</span></label>
-                            <input id="ds-name" type="text" name="name" class="form-control" placeholder="Name" required>
+                            <label for="ds-name" class="form-label">Full Name</label>
+                            <input id="ds-name" type="text" name="name" class="form-control" placeholder="Name">
                             <div id="name_error" class="text-danger small"></div>
-                        </div>
-                        <div class="col-md-6 mb-4 position-relative">
-                            <label for="ds-passport_no" class="form-label">Passport no. <span class="text-danger">*</span></label>
-                            <input id="ds-passport_no" type="text" name="passport_no" class="form-control" placeholder="AB1234567" pattern="[A-Z]{2}\d{7}" maxlength="9" style="text-transform: uppercase;" required>
-                            <div id="passport_no_error" class="text-danger small"></div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-4 position-relative">
-                            <label for="ds-iqama_id" class="form-label">Iqama ID <span class="text-danger">*</span></label>
-                            <input id="ds-iqama_id" type="text" name="iqama_id" class="form-control" placeholder="Iqama Id" required>
-                            <div id="iqama_id_error" class="text-danger small"></div>
-
                         </div>
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-phone" class="form-label">Mobile No. <span class="text-danger">*</span></label>
@@ -46,7 +32,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-4 position-relative">
                             <label for="ds-email" class="form-label">Email ID <span class="text-danger">*</span></label>
-                            <input id="ds-email" type="email" name="email" class="form-control" placeholder="Email" required>
+                            <input id="ds-email" type="email" name="email" class="form-control" placeholder="Email" required readonly>
                             <div id="email_error" class="text-danger small"></div>
                         </div>
                         <div class="col-md-6 mb-4 position-relative">

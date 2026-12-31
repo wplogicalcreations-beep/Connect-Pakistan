@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Event;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class EventManagementRequest extends FormRequest
 {
@@ -24,10 +26,10 @@ class EventManagementRequest extends FormRequest
             'start_time'       => ['required', 'date_format:g:i A'],
             'end_time'         => ['required', 'date_format:g:i A'],
             'event_type'       => ['required', 'in:public,private'],
-            'event_mode'       => ['required', 'in:onsite,virtual'],
+            'event_mode'       => ['required', Rule::in(array_keys(Event::MODES))],
             'location'         => ['nullable', 'string', 'max:255'],
             'city'             => ['nullable', 'string', 'max:255'],
-            'meeting_link'     => ['required_if:event_mode,virtual', 'nullable', 'url', 'max:255'],
+            'meeting_link'     => ['required_if:event_mode,' . implode(',', Event::ONLINE_MODES), 'nullable', 'url', 'max:255'],
             'event_mom'        => ['nullable', 'boolean'],
             'event_mom_detail' => ['nullable', 'string', 'max:65535'],
             'event_activities' => ['nullable', 'boolean'],

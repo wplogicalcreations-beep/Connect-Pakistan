@@ -6,7 +6,7 @@
             <div class="row">
                 <div class="col-md-4 col-12 mb-2">
                     <div class="form-floating">
-                        <select class="form-select" id="roleSelect" name="role" aria-label="Role select">
+                        <select class="form-select" id="roleSelect" name="role" autocomplete="off" aria-label="Role select">
                             <option  value="" selected disabled>Select Role</option>
                             @foreach($roles as $role)
                                 <option value="{{ $role->name }}">{{ $role->name }}</option>
@@ -24,6 +24,11 @@
         <form id="assignPermissionsForm" method="POST" action="{{ route('acl.assignPermissions') }}">
             @csrf
             <input type="hidden" name="role" id="hiddenRoleId">
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" id="selectAllPermissions" autocomplete="off" disabled>
+                <label class="form-check-label fw-bold" for="selectAllPermissions">Select All</label>
+                <span class="text-muted ms-2" id="permissionsSelected" aria-live="polite">Select a role to see its permissions</span>
+            </div>
             <div class="row g-3 align-items-stretch">
                 @foreach($modules as $module)
                     <div class="col-md-4 d-flex mb-2">
@@ -38,6 +43,8 @@
                                         value="{{ $permission->name }}"
                                         id="perm_{{ $permission->id }}"
                                         {{ in_array($permission->id, $rolePermissions) ? 'checked' : '' }}
+                                        autocomplete="off"
+                                        disabled
                                     >
                                     <label class="form-check-label" for="perm_{{ $permission->id }}">
                                         {{ str_replace('_', ' ', $permission->name) }}
@@ -50,43 +57,46 @@
             </div>
             <div class="col-md-12 text-end">
                 <a type="button" class="btn btn-outline-secondary my-3 button-style" href="role.html">Close</a>
-                <button type="submit" class="btn btn-common-bg my-3">Save</button>
+                @can('edit_permissions')
+                <button type="submit" class="btn btn-common-bg my-3" id="savePermissionsBtn" disabled>Save</button>
+                @endcan
             </div>
         </form>
     </div>
 
     @section("js-file")
         <script>
-            const rolePermissionsMap = @json($rolePermissionsMap ?? []);
-            const roleSelect = document.getElementById('roleSelect');
+            const canEditPermissions = @json(auth()->user()->can('edit_permissions'));
             const hiddenRoleId = document.getElementById('hiddenRoleId');
-            
-            function uncheckAll() {
-                document.querySelectorAll('.perm-checkbox').forEach(cb => { cb.checked = false; });
-                document.querySelectorAll('.group-toggle').forEach(cb => { cb.checked = false; });
+            const selectAll = document.getElementById('selectAllPermissions');
+            const saveButton = document.getElementById('savePermissionsBtn');
+            const permissionBoxes = [...document.querySelectorAll('input[name="permissions[]"]')];
+
+            function refreshSelectAll() {
+                const selected = permissionBoxes.filter(box => box.checked).length;
+                selectAll.checked = selected > 0 && selected === permissionBoxes.length;
+                selectAll.indeterminate = selected > 0 && selected < permissionBoxes.length;
+                document.getElementById('permissionsSelected').textContent =
+                    `${selected} of ${permissionBoxes.length} selected`;
             }
 
-            roleSelect?.addEventListener('change', function() {
-                const roleId = this.value;
-                hiddenRoleId.value = roleId || '';
-                uncheckAll();
-                const assigned = rolePermissionsMap[roleId] || [];
-                if (assigned.length) {
-                    assigned.forEach(pid => {
-                        const box = document.querySelector(`.perm-checkbox[value="${pid}"]`);
-                        if (box) box.checked = true;
-                    });
-                }
+            function setPermissionsEnabled(enabled) {
+                [selectAll, saveButton, ...permissionBoxes].forEach(field => {
+                    if (field) field.disabled = !(enabled && canEditPermissions);
+                });
+            }
+
+            selectAll.addEventListener('change', function () {
+                permissionBoxes.forEach(box => { box.checked = this.checked; });
+                refreshSelectAll();
             });
+            permissionBoxes.forEach(box => box.addEventListener('change', refreshSelectAll));
 
             document.getElementById('assignPermissionsForm')?.addEventListener('submit', function(e) {
                 e.preventDefault();
                 let errorMessage = null;
                 if (!hiddenRoleId.value) {
                     errorMessage = 'Please select a role first.';
-                } 
-                else if (document.querySelectorAll('input[name="permissions[]"]:checked').length === 0) {
-                    errorMessage = 'Please select at least one permission.';
                 }
                 if (errorMessage) {
                     if (typeof showToast === 'function') {
@@ -94,6 +104,10 @@
                     } else {
                         alert(errorMessage);
                     }
+                    return;
+                }
+                if (!permissionBoxes.some(box => box.checked)
+                    && !confirm('This will remove every permission from this role. Continue?')) {
                     return;
                 }
 
@@ -131,29 +145,36 @@
                 });
             });
 
-                $('#roleSelect').on('change', function () {
-                    let selectedRole = $(this).val();
+            $('#roleSelect').on('change', function () {
+                const selectedRole = $(this).val();
 
-                    $.ajax({
-                        url: "{{ route('roles.getPermissions') }}", 
-                        type: "GET",
-                        data: { role: selectedRole },
-                        success: function (response) {
-                            if (response.permissions) {
-                                // First uncheck all
-                                $('input[name="permissions[]"]').prop('checked', false);
+                // Clear and lock the boxes until this role's own permissions are loaded,
+                // so the previous role's ticks can never be saved on the new one.
+                hiddenRoleId.value = '';
+                permissionBoxes.forEach(box => { box.checked = false; });
+                setPermissionsEnabled(false);
+                refreshSelectAll();
 
-                                // Now check only the ones that match
-                                response.permissions.forEach(function (perm) {
-                                    $('#perm_' + perm.id).prop('checked', true);
-                                });
-                            }
-                        },
-                        error: function (xhr) {
-                            console.error("Error:", xhr.responseText);
-                        }
-                    });
+                $.ajax({
+                    url: "{{ route('roles.getPermissions') }}",
+                    type: "GET",
+                    data: { role: selectedRole },
+                    success: function (response) {
+                        if ($('#roleSelect').val() !== selectedRole) return; // another role was picked meanwhile
+
+                        response.permissions.forEach(function (perm) {
+                            $('#perm_' + perm.id).prop('checked', true);
+                        });
+                        hiddenRoleId.value = selectedRole;
+                        setPermissionsEnabled(true);
+                        refreshSelectAll();
+                    },
+                    error: function (xhr) {
+                        console.error("Error:", xhr.responseText);
+                        showToast('Could not load the permissions of this role. Please try again.', 'error');
+                    }
                 });
+            });
         </script>
     @endsection
 @endsection

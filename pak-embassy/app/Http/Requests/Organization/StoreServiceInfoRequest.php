@@ -23,12 +23,13 @@ class StoreServiceInfoRequest extends FormRequest
     {
         return [
             'organization_id' => 'required|exists:organizations,id',
-            'service_domains' => 'required|array|min:1',
+            // Services are optional (CR-013)
+            'service_domains' => 'nullable|array',
             'service_domains.*' => 'exists:lovs,id',
-            'skills' => 'required|array|min:1',
+            'skills' => 'nullable|array',
             'skills.*' => 'exists:skills,id',
-            'ip' => 'required|string|max:255',
-            'staff_certification' => 'required|string|max:255',
+            'ip' => 'nullable|string|max:255',
+            'staff_certification' => 'nullable|string|max:255',
         ];
     }
 }

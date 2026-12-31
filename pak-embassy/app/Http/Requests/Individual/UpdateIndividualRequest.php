@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Individual;
 
+use App\Http\Requests\Concerns\CompletesLinkedinUrl;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -9,6 +10,8 @@ use Illuminate\Validation\Rule;
 
 class UpdateIndividualRequest extends FormRequest
 {
+    use CompletesLinkedinUrl;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -28,12 +31,7 @@ class UpdateIndividualRequest extends FormRequest
         
         return [
             // Personal Information
-            'name' => 'required|string|max:255',
-            'passport_no' => 'required|string|max:50',
-            'iqama_id' => [
-                'required',
-                'regex:/^[2]\d{9}$/'
-            ],
+            'name' => 'nullable|string|max:255',
             'phone' => [
                 'required',
                 'regex:/^9665\d{8}$/'
@@ -43,17 +41,18 @@ class UpdateIndividualRequest extends FormRequest
                 'email',
                 Rule::unique('users', 'email')->ignore($userId)
             ],
-            'linkedin_url' => 'nullable|url',
+            'linkedin_url' => 'required|url|max:255',
             'image' => 'nullable|image|max:2048',
             
             // Employment Information
-            'level_id' => 'required|exists:lovs,id',
-            'influence_ability_id' => 'required|exists:lovs,id',
+            'current_employer' => 'required|string|max:255', // shown as Company Name (CR-005)
+            'level_id' => 'nullable|exists:lovs,id',
+            'influence_ability_id' => 'nullable|exists:lovs,id',
             
             // Employment Area
-            'industry_area_id' => 'required|exists:lovs,id',
-            'work_domain_id' => 'required|exists:lovs,id',
-            'skills' => 'required|array|min:1',
+            'industry_area_id' => 'nullable|exists:lovs,id',
+            'work_domain_id' => 'nullable|exists:lovs,id',
+            'skills' => 'nullable|array',
             'skills.*' => 'exists:skills,id',
             // 'additional_skills' => 'nullable|array',
             // 'additional_skills.*' => 'string|max:255',
@@ -69,16 +68,8 @@ class UpdateIndividualRequest extends FormRequest
     {
         return [
             // Personal Information
-            'name.required' => 'Full name is required.',
             'name.string' => 'Full name must be a valid string.',
             'name.max' => 'Full name cannot exceed 255 characters.',
-            
-            'passport_no.required' => 'Passport number is required.',
-            'passport_no.string' => 'Passport number must be a valid string.',
-            'passport_no.max' => 'Passport number cannot exceed 50 characters.',
-            
-            'iqama_id.required' => 'Iqama ID is required.',
-            'iqama_id.regex' => 'Iqama ID must start with 2 and be 10 digits total.',
             
             'phone.required' => 'Mobile number is required.',
             'phone.regex' => 'Mobile number must start with 9665 and be 12 digits total (9665XXXXXXXX).',
@@ -87,28 +78,27 @@ class UpdateIndividualRequest extends FormRequest
             'email.email' => 'Please enter a valid email address.',
             'email.unique' => 'This email is already registered.',
             
+            'linkedin_url.required' => 'LinkedIn profile is required.',
+            'linkedin_url.max' => 'LinkedIn profile URL cannot exceed 255 characters.',
             'linkedin_url.url' => 'Please enter a valid LinkedIn profile URL.',
             
             'image.image' => 'Profile photo must be an image file.',
             'image.max' => 'Profile photo cannot exceed 2MB.',
             
             // Employment Information
-            'level_id.required' => 'Level is required.',
+            'current_employer.required' => 'Company name is required. Type None if the person does not work for a company.',
+            'current_employer.max' => 'Company name cannot exceed 255 characters.',
+
             'level_id.exists' => 'Selected level does not exist.',
             
-            'influence_ability_id.required' => 'Influence ability is required.',
             'influence_ability_id.exists' => 'Selected influence ability does not exist.',
             
             // Employment Area
-            'industry_area_id.required' => 'Employer industry is required.',
             'industry_area_id.exists' => 'Selected employer industry does not exist.',
             
-            'work_domain_id.required' => 'Work domain is required.',
             'work_domain_id.exists' => 'Selected work domain does not exist.',
             
-            'skills.required' => 'At least one skill is required.',
             'skills.array' => 'Skills must be provided as an array.',
-            'skills.min' => 'At least one skill must be selected.',
             'skills.*.exists' => 'One or more selected skills do not exist.',
             
             // 'additional_skills.array' => 'Additional skills must be provided as an array.',
