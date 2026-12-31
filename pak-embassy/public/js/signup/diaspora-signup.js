@@ -235,7 +235,11 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
+// A second click while a step is being saved would be refused, and after the last step sign the person out
+let savingStep = false;
+
 function nextStep(step, user_id = null) {
+    if (savingStep) return;
 
     if (step === 1 && !validateStep1("form-step1")) {
         return; // stop if frontend validation fails
@@ -269,7 +273,10 @@ function nextStep(step, user_id = null) {
         processData: false,  // <-- required for FormData
         contentType: false,  // <-- required for FormData
         beforeSend: function () {
-            // $(".submit_hold").attr("disabled", true);
+            savingStep = true;
+        },
+        complete: function () {
+            savingStep = false;
         },
         success: function (response) {
             if (response.user_id) {
@@ -285,6 +292,7 @@ function nextStep(step, user_id = null) {
 
             // The emailed invitation link already proved the address (CR-002)
             if (response.completed) {
+                nextStep = () => {}; // registered: nothing is left to save
                 showVerifiedModal();
                 return; // don't call goToNextStep anymore
             }

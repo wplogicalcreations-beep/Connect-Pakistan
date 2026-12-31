@@ -98,7 +98,7 @@
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <input type="text" class="form-control" id="edit-action" 
-                                           name="action" placeholder="Action" required>
+                                           name="action" placeholder="Action" maxlength="255" required>
                                     <label for="edit-action">Action</label>
                                 </div>
                             </div>
@@ -171,7 +171,7 @@
                             <div class="col-md-6 mb-3">
                                 <div class="form-floating">
                                     <input type="text" class="form-control" id="action" 
-                                           name="action" placeholder="Action" required>
+                                           name="action" placeholder="Action" maxlength="255" required>
                                     <label for="action">Action</label>
                                 </div>
                             </div>
@@ -248,9 +248,13 @@
             }
         });
 
+        // A double click would add the same action item twice
+        let addingActionItem = false;
+
         function submitActionItem(eventId) {
             const form = document.getElementById('addActionItemForm');
-            if (!form) return;
+            if (!form || addingActionItem) return;
+            addingActionItem = true;
 
             const formData = new FormData(form);
             const url = "{{ route('events.action-items.store', ['event' => $event->id]) }}";
@@ -272,10 +276,12 @@
                     // Reload the page to show the new action item
                     window.location.reload();
                 } else {
+                    addingActionItem = false;
                     showToast("Error creating action item: " + (data.error || 'Unknown error'));
                 }
             })
             .catch(err => {
+                addingActionItem = false;
                 console.error('Error submitting action item:', err);
                 showToast("Error creating action item.");
             });
