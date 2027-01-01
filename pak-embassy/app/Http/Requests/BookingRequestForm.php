@@ -54,6 +54,11 @@ class BookingRequestForm extends FormRequest
             }
 
             $space = CoworkingSpace::find($this->coworking_space_id);
+            if (!$space->isOpen()) {
+                $validator->errors()->add('coworking_space_id', $this->messages()['coworking_space_id.exists']);
+                return;
+            }
+
             $type = $this->duration_type;
             [$start, $end] = [$this->startsAt(), $this->endsAt()];
 
@@ -65,6 +70,8 @@ class BookingRequestForm extends FormRequest
                 $validator->errors()->add('end_time', 'The end time must be after the start time.');
             } elseif ($type === 'hours' && $start->diffInMinutes($end) < 60) {
                 $validator->errors()->add('end_time', 'The shortest booking is 1 hour.');
+            } elseif ($space->available_until && $end->copy()->startOfDay() > $space->available_until) {
+                $validator->errors()->add('end_date', 'This space can be booked until ' . $space->available_until->format('j M Y') . '.');
             } elseif ($end > $start->copy()->addYear()) {
                 $validator->errors()->add('end_date', 'A booking can be at most one year long.');
             } elseif (BookingRequest::overlapping($space->id, $type, $start, $end)->contains(fn ($booking) => $booking->user_id === $this->user()->id && !$booking->isRejected())) {

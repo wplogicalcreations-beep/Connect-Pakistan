@@ -95,14 +95,14 @@
                         <div class="row g-3 mx-5">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="date" class="form-control" id="bookingStartDate" name="start_date" placeholder="Booking Start Date" min="{{ $today }}" required>
+                                    <input type="date" class="form-control" id="bookingStartDate" name="start_date" placeholder="Booking Start Date" min="{{ $today }}" max="{{ $space->available_until?->format('Y-m-d') }}" required>
                                     <label class="ps-1" for="bookingStartDate">Booking Start Date</label>
                                 </div>
                                 <div class="text-danger small mt-1 text-start" id="bookingStartDate_error"></div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="date" class="form-control" id="bookingEndDate" name="end_date" placeholder="Booking End Date" min="{{ $today }}" required>
+                                    <input type="date" class="form-control" id="bookingEndDate" name="end_date" placeholder="Booking End Date" min="{{ $today }}" max="{{ $space->available_until?->format('Y-m-d') }}" required>
                                     <label class="ps-1" for="bookingEndDate">Booking End Date</label>
                                 </div>
                                 <div class="text-danger small mt-1 text-start" id="bookingEndDate_error"></div>

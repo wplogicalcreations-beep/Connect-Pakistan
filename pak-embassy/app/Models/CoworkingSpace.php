@@ -27,6 +27,8 @@ class CoworkingSpace extends Model
         'location',
         'is_active',
         'is_available',
+        'available_from',
+        'available_until',
         'space_overview',
         'space_description',
         'space_amenities',
@@ -35,12 +37,33 @@ class CoworkingSpace extends Model
 
     protected $attributes = ['is_available' => true];
 
-    protected $casts = ['is_available' => 'boolean'];
+    protected $casts = ['is_available' => 'boolean', 'available_from' => 'date:Y-m-d', 'available_until' => 'date:Y-m-d'];
 
     /** What individuals and companies may see and book. */
     public function scopePublished($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /** Today (Saudi time) is one of the days on which the space can be booked. */
+    public function isWithinDates(): bool
+    {
+        $today = BookingRequest::localNow()->startOfDay();
+
+        return (!$this->available_from || $this->available_from <= $today) && (!$this->available_until || $this->available_until >= $today);
+    }
+
+    /** Can be booked now: staff marked it as available and today is within its dates. */
+    public function isOpen(): bool
+    {
+        return $this->is_available && $this->isWithinDates();
+    }
+
+    /** "1 Jan 2027 to 31 Jan 2027", or null for a space without dates. */
+    public function getBookingDatesAttribute(): ?string
+    {
+        return $this->available_from && $this->available_until
+            ? $this->available_from->format('j M Y') . ' to ' . $this->available_until->format('j M Y') : null;
     }
 
     /** Published spaces to suggest next to this one, those of the same facility first. */

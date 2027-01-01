@@ -36,12 +36,16 @@
                     </a>
                 </li>
                 <li>
+                    @if($space->is_available && !$space->isWithinDates())
+                    <a class="dropdown-item" href="{{ route('co-working-space.edit', $space) }}#availableFrom"><i class="fa-solid fa-calendar-days me-2"></i>Change Booking Dates</a>
+                    @else
                     <form method="POST" action="{{ route('co-working-space.availability', $space) }}">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="is_available" value="{{ $space->is_available ? 0 : 1 }}">
                         <a class="dropdown-item" href="#" role="button" onclick="event.preventDefault(); this.closest('form').submit();"><i class="fa-solid {{ $space->is_available ? 'fa-circle-xmark' : 'fa-circle-check' }} me-2"></i>Mark as {{ $space->is_available ? 'Not Available' : 'Available' }}</a>
                     </form>
+                    @endif
                 </li>
                 @endcan
                 @can('view_co_workspace_request')

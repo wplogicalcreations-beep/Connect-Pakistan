@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\BookingRequest;
 use App\Models\CoworkingSpace;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,6 +34,10 @@ class StoreCoworkingSpaceRequest extends FormRequest
             'location'        => 'required|string|max:255',
             'is_active'       => 'required|boolean',
             'is_available'    => 'required|boolean',
+            'available_from'  => 'required|date_format:Y-m-d|after:2020-01-01', // Not the year 0027, when only "27" was typed
+            // A new space must still have days left; an older one can be edited after its last day
+            'available_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:available_from',
+                ...($space ? [] : ['after_or_equal:' . BookingRequest::localNow()->toDateString()])],
             'space_overview'  => 'required|string',
             'space_description' => 'required|string',
             'space_amenities' => 'required|string',
@@ -68,6 +73,9 @@ class StoreCoworkingSpaceRequest extends FormRequest
             'name.unique' => 'This facility already has a room or space with this name.',
             'hourly_price.required_without' => 'Please enter an hourly price, a daily price, or both.',
             'daily_price.required_without' => 'Please enter an hourly price, a daily price, or both.',
+            'available_from.*' => 'Please select the first day on which the space is available.',
+            'available_until.after_or_equal' => 'The last day cannot be in the past or before the first day.',
+            'available_until.*' => 'Please select the last day on which the space is available.',
             'images.required' => 'Please add at least one picture.',
             'images.*.image' => 'Pictures must be in JPEG, JPG, PNG or GIF format.',
             'images.*.mimes' => 'Pictures must be in JPEG, JPG, PNG or GIF format.',

@@ -56,7 +56,7 @@
 
     <!-- Book Button -->
     <x-my-space-bookings :space="$space"/>
-    @if(!$space->is_available)
+    @if(!$space->isOpen())
     <button class="btn btn-secondary mt-3" disabled>Not Available</button>
     @else
     <button class="btn btn-success mt-3" data-bs-toggle="modal" data-bs-target="#stepModal">
@@ -84,5 +84,5 @@
 @endsection
 @section('js-file')
 <script src="{{ asset('js/validations/booking-form-validation.js') }}?v=2"></script>
-<script src="{{ asset('js/space-booking.js') }}?v=4"></script>
+<script src="{{ asset('js/space-booking.js') }}?v=5"></script>
 @endsection
