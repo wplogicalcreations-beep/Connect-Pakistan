@@ -120,6 +120,13 @@ class ActionItemExportTest extends TestCase
         $this->getJson(self::URL)->assertRedirect(route('dashboard.loginForm'));
     }
 
+    public function test_the_crm_page_still_opens_after_an_event_was_deleted(): void
+    {
+        $this->expo->delete();
+
+        $this->get(route('dashboard.index'))->assertOk()->assertSee('Call buyer')->assertSee('CR11 Webinar')->assertDontSee('CR11 Expo');
+    }
+
     private function export(array $query): array
     {
         $html = $this->get(self::URL . '?' . http_build_query($query))->assertOk()->assertJsonPath('success', true)->json('html');

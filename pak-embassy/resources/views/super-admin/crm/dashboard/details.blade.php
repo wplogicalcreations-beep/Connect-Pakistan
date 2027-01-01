@@ -171,7 +171,7 @@
                                 <tbody id="leadsTable">
                                     @forelse($actionItems as $actionItem)
                                         <tr>
-                                            <td class="td-name">{{ $actionItem->event->name }}</td>
+                                            <td class="td-name">{{ $actionItem->event?->name ?? '-' }}</td>
                                             {{-- uncomment later --}}
                                             {{-- <td class="td-lead-id">{{ $user->lead_id ?? 'N/A' }}</td> --}}
                                             <td class="td-lead-type">{{ $actionItem->action }}</td>
