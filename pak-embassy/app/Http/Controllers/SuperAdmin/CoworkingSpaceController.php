@@ -123,6 +123,10 @@ class CoworkingSpaceController extends Controller
     {
         $space->update($request->validate(['is_available' => 'required|boolean']));
 
+        if ($space->is_available && !$space->isOpen()) {
+            return redirect()->back()->with('success', "{$space->name} is marked as Available, but can only be booked from {$space->booking_dates}.");
+        }
+
         return redirect()->back()->with('success', "{$space->name} is now " . ($space->is_available ? 'Available.' : 'Not Available.'));
     }
 

@@ -179,6 +179,28 @@
 
                         <div class="col-md-6">
                             <div class="form-floating floating-custom">
+                                <input type="date" class="form-control @error('available_from') is-invalid @enderror" id="availableFrom" name="available_from" placeholder="Available From"
+                                       value="{{ old('available_from', $space?->available_from?->format('Y-m-d')) }}">
+                                <label for="availableFrom">Available From</label>
+                                @error('available_from')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating floating-custom">
+                                <input type="date" class="form-control @error('available_until') is-invalid @enderror" id="availableUntil" name="available_until" placeholder="Available To"
+                                       value="{{ old('available_until', $space?->available_until?->format('Y-m-d')) }}">
+                                <label for="availableUntil">Available To</label>
+                                @error('available_until')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating floating-custom">
                                 <select class="form-select @error('is_available') is-invalid @enderror" id="availability" name="is_available">
                                     <option value="1">Available</option>
                                     <option value="0" @selected((string) old('is_available', (int) ($space?->is_available ?? 1)) === '0')>Not Available</option>
@@ -293,6 +315,20 @@ document.getElementById('picture__input').addEventListener('change', function() 
         preview.appendChild(img);
     });
 });
+
+// A double click sends the form once; a second one would be refused because the name is then taken
+let sending = false;
+document.getElementById('coworkingSpaceForm').addEventListener('submit', (event) => {
+    if (sending) event.preventDefault();
+    sending = true;
+});
+window.addEventListener('pageshow', () => { sending = false; }); // Coming back with the Back button
+
+// The last day cannot be before the first one
+const availableFrom = document.getElementById('availableFrom');
+const limitLastDay = () => document.getElementById('availableUntil').min = availableFrom.value;
+availableFrom.addEventListener('change', limitLastDay);
+limitLastDay();
 
 // Another room of a known facility: fill in the contact details that are still empty
 const facilities = @json($facilities->keyBy('facility_name'));

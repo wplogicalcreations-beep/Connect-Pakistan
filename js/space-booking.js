@@ -41,6 +41,10 @@ function bookingPeriod() {
     if (start <= nowInRiyadh) errors.start_date = 'The booking must start in the future';
     else if (end <= start) errors.end_time = 'The end time must be after the start time';
     else if (type.value === 'hours' && end - start < HOUR) errors.end_time = 'The shortest booking is 1 hour';
+    const lastDay = document.getElementById('bookingEndDate').max;
+    if (lastDay && value('end_date') > lastDay) {
+        errors.end_date = 'This space can be booked until ' + new Date(lastDay).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    }
     if (Object.keys(errors).length) return { errors };
 
     const count = type.value === 'days'

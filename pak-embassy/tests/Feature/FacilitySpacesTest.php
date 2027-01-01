@@ -179,7 +179,7 @@ class FacilitySpacesTest extends TestCase
     private function input(bool $pictures = true): array
     {
         return ['facility_name' => 'CR18 House', 'name' => 'Meeting Room No. 1', 'phone' => '966512345678', 'email' => 'cr18@example.test', 'hourly_price' => 10, 'daily_price' => '',
-            'people' => 8, 'space_type' => 'Meeting Room', 'location' => 'Riyadh', 'is_active' => 1, 'is_available' => 1, 'space_overview' => 'a',
+            'people' => 8, 'space_type' => 'Meeting Room', 'location' => 'Riyadh', 'is_active' => 1, 'is_available' => 1, 'available_from' => '2026-01-01', 'available_until' => '2099-12-31', 'space_overview' => 'a',
             'space_description' => 'b', 'space_amenities' => 'c'] + ($pictures ? ['images' => [$this->png('a.png')]] : []);
     }
 
